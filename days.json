@@ -1,5 +1,5 @@
 {
- "count": 67,
+ "count": 68,
  "base": "https://booyaka101.github.io/thedailyfable",
  "days": [
   {
@@ -1625,7 +1625,7 @@
    "blurb": "speech synthesis · physical modelling + historical linguistics",
    "page": "https://booyaka101.github.io/thedailyfable/day66/",
    "poster": null,
-   "video": "https://youtu.be/sxrl9ZSVdbc",
+   "video": "https://youtu.be/ZtnN3-2A0Wc",
    "short": "https://youtube.com/shorts/NyxsYYM1L-4",
    "links": [
     {
@@ -1634,7 +1634,7 @@
     },
     {
      "label": "film",
-     "url": "https://youtu.be/sxrl9ZSVdbc"
+     "url": "https://youtu.be/ZtnN3-2A0Wc"
     },
     {
      "label": "short",
@@ -1649,12 +1649,40 @@
    "blurb": "playable toy climate · WebGL2 fragment shaders",
    "page": "https://booyaka101.github.io/thedailyfable/day67/",
    "poster": "https://booyaka101.github.io/thedailyfable/day67/poster.jpg",
-   "video": null,
-   "short": null,
+   "video": "https://youtu.be/HwQ4uxbo3k8",
+   "short": "https://youtube.com/shorts/LwtIU0BprTM",
    "links": [
     {
      "label": "raise your own world",
      "url": "https://booyaka101.github.io/thedailyfable/day67/"
+    },
+    {
+     "label": "itch.io",
+     "url": "https://booyaka101.itch.io/petrichor"
+    },
+    {
+     "label": "film",
+     "url": "https://youtu.be/HwQ4uxbo3k8"
+    },
+    {
+     "label": "short",
+     "url": "https://youtube.com/shorts/LwtIU0BprTM"
+    }
+   ]
+  },
+  {
+   "day": 69,
+   "title": "NO SUCH NOTE",
+   "date": "2026-12-04",
+   "blurb": "psychoacoustic instrument & chamber piece · 1D active cochlear PDE + WebAudio",
+   "page": "https://booyaka101.github.io/thedailyfable/day69/",
+   "poster": "https://booyaka101.github.io/thedailyfable/day69/poster.jpg",
+   "video": null,
+   "short": null,
+   "links": [
+    {
+     "label": "play the instrument",
+     "url": "https://booyaka101.github.io/thedailyfable/day69/"
     }
    ]
   }

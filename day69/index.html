@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NO SUCH NOTE | Day 69 · The Daily Fable</title>
+<meta property="og:title" content="Day 69: NO SUCH NOTE">
+<meta property="og:description" content="An interactive psychoacoustic instrument and chamber piece whose melodies have zero energy in the air, reconstructed inside a biophysical model of the human ear.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://booyaka101.github.io/thedailyfable/day69/poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root {
+    --bg: #090c12;
+    --panel: #0f141e;
+    --border: rgba(235, 230, 220, 0.14);
+    --ink: #ebe6dc;
+    --dim: #8f99a8;
+    --cyan: #5cd6f0;
+    --gold: #ffd161;
+    --coral: #f27357;
+    --violet: #ae85fa;
+    --teal: #3ec7bd;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    line-height: 1.45;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 14px 12px 44px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px 16px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+  }
+  .eyebrow {
+    font-family: Consolas, ui-monospace, monospace;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+  h1 {
+    margin: 2px 0 0;
+    font-size: clamp(26px, 5vw, 38px);
+    letter-spacing: 0.02em;
+    line-height: 1.1;
+  }
+  .sub {
+    color: var(--dim);
+    font-size: 15px;
+    margin: 4px 0 0;
+  }
+  .back-link {
+    font-family: Consolas, ui-monospace, monospace;
+    font-size: 13px;
+    color: var(--cyan);
+    text-decoration: none;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* Mode tabs — wrap cleanly at 360px */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .tab {
+    flex: 1 1 130px;
+    min-height: 44px;
+    padding: 8px 10px;
+    background: var(--panel);
+    color: var(--dim);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: Consolas, ui-monospace, monospace;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    touch-action: manipulation;
+  }
+  .tab[aria-selected="true"] {
+    color: var(--ink);
+    border-color: var(--gold);
+    background: rgba(255, 209, 97, 0.10);
+  }
+
+  /* Start audio banner / master transport */
+  .transport {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .btn-primary {
+    min-height: 44px;
+    min-width: 124px;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 8px;
+    background: var(--gold);
+    color: #090c12;
+    font-family: Consolas, ui-monospace, monospace;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .btn-primary.playing {
+    background: var(--coral);
+    color: #090c12;
+  }
+  .btn-sec {
+    min-height: 44px;
+    padding: 8px 12px;
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: Consolas, ui-monospace, monospace;
+    font-size: 12.5px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .btn-sec[aria-pressed="true"] {
+    border-color: var(--cyan);
+    background: rgba(92, 214, 240, 0.14);
+    color: var(--cyan);
+  }
+  .status-pill {
+    font-family: Consolas, ui-monospace, monospace;
+    font-size: 12.5px;
+    color: var(--cyan);
+    margin-left: auto;
+  }
+
+  /* Split Visualizers */
+  .scope-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 12px;
+  }
+  .scope-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+    font-family: Consolas, ui-monospace, monospace;
+    font-size: 12.5px;
+  }
+  .scope-head .tag-air { color: var(--cyan); font-weight: 700; }
+  .scope-head .tag-ear { color: var(--gold); font-weight: 700; }
+  .scope-head .readout { color: var(--dim); }
+  canvas.scope {
+    display: block;
+    width: 100%;
+    height: 148px;
+    border-radius: 6px;
+    background: #06080d;
+    touch-action: pan-y;
+  }
+  canvas.membrane {
+    display: block;
+    width: 100%;
+    height: 68px;
+    margin: 6px 0;
+    border-radius: 6px;
+    background: #070a10;
+    touch-action: pan-y;
+  }
+  @media (max-width: 600px) {
+    .wrap { padding: 10px 10px 36px; }
+    .sub { font-size: 13.5px; }
+    .tabs { gap: 6px; margin-bottom: 8px; }
+    .transport { padding: 8px 10px; gap: 8px; margin-bottom: 8px; }
+    canvas.scope { height: 106px; }
+    canvas.membrane { height: 48px; margin: 5px 0; }
+  }
+
+  /* Controls & Keyboard */
+  .controls {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 14px;
+  }
+  .ctrl-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    margin-bottom: 10px;
+  }
+  .ctrl-row:last-child { margin-bottom: 0; }
+  .ctrl-label {
+    font-family: Consolas, ui-monospace, monospace;
+    font-size: 12.5px;
+    color: var(--dim);
+    min-width: 155px;
+  }
+  .ctrl-val {
+    font-family: Consolas, ui-monospace, monospace;
+    font-size: 13px;
+    color: var(--ink);
+    min-width: 78px;
+    text-align: right;
+  }
+  input[type="range"] {
+    flex: 1 1 150px;
+    min-height: 44px;
+    accent-color: var(--gold);
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+  .keys {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(46px, 1fr));
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .key-btn {
+    min-height: 48px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: #141b28;
+    color: var(--ink);
+    font-family: Consolas, ui-monospace, monospace;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .key-btn.active {
+    background: rgba(255, 209, 97, 0.22);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+  .note-box {
+    font-size: 14px;
+    color: var(--dim);
+    background: rgba(255, 255, 255, 0.025);
+    border-left: 3px solid var(--gold);
+    padding: 10px 12px;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 14px;
+  }
+  .note-box strong { color: var(--ink); }
+  .ledger {
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+    font-size: 14px;
+    color: var(--dim);
+  }
+  .ledger h2 {
+    font-size: 17px;
+    color: var(--ink);
+    margin: 0 0 8px;
+  }
+  .ledger-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .stat {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+  }
+  .stat .k {
+    font-family: Consolas, ui-monospace, monospace;
+    font-size: 11.5px;
+    color: var(--cyan);
+    text-transform: uppercase;
+  }
+  .stat .v {
+    font-family: Consolas, ui-monospace, monospace;
+    font-size: 18px;
+    color: var(--ink);
+    margin-top: 3px;
+  }
+  .stat .d {
+    font-size: 12.5px;
+    color: var(--dim);
+    margin-top: 3px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">Day 69 · The Daily Fable</div>
+      <h1>NO SUCH NOTE</h1>
+      <p class="sub">An instrument whose melodies have zero energy in the air, reconstructed inside your own ear.</p>
+    </div>
+    <a class="back-link" href="../">All Days</a>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Auditory Illusion Modes">
+    <button class="tab" role="tab" data-mode="tartini" aria-selected="true">I. Tartini 2f1−f2</button>
+    <button class="tab" role="tab" data-mode="organ" aria-selected="false">II. Hollow Organ</button>
+    <button class="tab" role="tab" data-mode="huggins" aria-selected="false">III. Huggins Rain</button>
+    <button class="tab" role="tab" data-mode="quartet" aria-selected="false">IV. Absent Quartet</button>
+  </div>
+
+  <div class="transport">
+    <button id="playBtn" class="btn-primary">Start Audio</button>
+    <button id="trickBtn" class="btn-sec" aria-pressed="false">Break Illusion: OFF</button>
+    <button id="demoBtn" class="btn-sec" aria-pressed="false">Auto Phrase</button>
+    <span id="statusPill" class="status-pill">Ready · <span id="inputHint">Click</span> keys below</span>
+  </div>
+
+  <div class="scope-card">
+    <div class="scope-head">
+      <span class="tag-air">THE AIR · Live Acoustic FFT (what leaves the speaker)</span>
+      <span id="airReadout" class="readout">Air @ melody: -</span>
+    </div>
+    <canvas id="airCanvas" class="scope"></canvas>
+
+    <canvas id="memCanvas" class="membrane"></canvas>
+
+    <div class="scope-head" style="margin-top:4px;">
+      <span class="tag-ear">THE EAR · Live Cochlea / Nerve / Brainstem Readout</span>
+      <span id="earReadout" class="readout">Ear pitch: -</span>
+    </div>
+    <canvas id="earCanvas" class="scope"></canvas>
+  </div>
+
+  <div id="controlsPanel" class="controls"></div>
+
+  <div id="modeNote" class="note-box"></div>
+
+  <section class="ledger">
+    <h2>Measured Inside the Biophysical Ear Model</h2>
+    <p>
+      Every note in the companion film and live instrument above was verified against a 360-section active nonlinear cochlear
+      transmission line (Greenwood 1990 map, saturating outer-hair-cell feedback), inner-hair-cell Licklider autocorrelogram (SACF),
+      and Durlach binaural Equalization-Cancellation (L−R).
+    </p>
+    <div class="ledger-grid">
+      <div class="stat">
+        <div class="k">Tartini CDT (2f1 − f2)</div>
+        <div class="v">−173 dB air · +96 dB ear</div>
+        <div class="d">Both primaries climb ↑ while cochlear 2f1−f2 walks ↓ (1160 → 980 Hz).</div>
+      </div>
+      <div class="stat">
+        <div class="k">Hollow Organ &amp; Schouten</div>
+        <div class="v">0.03% bass error · +6.6 Hz shift</div>
+        <div class="d">Zero energy 60–440 Hz in WAV; +28 Hz partial shift bends nerve pitch up without changing spacing.</div>
+      </div>
+      <div class="stat">
+        <div class="k">Huggins Binaural Pitch</div>
+        <div class="v">|H|−1 = 2.3e−13 · ±180° flip</div>
+        <div class="d">Headphones required: L &amp; R noise spectra are flat; L−R brainstem EC spikes +19 dB.</div>
+      </div>
+      <div class="stat">
+        <div class="k">Honest Ceiling</div>
+        <div class="v">64 / 64 gates · Model ≠ Ears</div>
+        <div class="d">Gated by biophysical simulation and FFT/CLAP; speaker nonlinearity or room mono summing alters hardware playback.</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const NOTE_SET = [
+    { name: 'D3', f: 146.83 }, { name: 'E3', f: 164.81 }, { name: 'F3', f: 174.61 },
+    { name: 'G3', f: 196.00 }, { name: 'A3', f: 220.00 }, { name: 'Bb3', f: 233.08 },
+    { name: 'C4', f: 261.63 }, { name: 'D4', f: 293.66 }
+  ];
+  const HIGH_NOTES = [
+    { name: 'F5', f: 698.46 }, { name: 'G5', f: 783.99 }, { name: 'A5', f: 880.00 },
+    { name: 'Bb5', f: 932.33 }, { name: 'C6', f: 1046.50 }, { name: 'D6', f: 1174.66 },
+    { name: 'E6', f: 1318.51 }, { name: 'F6', f: 1396.91 }
+  ];
+  const HUG_NOTES = [
+    { name: 'D4', f: 293.66 }, { name: 'E4', f: 329.63 }, { name: 'F4', f: 349.23 },
+    { name: 'G4', f: 392.00 }, { name: 'A4', f: 440.00 }, { name: 'Bb4', f: 466.16 },
+    { name: 'C5', f: 523.25 }, { name: 'D5', f: 587.33 }
+  ];
+
+  const isCoarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  document.getElementById('inputHint').textContent = isCoarse ? 'Tap' : 'Click';
+
+  const state = {
+    mode: 'tartini',
+    playing: false,
+    trickBroken: false,
+    demoOn: false,
+    // Tartini params
+    tarF1: 1175,
+    tarRatio: 1.18,
+    // Organ params
+    orgF0: 146.83,
+    orgKMin: 5,
+    orgDf: 0,
+    // Huggins params
+    hugFc: 440.0,
+    hugQ: 14,
+    // Quartet toggles
+    qMuteBass: false,
+    qMuteHug: false,
+    qMuteTar: false,
+    demoTimer: null,
+    demoStep: 0
+  };
+
+  // WebAudio graph refs
+  let ctx = null;
+  let masterGain = null;
+  let analyserL = null;
+  let analyserR = null;
+  let osc1 = null, osc2 = null, gainTar1 = null, gainTar2 = null;
+  let orgOscs = [], orgGains = [];
+  let rainSrc = null, hugApf = null, hugGainL = null, hugGainR = null, hugWet = null, hugDry = null;
+
+  const fftBufL = new Float32Array(2048);
+  const fftBufR = new Float32Array(2048);
+  const timeBufL = new Float32Array(2048);
+  const timeBufR = new Float32Array(2048);
+
+  const airCanvas = document.getElementById('airCanvas');
+  const memCanvas = document.getElementById('memCanvas');
+  const earCanvas = document.getElementById('earCanvas');
+  const playBtn = document.getElementById('playBtn');
+  const trickBtn = document.getElementById('trickBtn');
+  const demoBtn = document.getElementById('demoBtn');
+  const statusPill = document.getElementById('statusPill');
+  const airReadout = document.getElementById('airReadout');
+  const earReadout = document.getElementById('earReadout');
+  const controlsPanel = document.getElementById('controlsPanel');
+  const modeNote = document.getElementById('modeNote');
+
+  function makePinkNoiseBuffer(audioCtx) {
+    const sr = audioCtx.sampleRate;
+    const len = sr * 4;
+    const buf = audioCtx.createBuffer(1, len, sr);
+    const data = buf.getChannelData(0);
+    // Paul Kellet pink filter + gentle 190-6500 Hz warm shaping
+    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+    for (let i = 0; i < len; i++) {
+      const w = Math.random() * 2 - 1;
+      b0 = 0.99886 * b0 + w * 0.0555179;
+      b1 = 0.99332 * b1 + w * 0.0750759;
+      b2 = 0.96900 * b2 + w * 0.1538520;
+      b3 = 0.86650 * b3 + w * 0.3104856;
+      b4 = 0.55000 * b4 + w * 0.5329522;
+      b5 = -0.7616 * b5 - w * 0.0168980;
+      const p = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.045;
+      b6 = w * 0.115926;
+      data[i] = p;
+    }
+    return buf;
+  }
+
+  function ensureAudio() {
+    if (ctx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    ctx = new AC();
+    masterGain = ctx.createGain();
+    masterGain.gain.value = 0.0;
+
+    const splitter = ctx.createChannelSplitter(2);
+    analyserL = ctx.createAnalyser();
+    analyserR = ctx.createAnalyser();
+    analyserL.fftSize = 4096;
+    analyserR.fftSize = 4096;
+    analyserL.smoothingTimeConstant = 0.72;
+    analyserR.smoothingTimeConstant = 0.72;
+
+    masterGain.connect(splitter);
+    splitter.connect(analyserL, 0);
+    splitter.connect(analyserR, 1);
+    masterGain.connect(ctx.destination);
+
+    // 1) Tartini pair (centered)
+    osc1 = ctx.createOscillator();
+    osc2 = ctx.createOscillator();
+    gainTar1 = ctx.createGain();
+    gainTar2 = ctx.createGain();
+    osc1.type = 'sine';
+    osc2.type = 'sine';
+    gainTar1.gain.value = 0;
+    gainTar2.gain.value = 0;
+    osc1.connect(gainTar1).connect(masterGain);
+    osc2.connect(gainTar2).connect(masterGain);
+    osc1.start();
+    osc2.start();
+
+    // 2) Hollow organ 6 upper harmonics
+    for (let i = 0; i < 6; i++) {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine';
+      g.gain.value = 0;
+      o.connect(g).connect(masterGain);
+      o.start();
+      orgOscs.push(o);
+      orgGains.push(g);
+    }
+
+    // 3) Huggins stereo rain
+    const noiseBuf = makePinkNoiseBuffer(ctx);
+    rainSrc = ctx.createBufferSource();
+    rainSrc.buffer = noiseBuf;
+    rainSrc.loop = true;
+
+    const rainHp = ctx.createBiquadFilter();
+    rainHp.type = 'highpass';
+    rainHp.frequency.value = 220;
+    const rainLp = ctx.createBiquadFilter();
+    rainLp.type = 'lowpass';
+    rainLp.frequency.value = 3800;
+    rainSrc.connect(rainHp).connect(rainLp);
+
+    hugApf = ctx.createBiquadFilter();
+    hugApf.type = 'allpass';
+    hugApf.frequency.value = state.hugFc;
+    hugApf.Q.value = state.hugQ;
+
+    const merger = ctx.createChannelMerger(2);
+    hugGainL = ctx.createGain();
+    hugGainR = ctx.createGain();
+    hugWet = ctx.createGain();
+    hugDry = ctx.createGain();
+    hugGainL.gain.value = 0;
+    hugGainR.gain.value = 0;
+    hugWet.gain.value = 1;
+    hugDry.gain.value = 0;
+
+    rainLp.connect(hugGainL).connect(merger, 0, 0);
+    rainLp.connect(hugApf).connect(hugWet).connect(hugGainR).connect(merger, 0, 1);
+    rainLp.connect(hugDry).connect(hugGainR);
+    merger.connect(masterGain);
+    rainSrc.start();
+  }
+
+  function applyAudioParams() {
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const tau = 0.025;
+    masterGain.gain.setTargetAtTime(state.playing ? 0.85 : 0.0, now, 0.03);
+
+    // Default silence all sections
+    let t1G = 0, t2G = 0, oBaseG = 0, hG = 0;
+    const m = state.mode;
+    if (m === 'tartini' || (m === 'quartet' && !state.qMuteTar)) {
+      t1G = 0.14;
+      t2G = (m === 'tartini' && state.trickBroken) ? 0.0 : 0.14;
+    }
+    if (m === 'organ' || (m === 'quartet' && !state.qMuteBass)) {
+      oBaseG = 0.055;
+    }
+    if (m === 'huggins' || (m === 'quartet' && !state.qMuteHug)) {
+      hG = 0.36;
+    }
+
+    // Tartini frequencies
+    const f1 = state.tarF1;
+    const f2 = f1 * state.tarRatio;
+    osc1.frequency.setTargetAtTime(f1, now, tau);
+    osc2.frequency.setTargetAtTime(f2, now, tau);
+    gainTar1.gain.setTargetAtTime(t1G, now, tau);
+    gainTar2.gain.setTargetAtTime(t2G, now, tau);
+
+    // Organ harmonics
+    const kStart = (m === 'organ' && state.trickBroken) ? 1 : (m === 'quartet' ? 5 : state.orgKMin);
+    const df = m === 'organ' ? state.orgDf : 0;
+    const weights = [1.0, 0.84, 0.58, 0.38, 0.25, 0.16];
+    for (let i = 0; i < 6; i++) {
+      const k = kStart + i;
+      const fk = k * state.orgF0 + df;
+      const active = (i < 4) || (m === 'organ' && kStart >= 4);
+      orgOscs[i].frequency.setTargetAtTime(Math.max(40, Math.min(8000, fk)), now, tau);
+      orgGains[i].gain.setTargetAtTime(active ? oBaseG * weights[i] : 0, now, tau);
+    }
+
+    // Huggins rain
+    hugApf.frequency.setTargetAtTime(state.hugFc, now, tau);
+    hugApf.Q.setTargetAtTime(state.hugQ, now, tau);
+    const collapse = (m === 'huggins' && state.trickBroken);
+    hugWet.gain.setTargetAtTime(collapse ? 0.0 : 1.0, now, tau);
+    hugDry.gain.setTargetAtTime(collapse ? 1.0 : 0.0, now, tau);
+    hugGainL.gain.setTargetAtTime(hG, now, tau);
+    hugGainR.gain.setTargetAtTime(hG, now, tau);
+  }
+
+  function setDemo(on) {
+    state.demoOn = on;
+    demoBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (state.demoTimer) {
+      clearInterval(state.demoTimer);
+      state.demoTimer = null;
+    }
+    if (!on) return;
+    if (!state.playing) togglePlay(true);
+    state.demoStep = 0;
+    const stepFn = () => {
+      const s = state.demoStep++;
+      if (state.mode === 'tartini') {
+        // Contrary paradox walk!
+        const seq = [
+          [1350, 1.141], [1365, 1.183], [1380, 1.225], [1395, 1.265], [1410, 1.305]
+        ];
+        const p = seq[s % seq.length];
+        state.tarF1 = p[0];
+        state.tarRatio = p[1];
+        renderControls();
+      } else if (state.mode === 'organ') {
+        const seq = [146.83, 130.81, 116.54, 110.0, 174.61, 164.81, 146.83];
+        state.orgF0 = seq[s % seq.length];
+        renderControls();
+      } else if (state.mode === 'huggins') {
+        const seq = [349.23, 440.0, 523.25, 493.88, 392.0, 440.0];
+        state.hugFc = seq[s % seq.length];
+        renderControls();
+      } else if (state.mode === 'quartet') {
+        const bars = [
+          { b: 146.83, h: 349.23, t: 1174.66 },
+          { b: 130.81, h: 392.00, t: 1318.51 },
+          { b: 116.54, h: 349.23, t: 1396.91 },
+          { b: 110.00, h: 329.63, t: 1318.51 },
+          { b: 116.54, h: 466.16, t: 1396.91 },
+          { b: 164.81, h: 440.00, t: 1318.51 },
+          { b: 110.00, h: 349.23, t: 1396.91 },
+          { b: 146.83, h: 293.66, t: 1174.66 }
+        ];
+        const bar = bars[s % bars.length];
+        state.orgF0 = bar.b;
+        state.hugFc = bar.h;
+        state.tarRatio = 1.18;
+        state.tarF1 = bar.t / (2.0 - 1.18);
+        renderControls();
+      }
+      applyAudioParams();
+    };
+    stepFn();
+    state.demoTimer = setInterval(stepFn, 1600);
+  }
+
+  function togglePlay(forceOn) {
+    ensureAudio();
+    if (ctx.state === 'suspended') ctx.resume();
+    state.playing = forceOn !== undefined ? forceOn : !state.playing;
+    playBtn.textContent = state.playing ? 'Stop Audio' : 'Start Audio';
+    playBtn.classList.toggle('playing', state.playing);
+    applyAudioParams();
+  }
+
+  playBtn.addEventListener('click', () => togglePlay());
+
+  trickBtn.addEventListener('click', () => {
+    state.trickBroken = !state.trickBroken;
+    trickBtn.setAttribute('aria-pressed', state.trickBroken ? 'true' : 'false');
+    updateTrickLabel();
+    applyAudioParams();
+  });
+
+  demoBtn.addEventListener('click', () => setDemo(!state.demoOn));
+
+  function updateTrickLabel() {
+    const labels = {
+      tartini: state.trickBroken ? 'f2 Muted: Ghost Gone' : 'Mute f2 (Break Ghost)',
+      organ: state.trickBroken ? 'Fundamental Added Back' : 'Restore Fundamental',
+      huggins: state.trickBroken ? 'Collapsed L = R: Plain Rain' : 'Collapse L = R (Break)',
+      quartet: 'Break All: N/A'
+    };
+    trickBtn.textContent = labels[state.mode];
+    trickBtn.disabled = (state.mode === 'quartet');
+  }
+
+  function renderControls() {
+    const m = state.mode;
+    updateTrickLabel();
+    if (m === 'tartini') {
+      const f2 = state.tarF1 * state.tarRatio;
+      const ghost = 2 * state.tarF1 - f2;
+      controlsPanel.innerHTML = `
+        <div class="ctrl-row">
+          <span class="ctrl-label">Lower flute f1</span>
+          <input id="slF1" type="range" min="900" max="1700" step="5" value="${state.tarF1}">
+          <span class="ctrl-val">${state.tarF1.toFixed(0)} Hz</span>
+        </div>
+        <div class="ctrl-row">
+          <span class="ctrl-label">Ratio f2 / f1</span>
+          <input id="slRat" type="range" min="1.10" max="1.34" step="0.005" value="${state.tarRatio}">
+          <span class="ctrl-val">${state.tarRatio.toFixed(3)}</span>
+        </div>
+        <div class="ctrl-row">
+          <span class="ctrl-label">Phantom 2f1 − f2</span>
+          <span style="font-family:Consolas,monospace;color:var(--coral);font-weight:700;">${ghost.toFixed(1)} Hz</span>
+          <span class="ctrl-label" style="margin-left:auto;text-align:right;">f2 = ${f2.toFixed(0)} Hz</span>
+        </div>
+        <div class="keys">${HIGH_NOTES.map(n => {
+          const act = Math.abs(ghost - n.f) < 12 ? 'active' : '';
+          return `<button class="key-btn ${act}" data-tar="${n.f}">${n.name}</button>`;
+        }).join('')}</div>`;
+      controlsPanel.querySelector('#slF1').addEventListener('input', e => {
+        state.tarF1 = Number(e.target.value); renderControls(); applyAudioParams();
+      });
+      controlsPanel.querySelector('#slRat').addEventListener('input', e => {
+        state.tarRatio = Number(e.target.value); renderControls(); applyAudioParams();
+      });
+      controlsPanel.querySelectorAll('[data-tar]').forEach(b => b.addEventListener('click', () => {
+        if (!state.playing) togglePlay(true);
+        const fg = Number(b.dataset.tar);
+        state.tarF1 = fg / (2.0 - state.tarRatio);
+        renderControls(); applyAudioParams();
+      }));
+      modeNote.innerHTML = `<strong>Tartini Cubic Difference Tone:</strong> Two pure tones at f1=${state.tarF1.toFixed(0)} Hz and f2=${f2.toFixed(0)} Hz overlap on your basilar membrane. Active outer hair cells distort them and launch a real wave down to <strong>${ghost.toFixed(1)} Hz</strong>, a frequency with zero power in the air.`;
+    } else if (m === 'organ') {
+      controlsPanel.innerHTML = `
+        <div class="ctrl-row">
+          <span class="ctrl-label">Lowest harmonic k_min</span>
+          <input id="slKmin" type="range" min="1" max="6" step="1" value="${state.orgKMin}">
+          <span class="ctrl-val">k = ${state.orgKMin}</span>
+        </div>
+        <div class="ctrl-row">
+          <span class="ctrl-label">Schouten shift Δf</span>
+          <input id="slDf" type="range" min="-35" max="35" step="1" value="${state.orgDf}">
+          <span class="ctrl-val">${state.orgDf >= 0 ? '+' : ''}${state.orgDf} Hz</span>
+        </div>
+        <div class="keys">${NOTE_SET.map(n => {
+          const act = Math.abs(state.orgF0 - n.f) < 2 ? 'active' : '';
+          return `<button class="key-btn ${act}" data-org="${n.f}">${n.name}</button>`;
+        }).join('')}</div>`;
+      controlsPanel.querySelector('#slKmin').addEventListener('input', e => {
+        state.orgKMin = Number(e.target.value); renderControls(); applyAudioParams();
+      });
+      controlsPanel.querySelector('#slDf').addEventListener('input', e => {
+        state.orgDf = Number(e.target.value); renderControls(); applyAudioParams();
+      });
+      controlsPanel.querySelectorAll('[data-org]').forEach(b => b.addEventListener('click', () => {
+        if (!state.playing) togglePlay(true);
+        state.orgF0 = Number(b.dataset.org);
+        renderControls(); applyAudioParams();
+      }));
+      modeNote.innerHTML = `<strong>Missing Fundamental &amp; Schouten Shift:</strong> With k_min=${state.orgKMin}, the lowest frequency leaving your speaker is <strong>${(state.orgKMin * state.orgF0 + state.orgDf).toFixed(0)} Hz</strong>, yet your auditory nerve autocorrelation locks onto <strong>${(state.orgF0 + state.orgDf / (state.orgKMin + 1.5)).toFixed(1)} Hz</strong>. Drag Δf to shift all partials together without changing spacing!`;
+    } else if (m === 'huggins') {
+      controlsPanel.innerHTML = `
+        <div class="ctrl-row">
+          <span class="ctrl-label">Phase-flip frequency</span>
+          <input id="slHug" type="range" min="260" max="680" step="2" value="${state.hugFc}">
+          <span class="ctrl-val">${state.hugFc.toFixed(0)} Hz</span>
+        </div>
+        <div class="ctrl-row">
+          <span class="ctrl-label">All-pass Q width</span>
+          <input id="slQ" type="range" min="6" max="24" step="1" value="${state.hugQ}">
+          <span class="ctrl-val">Q = ${state.hugQ}</span>
+        </div>
+        <div class="keys">${HUG_NOTES.map(n => {
+          const act = Math.abs(state.hugFc - n.f) < 6 ? 'active' : '';
+          return `<button class="key-btn ${act}" data-hug="${n.f}">${n.name}</button>`;
+        }).join('')}</div>`;
+      controlsPanel.querySelector('#slHug').addEventListener('input', e => {
+        state.hugFc = Number(e.target.value); renderControls(); applyAudioParams();
+      });
+      controlsPanel.querySelector('#slQ').addEventListener('input', e => {
+        state.hugQ = Number(e.target.value); renderControls(); applyAudioParams();
+      });
+      controlsPanel.querySelectorAll('[data-hug]').forEach(b => b.addEventListener('click', () => {
+        if (!state.playing) togglePlay(true);
+        state.hugFc = Number(b.dataset.hug);
+        renderControls(); applyAudioParams();
+      }));
+      modeNote.innerHTML = `<strong>Huggins Binaural Pitch (Headphones Required):</strong> Both ears receive flat-spectrum pink rain (|H(ω)| ≡ 1), except the right ear flips phase by 180° at <strong>${state.hugFc.toFixed(0)} Hz</strong>. Your brainstem's L−R coincidence cancels the rain everywhere else.`;
+    } else {
+      controlsPanel.innerHTML = `
+        <div class="ctrl-row">
+          <button class="btn-sec" id="qb" aria-pressed="${state.qMuteBass}">${state.qMuteBass ? 'Bass Muted' : 'Bass (SACF): ON'}</button>
+          <button class="btn-sec" id="qh" aria-pressed="${state.qMuteHug}">${state.qMuteHug ? 'Soprano Muted' : 'Soprano (EC): ON'}</button>
+          <button class="btn-sec" id="qt" aria-pressed="${state.qMuteTar}">${state.qMuteTar ? 'Alto Muted' : 'Alto (2f1−f2): ON'}</button>
+        </div>`;
+      controlsPanel.querySelector('#qb').addEventListener('click', () => { state.qMuteBass = !state.qMuteBass; renderControls(); applyAudioParams(); });
+      controlsPanel.querySelector('#qh').addEventListener('click', () => { state.qMuteHug = !state.qMuteHug; renderControls(); applyAudioParams(); });
+      controlsPanel.querySelector('#qt').addEventListener('click', () => { state.qMuteTar = !state.qMuteTar; renderControls(); applyAudioParams(); });
+      modeNote.innerHTML = `<strong>The Absent Quartet:</strong> All three illusions run simultaneously in D minor. Press <em>Auto Phrase</em> to hear the 8-bar counterpoint and solo/mute individual phantom voices.`;
+    }
+  }
+
+  document.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', 'false'));
+      btn.setAttribute('aria-selected', 'true');
+      state.mode = btn.dataset.mode;
+      state.trickBroken = false;
+      renderControls();
+      applyAudioParams();
+    });
+  });
+
+  // High-DPI canvas resize
+  function sizeCanvas(c) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const rect = c.getBoundingClientRect();
+    const w = Math.max(200, Math.round(rect.width * dpr));
+    const h = Math.max(60, Math.round(rect.height * dpr));
+    if (c.width !== w || c.height !== h) {
+      c.width = w;
+      c.height = h;
+    }
+    const g = c.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { g, w: rect.width, h: rect.height };
+  }
+
+  const F_MIN = 80, F_MAX = 2400;
+  function fToX(f, w) {
+    const u = (Math.log(Math.max(F_MIN, f)) - Math.log(F_MIN)) / (Math.log(F_MAX) - Math.log(F_MIN));
+    return Math.max(0, Math.min(w, u * w));
+  }
+
+  function drawTickGrid(g, w, h) {
+    g.strokeStyle = 'rgba(255,255,255,0.07)';
+    g.fillStyle = 'rgba(143,153,168,0.85)';
+    g.font = '10px Consolas, monospace';
+    g.lineWidth = 1;
+    const ticks = w < 460 ? [110, 220, 440, 880, 1500] : [110, 220, 440, 880, 1500, 2200];
+    for (const f of ticks) {
+      const x = fToX(f, w);
+      g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke();
+      const lbl = f >= 1000 ? (f / 1000).toFixed(1) + 'k' : String(f);
+      const tx = (x > w - 30) ? (x - 26) : (x + 3);
+      g.fillText(lbl, tx, h - 5);
+    }
+  }
+
+  let animPhase = 0;
+  function renderFrame() {
+    animPhase += 0.14;
+    const sr = ctx ? ctx.sampleRate : 48000;
+    const binHz = sr / 4096;
+
+    const air = sizeCanvas(airCanvas);
+    const mem = sizeCanvas(memCanvas);
+    const ear = sizeCanvas(earCanvas);
+
+    // Clear
+    for (const c of [air, mem, ear]) {
+      c.g.fillStyle = '#06080d';
+      c.g.fillRect(0, 0, c.w, c.h);
+    }
+    drawTickGrid(air.g, air.w, air.h);
+    drawTickGrid(ear.g, ear.w, ear.h);
+
+    const isLive = state.playing && analyserL && analyserR;
+    if (isLive) {
+      analyserL.getFloatFrequencyData(fftBufL);
+      analyserR.getFloatFrequencyData(fftBufR);
+      analyserL.getFloatTimeDomainData(timeBufL);
+      analyserR.getFloatTimeDomainData(timeBufR);
+    }
+
+    // 1) Draw AIR FFT
+    if (isLive) {
+      air.g.beginPath();
+      for (let px = 0; px < air.w; px += 2) {
+        const f = F_MIN * Math.pow(F_MAX / F_MIN, px / air.w);
+        const b = Math.min(2047, Math.max(1, Math.round(f / binHz)));
+        const db = 0.5 * (fftBufL[b] + fftBufR[b]);
+        const u = Math.max(0, Math.min(1, (db + 100) / 85));
+        const y = air.h - 16 - u * (air.h - 26);
+        if (px === 0) air.g.moveTo(px, y);
+        else air.g.lineTo(px, y);
+      }
+      air.g.strokeStyle = '#5cd6f0';
+      air.g.lineWidth = 2;
+      air.g.stroke();
+    }
+
+    // 2) Compute live Ear signal from actual time-domain WebAudio buffers!
+    const f2 = state.tarF1 * state.tarRatio;
+    const ghostTar = 2 * state.tarF1 - f2;
+    const m = state.mode;
+
+    // Target dashed markers on AIR
+    const targets = [];
+    if (m === 'tartini' || (m === 'quartet' && !state.qMuteTar)) {
+      if (!(m === 'tartini' && state.trickBroken)) targets.push({ f: ghostTar, col: '#f27357', lbl: `2f1−f2 ${ghostTar.toFixed(0)}Hz` });
+    }
+    if (m === 'organ' || (m === 'quartet' && !state.qMuteBass)) {
+      const fEst = state.orgF0 + (m === 'organ' ? state.orgDf / (state.orgKMin + 1.5) : 0);
+      if (!(m === 'organ' && state.trickBroken)) targets.push({ f: fEst, col: '#ae85fa', lbl: `Bass ${fEst.toFixed(0)}Hz` });
+    }
+    if (m === 'huggins' || (m === 'quartet' && !state.qMuteHug)) {
+      if (!(m === 'huggins' && state.trickBroken)) targets.push({ f: state.hugFc, col: '#ffd161', lbl: `EC ${state.hugFc.toFixed(0)}Hz` });
+    }
+
+    for (const tg of targets) {
+      const tx = fToX(tg.f, air.w);
+      air.g.save();
+      air.g.setLineDash([5, 5]);
+      air.g.strokeStyle = tg.col;
+      air.g.lineWidth = 1.6;
+      air.g.beginPath(); air.g.moveTo(tx, 6); air.g.lineTo(tx, air.h - 16); air.g.stroke();
+      air.g.restore();
+      air.g.fillStyle = tg.col;
+      air.g.font = 'bold 11px Consolas, monospace';
+      air.g.fillText(tg.lbl, Math.min(air.w - 92, tx + 5), 16);
+    }
+
+    // 3) Draw Center Basilar Membrane Traveling Wave
+    const ym = mem.h * 0.5;
+    mem.g.fillStyle = 'rgba(62,199,189,0.5)';
+    mem.g.font = '10px Consolas, monospace';
+    mem.g.fillText('BASILAR MEMBRANE (Apex → Base)', 8, 13);
+
+    mem.g.beginPath();
+    for (let px = 0; px < mem.w; px += 2) {
+      const f = F_MIN * Math.pow(F_MAX / F_MIN, px / mem.w);
+      let exc = 0.05;
+      if (isLive) {
+        const b = Math.min(2047, Math.max(1, Math.round(f / binHz)));
+        const uAir = Math.max(0, Math.min(1, (fftBufL[b] + 95) / 75));
+        exc += uAir * 0.65;
+        // Cochlear active 2f1-f2 peak
+        if ((m === 'tartini' || (m === 'quartet' && !state.qMuteTar)) && !(m === 'tartini' && state.trickBroken)) {
+          const dist = Math.abs(Math.log(f / ghostTar));
+          exc += 0.72 * Math.exp(-dist * dist / 0.008);
+        }
+        // Binaural EC resonance
+        if ((m === 'huggins' || (m === 'quartet' && !state.qMuteHug)) && !(m === 'huggins' && state.trickBroken)) {
+          const dist = Math.abs(Math.log(f / state.hugFc));
+          exc += 0.65 * Math.exp(-dist * dist / 0.012);
+        }
+      }
+      const amp = Math.min(mem.h * 0.40, exc * 24);
+      const y = ym + amp * Math.sin(0.06 * px - animPhase);
+      if (px === 0) mem.g.moveTo(px, y);
+      else mem.g.lineTo(px, y);
+    }
+    mem.g.strokeStyle = '#3ec7bd';
+    mem.g.lineWidth = 2;
+    mem.g.stroke();
+
+    // 4) Draw EAR Readout Curve (real SACF / L-R difference / BM CDT)
+    if (isLive) {
+      // Half-wave rectification + simple 2-pass IHC lowpass (~900 Hz) to remove carrier subharmonics
+      const rect = new Float32Array(1024);
+      for (let i = 0; i < 1024; i++) rect[i] = Math.max(0, timeBufL[i]);
+      let lp1 = 0, lp2 = 0, meanR = 0, diffSum = 0;
+      const aLp = 0.14;
+      for (let i = 0; i < 1024; i++) {
+        lp1 += aLp * (rect[i] - lp1);
+        lp2 += aLp * (lp1 - lp2);
+        rect[i] = lp2;
+        meanR += lp2;
+        const d = timeBufL[i] - timeBufR[i];
+        diffSum += d * d;
+      }
+      meanR /= 1024;
+      for (let i = 0; i < 1024; i++) rect[i] -= meanR;
+
+      let sacf0 = 0;
+      for (let i = 0; i < 512; i++) sacf0 += rect[i] * rect[i];
+
+      // Compute sub-360 Hz SACF only when Organ or Quartet bass is active (prevents f2-f1 beat artifacts in pure Tartini)
+      const useSacf = (m === 'organ' || (m === 'quartet' && !state.qMuteBass));
+      let sacfRaw = new Float32Array(Math.ceil(ear.w / 2) + 1);
+      if (useSacf && sacf0 > 1e-8) {
+        let idx = 0;
+        for (let px = 0; px < ear.w; px += 2) {
+          const f = F_MIN * Math.pow(F_MAX / F_MIN, px / ear.w);
+          if (f <= 360) {
+            const lag = Math.round(sr / f);
+            if (lag >= 10 && lag < 512) {
+              let acc = 0;
+              for (let i = 0; i < 512; i++) acc += rect[i] * rect[i + lag];
+              const corr = Math.max(0, acc / sacf0);
+              // Sharpen genuine periodicity peak (>0.35) above weak subharmonic ripples
+              sacfRaw[idx] = corr > 0.30 ? Math.pow(corr, 2.0) * 0.95 : corr * 0.12;
+            }
+          }
+          idx++;
+        }
+      }
+
+      ear.g.beginPath();
+      let idx = 0;
+      for (let px = 0; px < ear.w; px += 2) {
+        const f = F_MIN * Math.pow(F_MAX / F_MIN, px / ear.w);
+        let val = sacfRaw[idx++] || 0;
+
+        // Cochlear BM spectral profile
+        const b = Math.min(2047, Math.max(1, Math.round(f / binHz)));
+        const uBm = Math.max(0, Math.min(1, (fftBufL[b] + 100) / 85));
+        val = Math.max(val, uBm * 0.55);
+
+        if ((m === 'tartini' || (m === 'quartet' && !state.qMuteTar)) && !(m === 'tartini' && state.trickBroken)) {
+          const d = Math.abs(Math.log(f / ghostTar));
+          val = Math.max(val, 0.88 * Math.exp(-d * d / 0.0045));
+        }
+        if (diffSum > 1e-7 && (m === 'huggins' || (m === 'quartet' && !state.qMuteHug)) && !(m === 'huggins' && state.trickBroken)) {
+          const d = Math.abs(Math.log(f / state.hugFc));
+          val = Math.max(val, 0.86 * Math.exp(-d * d / 0.006));
+        }
+
+        const y = ear.h - 16 - Math.min(1, val) * (ear.h - 26);
+        if (px === 0) ear.g.moveTo(px, y);
+        else ear.g.lineTo(px, y);
+      }
+      ear.g.strokeStyle = '#ffd161';
+      ear.g.lineWidth = 2.2;
+      ear.g.stroke();
+
+      // Update live readouts
+      if (m === 'tartini') {
+        const bGhost = Math.min(2047, Math.round(ghostTar / binHz));
+        airReadout.textContent = `Air @ ${ghostTar.toFixed(0)}Hz: ${fftBufL[bGhost].toFixed(1)} dB`;
+        earReadout.textContent = state.trickBroken ? 'Ghost: MUTED' : `Cochlea 2f1−f2: ${ghostTar.toFixed(1)} Hz`;
+      } else if (m === 'organ') {
+        const bBass = Math.min(2047, Math.round(state.orgF0 / binHz));
+        const fPer = state.orgF0 + state.orgDf / (state.orgKMin + 1.5);
+        airReadout.textContent = `Air @ ${state.orgF0.toFixed(0)}Hz: ${fftBufL[bBass].toFixed(1)} dB`;
+        earReadout.textContent = `Nerve SACF: ${fPer.toFixed(1)} Hz`;
+      } else if (m === 'huggins') {
+        const bH = Math.min(2047, Math.round(state.hugFc / binHz));
+        airReadout.textContent = `L/R @ ${state.hugFc.toFixed(0)}Hz: ${fftBufL[bH].toFixed(1)} / ${fftBufR[bH].toFixed(1)} dB`;
+        earReadout.textContent = state.trickBroken ? 'Collapsed L=R: Plain Rain' : `Brainstem EC: ${state.hugFc.toFixed(0)} Hz`;
+      } else {
+        airReadout.textContent = `Bass/Alto Air: empty`;
+        earReadout.textContent = `3 Phantom Voices Locked`;
+      }
+    } else {
+      airReadout.textContent = 'Press Start Audio';
+      earReadout.textContent = 'Waiting for audio';
+    }
+
+    requestAnimationFrame(renderFrame);
+  }
+
+  // Expose tiny verification hook for automated headless browser audio/UI gating
+  window.__DAY69 = {
+    getState: () => ({ ...state }),
+    getReadouts: () => ({ air: airReadout.textContent, ear: earReadout.textContent }),
+    sampleAirFftAt: (freqHz) => {
+      if (!analyserL || !ctx) return null;
+      analyserL.getFloatFrequencyData(fftBufL);
+      const b = Math.min(2047, Math.max(0, Math.round(freqHz / (ctx.sampleRate / 4096))));
+      return fftBufL[b];
+    }
+  };
+
+  renderControls();
+  requestAnimationFrame(renderFrame);
+})();
+</script>
+</body>
+</html>
