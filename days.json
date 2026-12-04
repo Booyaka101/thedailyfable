@@ -1677,12 +1677,20 @@
    "blurb": "psychoacoustic instrument & chamber piece · 1D active cochlear PDE + WebAudio",
    "page": "https://booyaka101.github.io/thedailyfable/day69/",
    "poster": "https://booyaka101.github.io/thedailyfable/day69/poster.jpg",
-   "video": null,
-   "short": null,
+   "video": "https://youtu.be/YBUCiYllnYE",
+   "short": "https://youtube.com/shorts/Syslvd1VnEY",
    "links": [
     {
      "label": "play the instrument",
      "url": "https://booyaka101.github.io/thedailyfable/day69/"
+    },
+    {
+     "label": "film",
+     "url": "https://youtu.be/YBUCiYllnYE"
+    },
+    {
+     "label": "short",
+     "url": "https://youtube.com/shorts/Syslvd1VnEY"
     }
    ]
   }
