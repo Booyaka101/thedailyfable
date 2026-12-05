@@ -1,5 +1,5 @@
 {
- "count": 68,
+ "count": 69,
  "base": "https://booyaka101.github.io/thedailyfable",
  "days": [
   {
@@ -1691,6 +1691,38 @@
     {
      "label": "short",
      "url": "https://youtube.com/shorts/Syslvd1VnEY"
+    }
+   ]
+  },
+  {
+   "day": 70,
+   "title": "GLINT",
+   "date": "2026-12-05",
+   "blurb": "specular holography & optical physics · Fermat quadric scratches + WebGL2",
+   "page": "https://booyaka101.github.io/thedailyfable/day70/",
+   "poster": "https://booyaka101.github.io/thedailyfable/day70/poster.jpg",
+   "video": "https://youtu.be/YnBkzHFIoug",
+   "short": "https://youtube.com/shorts/khbWv8jRoHQ",
+   "links": [
+    {
+     "label": "open the plate lab",
+     "url": "https://booyaka101.github.io/thedailyfable/day70/"
+    },
+    {
+     "label": "itch.io",
+     "url": "https://booyaka101.itch.io/glint"
+    },
+    {
+     "label": "film",
+     "url": "https://youtu.be/YnBkzHFIoug"
+    },
+    {
+     "label": "short",
+     "url": "https://youtube.com/shorts/khbWv8jRoHQ"
+    },
+    {
+     "label": "1:1 laser SVG",
+     "url": "https://booyaka101.github.io/thedailyfable/day70/glint_plate_190mm.svg"
     }
    ]
   }
