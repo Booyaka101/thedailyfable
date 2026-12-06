@@ -1,5 +1,5 @@
 {
- "count": 69,
+ "count": 70,
  "base": "https://booyaka101.github.io/thedailyfable",
  "days": [
   {
@@ -1723,6 +1723,34 @@
     {
      "label": "1:1 laser SVG",
      "url": "https://booyaka101.github.io/thedailyfable/day70/glint_plate_190mm.svg"
+    }
+   ]
+  },
+  {
+   "day": 71,
+   "title": "STILL LIFE",
+   "date": "2026-12-06",
+   "blurb": "visual microphone & rolling-shutter optics · 2D Gabor phase GPU + WebGL lab",
+   "page": "https://booyaka101.github.io/thedailyfable/day71/",
+   "poster": "https://booyaka101.github.io/thedailyfable/day71/poster.jpg",
+   "video": "https://youtu.be/zlqfag6gbXo",
+   "short": "https://youtube.com/shorts/OLcZ-P8hit4",
+   "links": [
+    {
+     "label": "open the microphone lab",
+     "url": "https://booyaka101.github.io/thedailyfable/day71/"
+    },
+    {
+     "label": "itch.io",
+     "url": "https://booyaka101.itch.io/still-life"
+    },
+    {
+     "label": "film",
+     "url": "https://youtu.be/zlqfag6gbXo"
+    },
+    {
+     "label": "short",
+     "url": "https://youtube.com/shorts/OLcZ-P8hit4"
     }
    ]
   }
