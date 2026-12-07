@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 72: HANGING STONE - The Daily Fable</title>
+<meta property="og:title" content="Day 72: HANGING STONE - Hooke's 1675 Anagram in Dry-Stone Physics">
+<meta property="og:description" content="Invert a flexible chain into mortarless stone. Live 2D sequential-impulse masonry lab, 5 Master Mason Trials, exact HiGHS LP vs MuJoCo limits, and 1:1 STLs.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://booyaka101.github.io/thedailyfable/day72/poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root {
+    --bg: #06080e;
+    --card: #0c1018;
+    --panel: #080b12;
+    --line: #1d2536;
+    --fg: #e2e8f2;
+    --dim: #8c98ad;
+    --cyan: #5cd6f5;
+    --amber: #ffc45c;
+    --mint: #5dd39e;
+    --red: #f25c54;
+    --target-size: 44px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 15px/1.6 "Cascadia Code", Consolas, ui-monospace, monospace;
+    overflow-wrap: break-word;
+  }
+  a { color: var(--cyan); text-decoration: none; overflow-wrap: anywhere; }
+  a:hover { text-decoration: underline; }
+  h1, h2, h3 { text-wrap: balance; }
+  p, li { text-wrap: pretty; }
+
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 20px 16px 64px;
+  }
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+    font-size: 13px;
+  }
+  .nav-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--target-size);
+    min-inline-size: var(--target-size);
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--card);
+  }
+  h1 {
+    font: 700 clamp(1.75rem, 1.2rem + 2.5vw, 2.75rem)/1.12 Georgia, serif;
+    margin: 6px 0 8px;
+    color: #f5f2eb;
+  }
+  .sub { color: var(--dim); max-width: 760px; margin: 0 0 20px; }
+
+  .studio-shell { container: studio / inline-size; }
+  .studio {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  @container studio (inline-size > 760px) {
+    .studio { grid-template-columns: minmax(0, 1.35fr) 340px; }
+  }
+
+  .stage-col { display: flex; flex-direction: column; gap: 10px; min-inline-size: 0; }
+  canvas {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: #070a10;
+    touch-action: pan-y;
+    cursor: pointer;
+  }
+  .readouts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .stat {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 8px 10px;
+  }
+  .stat span { display: block; font-size: 10px; color: var(--dim); letter-spacing: 0.8px; }
+  .stat b { display: block; font-size: clamp(0.75rem, 0.7rem + 0.5vw, 0.92rem); color: var(--amber); margin-top: 2px; }
+
+  .ctrl-col { display: flex; flex-direction: column; gap: 12px; min-inline-size: 0; }
+  .grp-lbl {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.1px;
+    color: var(--dim);
+    margin-bottom: 6px;
+  }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn {
+    min-block-size: var(--target-size);
+    min-inline-size: var(--target-size);
+    padding: 8px 12px;
+    border: 1px solid #2a344a;
+    border-radius: 6px;
+    background: #111724;
+    color: var(--fg);
+    font: 600 13px/1.2 inherit;
+    cursor: pointer;
+    flex: 1 1 auto;
+  }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn.active { border-color: var(--cyan); background: #132638; color: var(--cyan); }
+  .btn.accent { border-color: #826224; background: #261d0e; color: var(--amber); }
+  .btn.solved { border-color: var(--mint); color: var(--mint); }
+
+  .slider-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 8px 12px;
+  }
+  .slider-top { display: flex; justify-content: space-between; font-size: 12px; }
+  .slider-top b { color: var(--cyan); }
+  input[type=range] {
+    width: 100%;
+    min-block-size: var(--target-size);
+    accent-color: var(--cyan);
+    cursor: pointer;
+    margin: 0;
+  }
+
+  .trial-box {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+  }
+  .trial-timer { margin-top: 6px; font-weight: 700; font-size: 13px; color: var(--dim); }
+
+  section { margin-top: 34px; }
+  h2 {
+    font-size: clamp(1.05rem, 0.95rem + 0.6vw, 1.25rem);
+    color: var(--amber);
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 6px;
+    margin: 0 0 14px;
+  }
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--card);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 620px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  th { color: var(--dim); font-weight: 600; background: var(--panel); }
+  .ledger {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 16px;
+    color: #c8d1e0;
+  }
+  .dl-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div><a class="nav-link" href="../">&larr; The Daily Fable</a></div>
+    <div class="nav-group">
+      <a class="nav-link" href="https://youtu.be/jVyMMSxK2wc">Film</a>
+      <a class="nav-link" href="https://youtube.com/shorts/wfwQkbCDawI">Short</a>
+      <a class="nav-link" href="https://booyaka101.itch.io/hanging-stone">itch.io</a>
+      <a class="nav-link" href="../diary/#day72">Diary</a>
+    </div>
+  </div>
+
+  <h1>DAY 72: HANGING STONE</h1>
+  <p class="sub">
+    <em>Ut pendet continuum flexile, sic stabit contiguum rigidum inversum</em> (Robert Hooke, 1675).
+    Zero mortar, zero glue, zero tension. <span id="actionVerb">Click</span> Strike Centering to drop the timber support, knock out any stone by tapping it, or hang weights on a brass chain and invert it directly into stone.
+  </p>
+
+  <div class="studio-shell">
+    <div class="studio">
+      <div class="stage-col">
+        <canvas id="dryStoneCanvas" width="800" height="600"></canvas>
+        <div class="readouts">
+          <div class="stat"><span>ARCH STATUS</span><b id="rdState">On Centering</b></div>
+          <div class="stat"><span>THRUST MARGIN</span><b id="rdMargin">11.9% core</b></div>
+          <div class="stat"><span>MAX SHIFT</span><b id="rdDisp">0.0 mm</b></div>
+        </div>
+      </div>
+
+      <div class="ctrl-col">
+        <div>
+          <div class="grp-lbl">Mode</div>
+          <div class="row">
+            <button class="btn active" id="modeLab">Dry-Stone Lab</button>
+            <button class="btn" id="modeTrials">Trials (5)</button>
+          </div>
+        </div>
+
+        <div id="labCtrls">
+          <div class="grp-lbl">Geometry Preset</div>
+          <div class="row">
+            <button class="btn active" id="preCircular">Semicircle</button>
+            <button class="btn" id="preCatenary">Catenary</button>
+            <button class="btn" id="preGothic">Gothic</button>
+            <button class="btn" id="preChain">Hang Chain</button>
+          </div>
+        </div>
+
+        <div id="trialCtrls" style="display:none;">
+          <div class="grp-lbl">Master Mason Challenges</div>
+          <div class="row" style="margin-bottom:8px;">
+            <button class="btn" id="trial0">1. Heyman</button>
+            <button class="btn" id="trial1">2. Thin</button>
+            <button class="btn" id="trial2">3. Spire</button>
+            <button class="btn" id="trial3">4. Quake</button>
+            <button class="btn" id="trial4">5. Keystone</button>
+          </div>
+          <div class="trial-box">
+            <div id="trialGoal">Find the thinnest standing semicircle.</div>
+            <div class="trial-timer" id="trialTimer">Strike centering to test</div>
+          </div>
+        </div>
+
+        <div class="slider-wrap">
+          <div class="slider-top"><span>Thickness (Heyman min 0.107)</span><b id="valThick">0.140 t/R</b></div>
+          <input id="slThick" type="range" min="0.050" max="0.220" step="0.002" value="0.140" aria-label="Arch thickness t over R">
+        </div>
+
+        <div class="slider-wrap">
+          <div class="slider-top"><span>Quarter-Span Weight</span><b id="valLoad">0.00x</b></div>
+          <input id="slLoad" type="range" min="0.00" max="1.60" step="0.05" value="0.00" aria-label="Quarter-span load multiplier">
+        </div>
+
+        <div class="slider-wrap">
+          <div class="slider-top"><span>Earthquake Tilt</span><b id="valTilt">0.0 deg</b></div>
+          <input id="slTilt" type="range" min="0" max="25" step="0.5" value="0" aria-label="Gravity tilt degrees">
+        </div>
+
+        <div class="row">
+          <button class="btn accent" id="btnInvert" style="display:none;">Invert to Stone</button>
+          <button class="btn accent" id="btnStrike">Strike Centering</button>
+          <button class="btn" id="btnReset">Reset</button>
+        </div>
+        <div class="row">
+          <button class="btn active" id="btnThrust">Thrust Line</button>
+          <button class="btn" id="btnSound">Sound: On</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section id="results">
+    <h2>Exact Linear Programming vs 3D MuJoCo Verification</h2>
+    <p>Every stone in the offline suite is a free 6-DOF convex mesh in MuJoCo 3.13 with multi-point planar contact manifolds (<code>multiccd</code>), elliptic Coulomb friction (<code>mu = 0.85</code>), and zero glue or welds. Every equilibrium check was cross-verified independently against HiGHS linear programming.</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="LP limit analysis and MuJoCo physics verification table">
+      <table>
+        <thead>
+          <tr>
+            <th>Experiment</th>
+            <th>LP Exact Oracle</th>
+            <th>MuJoCo 3D Physics</th>
+            <th>Verified Outcome</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Continuum Limit (N=201)</td>
+            <td>0.107463 t/R at 54.18 deg</td>
+            <td>Milankovitch 1907 = 0.10747</td>
+            <td>Error 0.0000068 (0.006%)</td>
+          </tr>
+          <tr>
+            <td>21-Block Semicircle Limit</td>
+            <td>0.106695 t/R</td>
+            <td>0.10721 t/R (bisected)</td>
+            <td>Agreement within 0.00051 t/R</td>
+          </tr>
+          <tr>
+            <td>Friction Negative Control (0.140, mu=0.20)</td>
+            <td>Infeasible (needs H/V 0.395)</td>
+            <td>Collapses, 8.80 m slide</td>
+            <td>Zero hidden glue confirmed</td>
+          </tr>
+          <tr>
+            <td>Thin Catenary (0.055 t/R)</td>
+            <td>Feasible, 49.99% core margin</td>
+            <td>0.09 mm crown drop</td>
+            <td>Circle drops 1.60 m; catenary stands</td>
+          </tr>
+          <tr>
+            <td>1.40x Quarter-Span Load (10,972 kg)</td>
+            <td>Circle fails; Hooke 49.7% margin</td>
+            <td>Circle crashes; Hooke shifts 0.37 mm</td>
+            <td>Lift weight off Hooke: drops 1.24 m</td>
+          </tr>
+          <tr>
+            <td>Earthquake Tilt (0.160 t/R)</td>
+            <td>Circle 10.03 deg vs Catenary 19.30 deg</td>
+            <td>Circle 11.14 deg vs Catenary 20.62 deg</td>
+            <td>Nearly 2x seismic margin at equal mass</td>
+          </tr>
+          <tr>
+            <td>3D Pavilion (88 Stones, t/R=0.065)</td>
+            <td>8 ribs + octagonal compression ring</td>
+            <td>Sphere 88/88 fall; Net 0.10 mm drop</td>
+            <td>1 rib pull drops 10; oculus pull drops 83/88</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>1:1 Printable Dry-Stone Geometry (STL)</h2>
+    <p>Download the exact zero-mortar convex stone meshes verified by MuJoCo. Printed at scale with rough PLA or resin, the 21-block catenary and 88-block hanging pavilion stand under friction and compression alone.</p>
+    <div class="dl-row">
+      <a class="nav-link" href="hanging_stone_arch.stl" download>Download 21-Stone Catenary Arch STL</a>
+      <a class="nav-link" href="hanging_stone_pavilion.stl" download>Download 88-Stone 3D Hanging Pavilion STL</a>
+    </div>
+  </section>
+
+  <section>
+    <h2>Honesty Ledger</h2>
+    <div class="ledger">
+      <p>The live browser lab runs a 2D sequential-impulse convex rigid-body solver (4 substeps/frame, 55 velocity iterations, 2-point clipped manifolds, <code>mu = 0.85</code>), which reproduces the exact 2D collapse thresholds and thrust margins of the 3D MuJoCo runs (`0.119` margin on `0.140` semicircle, `0.500` on `0.060` catenary) without modeling out-of-plane twist or finite stone crushing strength.</p>
+      <p>In the 3D pavilion rib-pull test, cleanly extracting one lower rib stone (`rib_0_7`) collapsed only that 10-stone rib while the octagonal oculus self-locked on 7 ribs via 22.5-degree mitre friction (`tan 22.5 = 0.414 < 0.85`); only lifting an oculus ring stone (`ring_0`) broke the hoop lock and dropped 83 of 88 stones.</p>
+    </div>
+  </section>
+</div>
+
+<script type="module">
+  import { initStudio } from './app.js';
+  initStudio();
+</script>
+</body>
+</html>

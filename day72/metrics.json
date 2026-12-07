@@ -1,0 +1,246 @@
+{
+  "gate_p1_lp": {
+    "continuum_n201_mu10": {
+      "t_over_R_min": 0.10746321380138395,
+      "haunch_hinge_deg": 54.17910447761196,
+      "milankovitch_exact": 0.10747,
+      "error_abs": 6.7861986160489e-06
+    },
+    "discrete_n21_mu10": {
+      "t_over_R_min": 0.10669480115175248,
+      "haunch_hinge_deg": 55.71428571428572
+    },
+    "discrete_n21_mu085": {
+      "t_over_R_min": 0.10669480115175248,
+      "haunch_hinge_deg": 55.71428571428572,
+      "max_shear_ratio": 0.3954019758991339
+    },
+    "catenary_055_margin": {
+      "feasible": true,
+      "margin": 0.49989988081455233,
+      "max_shear_ratio": 0.0012091304205417797
+    },
+    "asymmetric_load_140x": {
+      "semi_014_feasible": false,
+      "hooke_014_with_load_feasible": true,
+      "hooke_014_with_load_margin": 0.49714133362770085,
+      "hooke_014_without_load_feasible": false,
+      "hooke_014_without_load_margin": 0.0
+    },
+    "lp_critical_tilt_deg": {
+      "semi_012": 2.805929258465767,
+      "semi_016": 10.029670670628548,
+      "semi_020": 16.02577306330204,
+      "cat_016": 19.30058464407921
+    }
+  },
+  "gate_p2_heyman": {
+    "sweep": [
+      {
+        "t_over_R": 0.09,
+        "lp_feasible": false,
+        "lp_margin": 0.0,
+        "sim_collapsed": true,
+        "crown_drop_m": 1.6005,
+        "max_disp_m": 4.49283,
+        "final_ke_J": 4e-05,
+        "n_impulses": 1530,
+        "kinematics": {
+          "crown_dropped": true,
+          "onset_t_s": 0.7919999957084656,
+          "crown_dr_m": -0.15244531631469727,
+          "left_haunch_block": 3,
+          "left_haunch_deg": -59.99999999999999,
+          "left_haunch_dr_m": 0.12351035543569022,
+          "right_haunch_block": 17,
+          "right_haunch_deg": 60.00000000000001,
+          "right_haunch_dr_m": 0.1295926089506647
+        }
+      },
+      {
+        "t_over_R": 0.1,
+        "lp_feasible": false,
+        "lp_margin": 0.0,
+        "sim_collapsed": true,
+        "crown_drop_m": 1.6005,
+        "max_disp_m": 4.56173,
+        "final_ke_J": 2e-05,
+        "n_impulses": 1781,
+        "kinematics": {
+          "crown_dropped": true,
+          "onset_t_s": 0.940500020980835,
+          "crown_dr_m": -0.1513535976409912,
+          "left_haunch_block": 3,
+          "left_haunch_deg": -59.99999999999999,
+          "left_haunch_dr_m": 0.1349408901687248,
+          "right_haunch_block": 17,
+          "right_haunch_deg": 60.00000000000001,
+          "right_haunch_dr_m": 0.1296311193889137
+        }
+      },
+      {
+        "t_over_R": 0.105,
+        "lp_feasible": false,
+        "lp_margin": 0.0,
+        "sim_collapsed": true,
+        "crown_drop_m": 1.6005,
+        "max_disp_m": 6.61267,
+        "final_ke_J": 2e-05,
+        "n_impulses": 1734,
+        "kinematics": {
+          "crown_dropped": true,
+          "onset_t_s": 1.187999963760376,
+          "crown_dr_m": -0.15315771102905273,
+          "left_haunch_block": 3,
+          "left_haunch_deg": -59.99999999999999,
+          "left_haunch_dr_m": 0.12827414325916475,
+          "right_haunch_block": 17,
+          "right_haunch_deg": 60.00000000000001,
+          "right_haunch_dr_m": 0.1450686869685507
+        }
+      },
+      {
+        "t_over_R": 0.112,
+        "lp_feasible": true,
+        "lp_margin": 0.02366,
+        "sim_collapsed": false,
+        "crown_drop_m": 0.00368,
+        "max_disp_m": 0.00371,
+        "final_ke_J": 0.00565,
+        "n_impulses": 1583,
+        "kinematics": {
+          "crown_dropped": false
+        }
+      },
+      {
+        "t_over_R": 0.12,
+        "lp_feasible": true,
+        "lp_margin": 0.05539,
+        "sim_collapsed": false,
+        "crown_drop_m": 0.00285,
+        "max_disp_m": 0.00286,
+        "final_ke_J": 0.00265,
+        "n_impulses": 856,
+        "kinematics": {
+          "crown_dropped": false
+        }
+      },
+      {
+        "t_over_R": 0.14,
+        "lp_feasible": true,
+        "lp_margin": 0.11882,
+        "sim_collapsed": false,
+        "crown_drop_m": 0.00618,
+        "max_disp_m": 0.00635,
+        "final_ke_J": 0.01404,
+        "n_impulses": 1162,
+        "kinematics": {
+          "crown_dropped": false
+        }
+      }
+    ],
+    "sim_0102": {
+      "t_over_R": 0.102,
+      "collapsed": true,
+      "crown_drop_m": 1.6005,
+      "n_impulses": 2120,
+      "kinematics": {
+        "crown_dropped": true,
+        "onset_t_s": 1.0230000019073486,
+        "crown_dr_m": -0.16459155082702637,
+        "left_haunch_block": 3,
+        "left_haunch_deg": -59.99999999999999,
+        "left_haunch_dr_m": 0.1393143415921898,
+        "right_haunch_block": 17,
+        "right_haunch_deg": 60.00000000000001,
+        "right_haunch_dr_m": 0.14658616415270842
+      }
+    },
+    "t_sim_crit": 0.10721,
+    "t_lp_n21": 0.10669,
+    "sim_vs_lp_diff": 0.00051,
+    "neg_control_mu020": {
+      "lp_feasible": false,
+      "sim_collapsed": true,
+      "crown_drop_m": 1.6005,
+      "max_disp_m": 8.8027
+    }
+  },
+  "gate_p3_hooke": {
+    "thin_055": {
+      "semi_collapsed": true,
+      "semi_crown_drop_m": 1.6005,
+      "cat_collapsed": false,
+      "cat_crown_drop_m": 9e-05,
+      "cat_final_ke_J": 9e-06,
+      "cat_lp_margin": 0.4999
+    },
+    "asym_load_140x": {
+      "semi_x_m": -1.464,
+      "hooke_x_m": -1.413,
+      "load_mass_kg": 10971.9,
+      "semi_lp_feasible": false,
+      "semi_sim_collapsed": true,
+      "semi_max_disp_m": 5.5981,
+      "hooke_with_lp_feasible": true,
+      "hooke_with_lp_margin": 0.49714,
+      "hooke_with_sim_collapsed": false,
+      "hooke_with_max_disp_m": 0.00037,
+      "hooke_without_lp_feasible": false,
+      "hooke_without_sim_collapsed": true,
+      "hooke_without_crown_drop_m": 1.2384,
+      "hooke_without_max_disp_m": 7.7349
+    }
+  },
+  "gate_p4_tilt": [
+    {
+      "case": "semi_0.12",
+      "alpha_lp_deg": 2.806,
+      "alpha_sim_deg": 4.183,
+      "error_deg": 1.378,
+      "n_impulses": 9859
+    },
+    {
+      "case": "semi_0.16",
+      "alpha_lp_deg": 10.03,
+      "alpha_sim_deg": 11.138,
+      "error_deg": 1.109,
+      "n_impulses": 5864
+    },
+    {
+      "case": "semi_0.20",
+      "alpha_lp_deg": 16.026,
+      "alpha_sim_deg": 16.905,
+      "error_deg": 0.879,
+      "n_impulses": 13213
+    },
+    {
+      "case": "cat_0.16",
+      "alpha_lp_deg": 19.301,
+      "alpha_sim_deg": 20.618,
+      "error_deg": 1.317,
+      "n_impulses": 2757
+    }
+  ],
+  "gate_p5_pavilion": {
+    "n_blocks": 88,
+    "rib_thick_m": 0.195,
+    "t_over_R": 0.065,
+    "hemisphere_collapsed": true,
+    "hemisphere_fallen_stones": 88,
+    "hemisphere_oculus_drop_m": 3.0451,
+    "hemisphere_impulses": 4207,
+    "funicular_collapsed": false,
+    "funicular_oculus_drop_m": 0.0001,
+    "funicular_final_ke_J": 0.00023,
+    "rib_knockout_oculus_collapsed": false,
+    "rib_knockout_fallen_stones": 10,
+    "rib_knockout_oculus_drop_m": 0.0019,
+    "oculus_knockout_collapsed": true,
+    "oculus_knockout_fallen_stones": 83,
+    "oculus_knockout_oculus_drop_m": 3.2581,
+    "oculus_knockout_impulses": 8174
+  },
+  "elapsed_s": 335.46,
+  "all_gates_pass": true
+}
