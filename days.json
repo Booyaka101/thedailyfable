@@ -1,5 +1,5 @@
 {
- "count": 71,
+ "count": 72,
  "base": "https://booyaka101.github.io/thedailyfable",
  "days": [
   {
@@ -1779,6 +1779,34 @@
     {
      "label": "short",
      "url": "https://youtube.com/shorts/wfwQkbCDawI"
+    }
+   ]
+  },
+  {
+   "day": 73,
+   "title": "UNSTIRRED",
+   "date": "2026-12-08",
+   "blurb": "laminar chaos, Stokes reversibility & Batchelor diffusion · Conformal Bipolar NS + CUDA + Web lab",
+   "page": "https://booyaka101.github.io/thedailyfable/day73/",
+   "poster": "https://booyaka101.github.io/thedailyfable/day73/poster.jpg",
+   "video": "https://youtu.be/jvhyF47MwFo",
+   "short": "https://youtube.com/shorts/16eBF3vD10g",
+   "links": [
+    {
+     "label": "open the fluid lab",
+     "url": "https://booyaka101.github.io/thedailyfable/day73/"
+    },
+    {
+     "label": "itch.io",
+     "url": "https://booyaka101.itch.io/unstirred"
+    },
+    {
+     "label": "film",
+     "url": "https://youtu.be/jvhyF47MwFo"
+    },
+    {
+     "label": "short",
+     "url": "https://youtube.com/shorts/16eBF3vD10g"
     }
    ]
   }

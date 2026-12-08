@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 73: UNSTIRRED - The Daily Fable</title>
+<meta property="og:title" content="Day 73: UNSTIRRED - Stokes Time-Reversal and Batchelor Diffusion Lab">
+<meta property="og:description" content="Stir an emblem into chaotic glycerin ribbons in an eccentric Couette cylinder, turn the crank backward to unmix it, and find the exact Re and Pe thresholds where time stops reversing.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://booyaka101.github.io/thedailyfable/day73/poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root {
+    --bg: #06090f;
+    --card: #0c1018;
+    --panel: #080b12;
+    --line: #1d2536;
+    --fg: #e2e8f2;
+    --dim: #8c98ad;
+    --cyan: #5cd6f5;
+    --amber: #ffc45c;
+    --mint: #5dd39e;
+    --red: #f25c54;
+    --target-size: 44px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 15px/1.6 "Cascadia Code", Consolas, ui-monospace, monospace;
+    overflow-wrap: break-word;
+  }
+  a { color: var(--cyan); text-decoration: none; overflow-wrap: anywhere; }
+  a:hover { text-decoration: underline; }
+  h1, h2, h3 { text-wrap: balance; }
+  p, li { text-wrap: pretty; }
+
+  .wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px 16px 64px;
+  }
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+    font-size: 13px;
+  }
+  .nav-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--target-size);
+    min-inline-size: var(--target-size);
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--card);
+  }
+  h1 {
+    font: 700 clamp(1.75rem, 1.2rem + 2.5vw, 2.75rem)/1.12 Georgia, serif;
+    margin: 6px 0 8px;
+    color: #f5f2eb;
+  }
+  .sub { color: var(--dim); max-width: 780px; margin: 0 0 20px; }
+
+  .studio-shell { container: studio / inline-size; }
+  .studio {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  @container studio (inline-size > 760px) {
+    .studio { grid-template-columns: minmax(0, 1.2fr) 365px; align-items: start; }
+  }
+
+  .stage-col { display: flex; flex-direction: column; gap: 10px; min-inline-size: 0; }
+  canvas {
+    display: block;
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    aspect-ratio: 1 / 1;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: #06090f;
+    touch-action: none;
+    cursor: grab;
+  }
+  canvas:active { cursor: grabbing; }
+  .readouts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  @container studio (inline-size > 540px) {
+    .readouts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  .stat {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 8px 10px;
+    min-inline-size: 0;
+  }
+  .stat span { display: block; font-size: 10px; color: var(--dim); letter-spacing: 0.7px; }
+  .stat b { display: block; font-size: 11.5px; line-height: 1.25; color: var(--amber); margin-top: 2px; white-space: normal; word-break: break-word; }
+
+  .ctrl-col { display: flex; flex-direction: column; gap: 12px; min-inline-size: 0; }
+  .grp-lbl {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.1px;
+    color: var(--dim);
+    margin-bottom: 6px;
+  }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn {
+    min-block-size: var(--target-size);
+    min-inline-size: var(--target-size);
+    padding: 8px 11px;
+    border: 1px solid #2a344a;
+    border-radius: 6px;
+    background: #111724;
+    color: var(--fg);
+    font: 600 12.5px/1.2 inherit;
+    cursor: pointer;
+    flex: 1 1 auto;
+  }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn.active { border-color: var(--cyan); background: #132638; color: var(--cyan); }
+  .btn.accent { border-color: #826224; background: #261d0e; color: var(--amber); }
+
+  .slider-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 8px 12px;
+  }
+  .slider-top { display: flex; justify-content: space-between; font-size: 12px; gap: 8px; }
+  .slider-top b { color: var(--cyan); }
+  input[type=range] {
+    width: 100%;
+    min-block-size: var(--target-size);
+    accent-color: var(--cyan);
+    cursor: pointer;
+    margin: 0;
+  }
+
+  .trial-box {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    color: #c8d1e0;
+  }
+
+  section { margin-top: 34px; }
+  h2 {
+    font-size: clamp(1.05rem, 0.95rem + 0.6vw, 1.25rem);
+    color: var(--amber);
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 6px;
+    margin: 0 0 14px;
+  }
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--card);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 660px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  th { color: var(--dim); font-weight: 600; background: var(--panel); }
+  .ledger {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 16px;
+    color: #c8d1e0;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div><a class="nav-link" href="../">&larr; The Daily Fable</a></div>
+    <div class="nav-group">
+      <a class="nav-link" id="lnkFilm" href="https://youtu.be/jvhyF47MwFo">Film</a>
+      <a class="nav-link" id="lnkShort" href="https://youtube.com/shorts/16eBF3vD10g">Short</a>
+      <a class="nav-link" id="lnkItch" href="https://booyaka101.itch.io/unstirred">itch.io</a>
+      <a class="nav-link" href="../diary/#day73">Diary</a>
+    </div>
+  </div>
+
+  <h1>DAY 73: UNSTIRRED</h1>
+  <p class="sub">
+    Stir a painted picture into deterministic chaos inside an eccentric glycerin vat (Re = 0.01), then crank backward and watch time unmix it. Grab either brass crank handle directly on the cylinder or switch to Paint Ink to sign the fluid yourself.
+  </p>
+
+  <div class="studio-shell">
+    <div class="studio">
+      <div class="stage-col">
+        <canvas id="vatCanvas" width="760" height="760" aria-label="Interactive Eccentric Couette Fluid Bench"></canvas>
+        <div class="readouts">
+          <div class="stat"><span>RECOVERY NCC</span><b id="rdNcc">100.0% (1.000)</b></div>
+          <div class="stat"><span>CRANK ANGLES</span><b id="rdAngles">T1 +0.00r | T2 +0.00r</b></div>
+          <div class="stat"><span>REGIME</span><b id="rdRegime">Re 0.01 | e=0.30</b></div>
+          <div class="stat"><span>DIAGNOSIS</span><b id="rdStatus">Ready at Turn 0</b></div>
+        </div>
+      </div>
+
+      <div class="ctrl-col">
+        <div>
+          <div class="grp-lbl">Laboratory Trials (5)</div>
+          <div class="row">
+            <button class="btn" id="trial1">1. Taylor</button>
+            <button class="btn active" id="trial2">2. Chaos</button>
+            <button class="btn" id="trial3">3. Water</button>
+            <button class="btn" id="trial4">4. Diffusion</button>
+            <button class="btn" id="trial5">5. Palimpsest</button>
+          </div>
+        </div>
+
+        <div class="trial-box" id="trialGoal">
+          Eccentric Chaos (e = 0.30, Re = 0.01): stir 4 asymmetric cycles (128x filament stretch), then reverse the crank to unmix.
+        </div>
+
+        <div>
+          <div class="grp-lbl">Crank Protocol</div>
+          <div class="row">
+            <button class="btn accent" id="btnAuto">Auto Run (+4 / -4 Cycles)</button>
+          </div>
+          <div class="row" style="margin-top:8px;">
+            <button class="btn" id="btnFwd1">Stir +1 Cycle</button>
+            <button class="btn" id="btnRev1">Unwind -1 Cycle</button>
+            <button class="btn accent" id="btnStampMoon" style="display:none;">Stamp Moon (Turn 2)</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="grp-lbl">Fluid Viscosity</div>
+          <div class="row">
+            <button class="btn active" id="fl_glyc">Glycerin (0.01)</button>
+            <button class="btn" id="fl_oil">Oil (40)</button>
+            <button class="btn" id="fl_water">Water (300)</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="grp-lbl">Canvas Pointer Tool</div>
+          <div class="row">
+            <button class="btn active" id="toolCrank">Drag Cranks</button>
+            <button class="btn" id="toolPaint">Paint Ink</button>
+          </div>
+          <div class="row" id="paintPigments" style="display:none; margin-top:8px;">
+            <button class="btn" id="pig0">Prussian</button>
+            <button class="btn active" id="pig1">Vermilion</button>
+            <button class="btn" id="pig2">Ochre</button>
+          </div>
+        </div>
+
+        <div class="slider-wrap">
+          <div class="slider-top"><span>Molecular Diffusion</span><b id="valDiff">Pe = Inf (D = 0)</b></div>
+          <input id="slDiff" type="range" min="0" max="100" step="1" value="0" aria-label="Peclet diffusivity slider">
+        </div>
+
+        <div class="row">
+          <button class="btn" id="btnReset">Reset Vat</button>
+          <button class="btn active" id="btnSound">Sound: On</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section id="results">
+    <h2>Conformal Bipolar Navier-Stokes and Feynman-Kac Verification</h2>
+    <p>Offline simulation solves the coupled 2D incompressible Navier-Stokes equations in conformal bipolar coordinates (<code>65x128</code> verified against <code>97x192</code> grid refinement and Jeffery's exact analytical Stokes flow) with CUDA Lagrangian backtracking and <code>3.84M</code> conformal Brownian trajectories for molecular diffusion.</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Fluid reversibility verification results table">
+      <table>
+        <thead>
+          <tr>
+            <th>Experiment</th>
+            <th>Protocol / Analytical Check</th>
+            <th>Measured PDE / SDE Result</th>
+            <th>Gate Verdict</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>G1. Jeffery Analytical &amp; Grid Convergence</td>
+            <td>Steady Stokes flow-rate and velocity oracle (R1=0.35, R2=1.00, e=0.30)</td>
+            <td>65x128 u_L2 error 0.01164%, 97x192 error 0.00501%, Q=0.184495 vs 0.184492</td>
+            <td>Converged (0.005%)</td>
+          </tr>
+          <tr>
+            <td>G2. Trial 1: Taylor 1966 Concentric</td>
+            <td>Concentric annulus (e=0, Re=0.01), +4 turns forward then -4 backward</td>
+            <td>Smears to ring (NCC 0.0119), unwinds to NCC 1.0000</td>
+            <td>Exact Reversibility</td>
+          </tr>
+          <tr>
+            <td>G3. Trial 2: Eccentric Chaos Unmix</td>
+            <td>Swanson-Ottino protocol (4 cycles, FTLE 0.6453/cyc, 127.89x stretch)</td>
+            <td>Forward chaos NCC -0.00568, reversed NCC 0.99834, flow asym 0.00078</td>
+            <td>Chaos Reversed (99.8%)</td>
+          </tr>
+          <tr>
+            <td>G4. Trial 3: Reynolds Sweep (0.01 to 400)</td>
+            <td>10-point unsteady Navier-Stokes sweep from Re=0.01 to Re=400</td>
+            <td>Glycerin 0.01 recovers 0.99844; Oil 40 drops to 0.19633; Water 300 drops to 0.06926</td>
+            <td>Inertia Cliff Verified</td>
+          </tr>
+          <tr>
+            <td>G5. Trial 4: Batchelor Diffusion Cliff</td>
+            <td>Conformal Feynman-Kac SDE (pure MSD err 1.06%), 7 Pe levels (6.5M to 325)</td>
+            <td>At Pe=1,300 (D=5e-4): Static 0.3333 vs Stirred+Unstirred 0.0702 (+0.2631 gap)</td>
+            <td>Batchelor Cliff Proven</td>
+          </tr>
+          <tr>
+            <td>G6. Trial 5: Two-Turn Fluid Palimpsest</td>
+            <td>Stamp Sun at Turn 0, Moon at Turn 2, stir to Turn 4, unwind twice</td>
+            <td>Turn 4 peak (-0.0033, 0.0913); Turn 2 Moon 0.7244 (solo 0.99998); Turn 0 Sun 0.7766 (0.99946)</td>
+            <td>Both Keys Recovered</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Honesty Ledger</h2>
+    <div class="ledger">
+      <p>The offline film and physics report run a coupled sparse-LU 2D incompressible Navier-Stokes solver on conformal bipolar coordinates (validated to <code>0.0050%</code> L2 error against Jeffery's analytical solution and <code>0.06926</code> vs <code>0.06895</code> on <code>Re=300</code> grid refinement), whereas this interactive browser simulator advects <code>22k-30k</code> tracers across pre-solved Stokes and cycle-averaged <code>Re=40</code> / <code>Re=300</code> fields exported from that solver plus decaying bulk swirl, matching all 6 trial gates within ~0.01 NCC without computing a 2D matrix solve on every pointer frame.</p>
+      <p>In Trial 5, both the Turn 0 Solar Astrolabe and Turn 2 Vermilion Crescent inhabit the same glycerin annulus, so combined-canvas correlation against one isolated template plateaus near <code>0.72-0.78</code> when the other emblem is blurred cleanly behind it; single-emblem isolation tests in the verification suite score <code>0.99998</code> and <code>0.99946</code> with mirrored orientation deltas <code>+0.49</code> and <code>+0.41</code>.</p>
+    </div>
+  </section>
+</div>
+
+<script type="module">
+  import { initStudio } from './app.js';
+  initStudio();
+</script>
+</body>
+</html>
