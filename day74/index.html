@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <title>Day 74: FIFTH CORNER - One Cubic Room in Four Geometries</title>
+  <meta name="description" content="Walk one cubic room forward and turn 90 degrees left in four Riemannian 3-manifolds: 4 corners in flat space, 3 in S^3, 5 in hyperbolic space, and a level square that climbs one floor in Nil space." />
+  <meta property="og:title" content="Day 74: FIFTH CORNER - One Cubic Room in Four Geometries" />
+  <meta property="og:description" content="Interactive WebGL2 geodesic raymarcher across E^3, S^3 {4,3,3}, H^3 {4,3,5}, and Nil space." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://booyaka101.github.io/thedailyfable/day74/" />
+  <meta property="og:image" content="https://booyaka101.github.io/thedailyfable/day74/poster.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0c1018;
+      --panel: #141b26;
+      --border: #263245;
+      --ink: #ebe7dc;
+      --muted: #98a2b3;
+      --gold: #f5c451;
+      --teal: #3cd4c0;
+      --target-size: 44px;
+      accent-color: var(--gold);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.58;
+      overflow-wrap: break-word;
+    }
+    a { color: var(--gold); text-decoration: none; overflow-wrap: anywhere; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 18px 16px 56px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
+      gap: 10px 18px; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px;
+    }
+    .kicker { font-family: Consolas, monospace; font-size: 0.85rem; color: var(--gold); letter-spacing: 0.08em; text-transform: uppercase; }
+    h1 { margin: 4px 0 4px; font-size: clamp(1.55rem, 3.2vw, 2.3rem); text-wrap: balance; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 1rem; text-wrap: pretty; }
+    nav.links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .nav-link {
+      display: inline-flex; align-items: center; min-height: var(--target-size); padding: 0 14px;
+      border: 1px solid var(--border); border-radius: 6px; background: var(--panel);
+      font-family: Consolas, monospace; font-size: 0.84rem; color: var(--ink);
+    }
+    .nav-link:hover { border-color: var(--gold); text-decoration: none; }
+
+    .lab-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+      margin-bottom: 22px;
+    }
+    .trial-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: var(--target-size); min-width: var(--target-size); padding: 8px 14px;
+      border: 1px solid var(--border); border-radius: 6px; background: #192231; color: var(--ink);
+      font-family: Consolas, monospace; font-size: 0.85rem; cursor: pointer;
+    }
+    .btn:hover { border-color: var(--gold); }
+    .btn.active { background: #263144; border-color: var(--gold); color: var(--gold); font-weight: bold; }
+    .btn.primary { background: #362d17; border-color: var(--gold); color: var(--gold); font-weight: bold; }
+
+    .viewport-wrap { position: relative; width: 100%; aspect-ratio: 16 / 9; min-height: 260px; background: #070a10; border-radius: 8px; overflow: hidden; border: 1px solid #1e2838; }
+    @media (max-width: 640px) { .viewport-wrap { aspect-ratio: 4 / 3; min-height: 270px; } }
+    #glCanvas { width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; }
+    #glCanvas:active { cursor: grabbing; }
+    #compassCanvas {
+      position: absolute; top: 10px; right: 10px; width: 84px; height: 84px;
+      pointer-events: none; border-radius: 50%;
+    }
+    .hud-goal {
+      margin: 10px 0 8px; padding: 8px 12px; border-left: 3px solid var(--gold);
+      background: #101620; font-size: 0.94rem; text-wrap: pretty;
+    }
+    .readouts {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px;
+      margin: 10px 0; font-family: Consolas, monospace; font-size: 0.84rem;
+    }
+    .ro-box { background: #0e141e; border: 1px solid #202b3c; border-radius: 6px; padding: 8px 10px; }
+    .ro-lbl { color: var(--muted); font-size: 0.74rem; display: block; }
+    .ro-val { color: var(--teal); font-weight: bold; }
+
+    .controls-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+    .mirage-panel {
+      margin-top: 10px; padding: 10px 12px; background: #101620; border: 1px solid var(--border);
+      border-radius: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
+    }
+    .mirage-panel[hidden] { display: none; }
+    .slider-wrap { flex: 1 1 220px; display: flex; align-items: center; gap: 10px; font-family: Consolas, monospace; font-size: 0.85rem; }
+    input[type="range"] {
+      --slider-track-size: 8px;
+      --slider-thumb-size: 22px;
+      --slider-track-color: #2c384b;
+      --slider-fill-color: #f5c451;
+      --attr-min: 0;
+      --attr-max: 0.65;
+      --control-value: 0;
+      --slider-progress: calc((var(--control-value) - var(--attr-min)) / (var(--attr-max) - var(--attr-min)) * 100%);
+      appearance: none; inline-size: 100%; block-size: 44px; background: transparent; cursor: pointer; margin: 0;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      block-size: var(--slider-track-size); border-radius: 999px;
+      background: linear-gradient(to right, var(--slider-fill-color) var(--slider-progress), var(--slider-track-color) var(--slider-progress));
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      inline-size: var(--slider-thumb-size); block-size: var(--slider-thumb-size);
+      margin-block-start: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
+      border-radius: 50%; background: var(--slider-fill-color); border: 2px solid #0c1018;
+    }
+    input[type="range"]::-moz-range-track { block-size: var(--slider-track-size); border-radius: 999px; background: var(--slider-track-color); }
+    input[type="range"]::-moz-range-progress { block-size: var(--slider-track-size); border-radius: 999px; background: var(--slider-fill-color); }
+    input[type="range"]::-moz-range-thumb { inline-size: var(--slider-thumb-size); block-size: var(--slider-thumb-size); border-radius: 50%; background: var(--slider-fill-color); border: 2px solid #0c1018; }
+    input[type="range"]:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+    h2 { font-size: 1.3rem; margin: 28px 0 10px; border-bottom: 1px solid var(--border); padding-bottom: 6px; text-wrap: balance; }
+    p { text-wrap: pretty; max-width: 78ch; }
+    .table-wrapper { overflow: auto; max-inline-size: 100%; border: 1px solid var(--border); border-radius: 8px; container-type: inline-size; }
+    table { width: 100%; border-collapse: collapse; font-family: Consolas, monospace; font-size: 0.85rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid #1e2838; text-align: left; }
+    thead th { position: sticky; top: 0; background: #141c29; color: var(--gold); }
+    tbody th { color: var(--ink); font-weight: bold; }
+    @container (width < 560px) {
+      table, thead, tbody, tr, th, td { display: block; }
+      thead { display: none; }
+      tr { border-bottom: 1px solid var(--border); padding: 8px 0; }
+      td::before { content: attr(data-label) ": "; color: var(--muted); }
+    }
+    .ledger { background: #111620; border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; font-size: 0.94rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="kicker">The Daily Fable · Day 74</div>
+        <h1>FIFTH CORNER</h1>
+        <p class="subtitle">The exact same vaulted stone room placed in four curved geometries. Same rule: walk one room forward, turn 90 degrees left.</p>
+      </div>
+      <nav class="links" aria-label="Links">
+        <a class="nav-link" href="../">Hub</a>
+        <a class="nav-link" id="lnkFilm" href="https://youtu.be/RRZiAGRI72E">Film</a>
+        <a class="nav-link" id="lnkShort" href="https://youtube.com/shorts/eo20UHX6BlY">Short</a>
+        <a class="nav-link" id="lnkItch" href="https://booyaka101.itch.io/fifth-corner">itch.io</a>
+      </nav>
+    </header>
+
+    <section class="lab-card" aria-label="Interactive Riemannian Room Lab">
+      <div class="trial-bar" role="group" aria-label="Geometry Trials">
+        <button type="button" class="btn" id="trial1">1. E^3 Flat (4 Corners)</button>
+        <button type="button" class="btn active" id="trial2">2. S^3 Hypersphere (3 Corners)</button>
+        <button type="button" class="btn" id="trial3">3. H^3 Hyperbolic (5th Corner)</button>
+        <button type="button" class="btn" id="trial4">4. Nil Twisted Floor (+1 Flr)</button>
+        <button type="button" class="btn" id="trial5">5. Nil Lightwell Mirages</button>
+      </div>
+
+      <div class="viewport-wrap">
+        <canvas id="glCanvas" width="960" height="540" aria-label="Geodesic raymarched stone chamber"></canvas>
+        <canvas id="compassCanvas" width="96" height="96" aria-hidden="true"></canvas>
+      </div>
+
+      <div class="hud-goal" id="trialGoal">Loading geometry...</div>
+
+      <div class="readouts">
+        <div class="ro-box"><span class="ro-lbl">MANIFOLD</span><span class="ro-val" id="rdManifold">-</span></div>
+        <div class="ro-box"><span class="ro-lbl">90-DEG CORNERS</span><span class="ro-val" id="rdTurns">0 / 3</span></div>
+        <div class="ro-box"><span class="ro-lbl">DISTANCE TO HOME</span><span class="ro-val" id="rdHome">0.0000</span></div>
+        <div class="ro-box"><span class="ro-lbl">HOLONOMY / ELEVATION</span><span class="ro-val" id="rdHolonomy">0 deg</span></div>
+      </div>
+
+      <div class="controls-row">
+        <button type="button" class="btn primary" id="btnStepCorner">Walk Next 90-deg Corner</button>
+        <button type="button" class="btn" id="btnFwd">Step Fwd</button>
+        <button type="button" class="btn" id="btnBack">Step Back</button>
+        <button type="button" class="btn" id="btnTurnL">Turn 90 Left</button>
+        <button type="button" class="btn" id="btnReset">Reset Home</button>
+        <button type="button" class="btn" id="btnMute" aria-pressed="true">Sound: On</button>
+      </div>
+
+      <div class="mirage-panel" id="miragePanel" hidden>
+        <button type="button" class="btn" id="btnLookUp">Toggle Overhead Shaft</button>
+        <div class="slider-wrap">
+          <label for="rngLampOffset">Lamp Offset d:</label>
+          <input type="range" id="rngLampOffset" min="0" max="0.65" step="0.01" value="0" />
+          <span id="lblLampOffset">0.00</span>
+        </div>
+      </div>
+    </section>
+
+    <h2>What the Same 90-Degree Rule Proves</h2>
+    <p>Every universe above tiles identical square rooms with perpendicular walls. Nothing changes inside a single room. Only the global curvature changes how many rooms pack around a pillar, how far you can wander in five doorways, and where rays of light reconverge.</p>
+
+    <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="tbl-caption">
+      <table>
+        <caption id="tbl-caption" style="text-align:left; padding: 10px 12px; color: var(--muted);">Machine-verified Riemannian measurements (SymPy DOP853 + RTX 4090 pixel gates)</caption>
+        <thead>
+          <tr>
+            <th>Manifold</th>
+            <th>Pillar Corners</th>
+            <th>Holonomy / Lift</th>
+            <th>5-Doorway Shell Volume</th>
+            <th>Verified Error</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>E^3 {4,3,4} Flat</th>
+            <td data-label="Pillar Corners">4 turns (360 deg)</td>
+            <td data-label="Holonomy / Lift">0.0 deg</td>
+            <td data-label="5-Doorway Volume">231 rooms ([1, 6, 18, 38, 66, 102])</td>
+            <td data-label="Verified Error">0.00e+00 / 1.000 NCC</td>
+          </tr>
+          <tr>
+            <th>S^3 {4,3,3} 8-Cell</th>
+            <td data-label="Pillar Corners">3 turns (270 deg)</td>
+            <td data-label="Holonomy / Lift">+90.0 deg excess</td>
+            <td data-label="5-Doorway Volume">8 total rooms ([1, 6, 1])</td>
+            <td data-label="Verified Error">5.81e-13 ODE / 0.81% lens</td>
+          </tr>
+          <tr>
+            <th>H^3 {4,3,5} Order-5</th>
+            <td data-label="Pillar Corners">5 turns (450 deg)</td>
+            <td data-label="Holonomy / Lift">-90.0 deg defect</td>
+            <td data-label="5-Doorway Volume">2,643 rooms ([1, 6, 30, 126, 498, 1982])</td>
+            <td data-label="Verified Error">1.13e-15 ODE / 1.000 NCC</td>
+          </tr>
+          <tr>
+            <th>Nil Heis(Z) tau=1</th>
+            <td data-label="Pillar Corners">4 flat turns</td>
+            <td data-label="Holonomy / Lift">Delta z = +1.000 floor</td>
+            <td data-label="5-Doorway Volume">379 rooms ([1, 6, 22, 54, 106, 190])</td>
+            <td data-label="Verified Error">1.31e-12 ODE / 7 mirages</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Honesty Ledger</h2>
+    <div class="ledger">
+      <p>The live browser viewport runs the exact same shared <code>geodesic_core.glsl</code> raymarching shader as the RTX 4090 offline master, using 1x pixel sampling so interactive drag and step animations stay responsive on phones and laptops, while the offline film renders at 2x2 rotated-grid supersampling. Acoustic chimes in the browser model discrete early geodesic echo taps rather than the full 7,866-path hyperbolic FFT convolution used in the master soundtrack.</p>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initFifthCornerApp } from './app.js';
+    initFifthCornerApp({ isItch: false });
+  </script>
+</body>
+</html>

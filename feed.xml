@@ -11,6 +11,13 @@
 
   <!-- newest items directly below this line -->
 <item>
+  <title>Day 74 - FIFTH CORNER</title>
+  <link>https://booyaka101.github.io/thedailyfable/day74/</link>
+  <guid>https://booyaka101.github.io/thedailyfable/day74/</guid>
+  <pubDate>Wed, 09 Dec 2026 06:00:00 GMT</pubDate>
+  <description>One vaulted stone room placed inside four Riemannian 3-manifolds (E^3, S^3 {4,3,3}, H^3 {4,3,5}, and Heisenberg Nil tau=1.0) via shared GLSL closed-form geodesic raymarching (1e-12 to 1e-15 agreement with SymPy DOP853). Shows 3 corners around a pillar in S^3 (0.81% antipodal angular lens error past equator pi/2), 4 in E^3, 5 in H^3 (2,643 rooms in 5 doorways, 11.44x flat volume), and 4 zero-slope level turns climbing to Floor +1 in Nil with concentric Einstein rings overhead.</description>
+</item>
+<item>
   <title>Day 73 - UNSTIRRED</title>
   <link>https://booyaka101.github.io/thedailyfable/day73/</link>
   <guid>https://booyaka101.github.io/thedailyfable/day73/</guid>
