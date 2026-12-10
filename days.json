@@ -1,5 +1,5 @@
 {
- "count": 73,
+ "count": 74,
  "base": "https://booyaka101.github.io/thedailyfable",
  "days": [
   {
@@ -1835,6 +1835,34 @@
     {
      "label": "short",
      "url": "https://youtube.com/shorts/eo20UHX6BlY"
+    }
+   ]
+  },
+  {
+   "day": 75,
+   "title": "NO REST",
+   "date": "2026-12-10",
+   "blurb": "Earnshaw's theorem, Krein instability & 6-DOF magnetic levitation · Exact Smythe Magnetostatics + RTX 4090 CUDAGraph + WebGL2",
+   "page": "https://booyaka101.github.io/thedailyfable/day75/",
+   "poster": "https://booyaka101.github.io/thedailyfable/day75/poster.jpg",
+   "video": "https://youtu.be/5kdgb_Sh5ls",
+   "short": "https://youtube.com/shorts/o38ZBfX84v4",
+   "links": [
+    {
+     "label": "enter the levitron lab",
+     "url": "https://booyaka101.github.io/thedailyfable/day75/"
+    },
+    {
+     "label": "itch.io",
+     "url": "https://booyaka101.itch.io/no-rest"
+    },
+    {
+     "label": "film",
+     "url": "https://youtu.be/5kdgb_Sh5ls"
+    },
+    {
+     "label": "short",
+     "url": "https://youtube.com/shorts/o38ZBfX84v4"
     }
    ]
   }

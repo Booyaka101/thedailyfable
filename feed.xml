@@ -11,6 +11,13 @@
 
   <!-- newest items directly below this line -->
 <item>
+  <title>Day 75 - NO REST</title>
+  <link>https://booyaka101.github.io/thedailyfable/day75/</link>
+  <guid>https://booyaka101.github.io/thedailyfable/day75/</guid>
+  <pubDate>Thu, 10 Dec 2026 06:00:00 GMT</pubDate>
+  <description>Spin-stabilized magnetic levitation and Earnshaw's 1842 theorem solved in exact C8 ferrite magnetostatics and singularity-free 6-DOF DOP853 dynamics (14,400 float64 CUDA-Graph trajectories, 100/100 quartic vs 12x12 Jacobian checks). Shows 0 RPM Earnshaw flip (0.34 s), 38 mm bore Berry trap lifted to 49.91-54.93 mm (2.37x solid disc; 0/2,500 sphere control), lower flip cliff at 1046 RPM, upper Krein adiabatic wall at 2469 RPM, 0.61 g mass window (20.36-20.97 g), and air-drag spin-down failure at 41.66 s.</description>
+</item>
+<item>
   <title>Day 74 - FIFTH CORNER</title>
   <link>https://booyaka101.github.io/thedailyfable/day74/</link>
   <guid>https://booyaka101.github.io/thedailyfable/day74/</guid>
