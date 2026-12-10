@@ -1625,20 +1625,12 @@
    "blurb": "speech synthesis · physical modelling + historical linguistics",
    "page": "https://booyaka101.github.io/thedailyfable/day66/",
    "poster": null,
-   "video": "https://youtu.be/ZtnN3-2A0Wc",
-   "short": "https://youtube.com/shorts/NyxsYYM1L-4",
+   "video": null,
+   "short": null,
    "links": [
     {
      "label": "hear the five eras, read the ledger",
      "url": "https://booyaka101.github.io/thedailyfable/day66/"
-    },
-    {
-     "label": "film",
-     "url": "https://youtu.be/ZtnN3-2A0Wc"
-    },
-    {
-     "label": "short",
-     "url": "https://youtube.com/shorts/NyxsYYM1L-4"
     }
    ]
   },
@@ -1649,8 +1641,8 @@
    "blurb": "playable toy climate · WebGL2 fragment shaders",
    "page": "https://booyaka101.github.io/thedailyfable/day67/",
    "poster": "https://booyaka101.github.io/thedailyfable/day67/poster.jpg",
-   "video": "https://youtu.be/HwQ4uxbo3k8",
-   "short": "https://youtube.com/shorts/LwtIU0BprTM",
+   "video": null,
+   "short": null,
    "links": [
     {
      "label": "raise your own world",
@@ -1659,14 +1651,6 @@
     {
      "label": "itch.io",
      "url": "https://booyaka101.itch.io/petrichor"
-    },
-    {
-     "label": "film",
-     "url": "https://youtu.be/HwQ4uxbo3k8"
-    },
-    {
-     "label": "short",
-     "url": "https://youtube.com/shorts/LwtIU0BprTM"
     }
    ]
   },
