@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day 76: WET CLAY - Kalyra Bay Archaeological Mystery</title>
+
+<meta property="og:title" content="Day 76: WET CLAY - Crack Twelve Bronze-Age Clay Tablets">
+<meta property="og:description" content="An interactive RTI raking-light archaeological mystery: 12 sculpted clay tablets, 20 syllabograms proven uniquely decipherable by Z3, and SuperCollider physical audio.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://booyaka101.github.io/thedailyfable/day76/poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+
+<style>
+:root {
+  --bg: #0c0a09;
+  --panel: #161311;
+  --panel2: #1f1a16;
+  --border: #3a3026;
+  --fg: #ede2d0;
+  --dim: #a89882;
+  --amber: #e29d3e;
+  --clay: #c86f3e;
+  --seal: #49b683;
+  --warn: #d46a4e;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--fg);
+  font-family: "Georgia", "Times New Roman", serif;
+  line-height: 1.45;
+  -webkit-tap-highlight-color: transparent;
+}
+code, .mono { font-family: "Cascadia Code", Consolas, ui-monospace, monospace; }
+button, .pill-link, select {
+  font-family: inherit;
+  min-height: 44px;
+  cursor: pointer;
+}
+.topbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 10px; padding: 10px 16px;
+  background: #110e0c; border-bottom: 1px solid var(--border);
+}
+.topbar.compact { padding: 6px 12px; }
+.brand { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+.home-link { color: var(--amber); text-decoration: none; font-size: 13px; min-height: 44px; display: inline-flex; align-items: center; }
+h1 { margin: 0; font-size: 20px; letter-spacing: 2px; color: var(--fg); }
+.topbar.compact h1 { font-size: 17px; }
+.sub { font-size: 13px; color: var(--dim); }
+.hdr-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pill-link, .btn-sm {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 0 12px; border-radius: 6px;
+  background: var(--panel2); border: 1px solid var(--border);
+  color: var(--fg); text-decoration: none; font-size: 13px;
+}
+.pill-link:hover, .btn-sm:hover { border-color: var(--amber); color: var(--amber); }
+.seal-badge {
+  display: inline-flex; align-items: center; padding: 0 10px; min-height: 36px;
+  border-radius: 99px; background: #1e2822; border: 1px solid #355847;
+  color: var(--seal); font-size: 13px; font-weight: bold;
+}
+
+.app {
+  display: flex; flex-direction: column; gap: 12px;
+  max-width: 1480px; margin: 0 auto; padding: 12px;
+}
+.left-col, .right-col {
+  display: flex; flex-direction: column; gap: 10px; min-width: 0;
+}
+
+/* Desktop & Landscape 960x720 cockpit layout */
+@media (min-width: 700px) and (min-aspect-ratio: 6/5) {
+  
+  .app {
+    display: grid;
+    grid-template-columns: minmax(360px, 1.15fr) minmax(320px, 1fr);
+    gap: 12px;
+    padding: 14px 18px;
+  }
+  
+}
+
+.room-bar {
+  display: flex; flex-wrap: wrap; gap: 5px; flex-shrink: 0;
+}
+.room-bar .tab-btn {
+  min-width: 44px; min-height: 44px; padding: 0 9px;
+}
+.tab-btn {
+  flex: 0 0 auto; padding: 0 11px; border-radius: 6px;
+  background: var(--panel); border: 1px solid var(--border);
+  color: var(--dim); font-size: 13px; font-weight: 600;
+}
+.tab-btn.active {
+  background: #2b2118; border-color: var(--amber); color: var(--fg);
+}
+.tab-btn.has-badge::after { content: " *"; color: var(--amber); }
+
+.canvas-wrap {
+  position: relative; background: #070606; flex-shrink: 0;
+  border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+}
+#rtiCanvas {
+  display: block; width: 100%; height: auto; aspect-ratio: 3 / 2;
+  touch-action: pan-y; user-select: none;
+}
+.rti-hud {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px; padding: 8px 10px; background: var(--panel); border-top: 1px solid var(--border);
+}
+.lamp-presets { display: flex; gap: 6px; flex-wrap: wrap; }
+.slider-grp { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--dim); flex: 1; min-width: 170px; }
+.slider-grp input[type="range"] { flex: 1; min-height: 44px; accent-color: var(--amber); }
+
+.inspector {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+  padding: 10px 12px; flex-shrink: 0;
+}
+.inspector-head {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+  margin-bottom: 6px;
+}
+.inspector-title { font-weight: bold; font-size: 15px; color: var(--amber); }
+.inspector-cond { font-size: 12px; color: var(--dim); }
+.lines-strip { display: flex; flex-direction: column; gap: 6px; }
+.tline {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  padding: 5px 8px; border-radius: 5px; background: #1c1713; border: 1px solid #2b231b;
+}
+.tline.soot-hidden {
+  justify-content: center; color: var(--warn); font-size: 12px; min-height: 40px;
+  border-style: dashed; background: #141110;
+}
+.tline-num { font-size: 11px; color: var(--dim); width: 20px; }
+.tok-wrap { display: inline-flex; align-items: center; gap: 2px; padding: 2px 4px; border-radius: 4px; background: #231d17; }
+.sign-chip {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  min-width: 34px; min-height: 44px; padding: 3px 4px; border-radius: 4px;
+  border: 1px solid transparent; background: transparent; color: var(--fg);
+}
+.sign-chip.selected { border-color: var(--amber); background: #362818; }
+.sign-chip.sealed { border-color: #32644c; background: #182920; }
+.sign-chip svg { width: 22px; height: 22px; display: block; }
+.sign-chip .rd { font-size: 11px; font-weight: bold; color: var(--amber); margin-top: 1px; }
+.sign-chip.sealed .rd { color: var(--seal); }
+.sign-chip.logo .rd { color: #cbb290; font-size: 10px; }
+.div-mark { color: var(--dim); padding: 0 2px; font-weight: bold; }
+.broken-tag { font-size: 11px; color: var(--warn); border: 1px dashed var(--warn); padding: 3px 6px; border-radius: 4px; }
+
+/* Right Column Panel */
+.work-panel {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+  padding: 10px; display: flex; flex-direction: column; gap: 10px;
+}
+.work-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.tab-pane { display: none; flex-direction: column; gap: 10px; }
+.tab-pane.active { display: flex; }
+
+.active-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 10px; background: var(--panel2); border: 1px solid var(--border); border-radius: 6px;
+}
+.active-preview { display: flex; align-items: center; gap: 10px; }
+.active-preview svg { width: 34px; height: 34px; background: #100d0b; border: 1px solid var(--border); border-radius: 4px; padding: 3px; }
+.status-msg { font-size: 13px; color: var(--amber); min-height: 20px; }
+
+/* 5x4 Ventris Grid */
+.vgrid {
+  display: grid; grid-template-columns: 42px repeat(4, minmax(0, 1fr)); gap: 5px;
+}
+.vg-hdr {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 36px; font-weight: bold; color: var(--amber); font-size: 14px;
+  background: #1b1612; border-radius: 4px;
+}
+.vg-cell {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 54px; padding: 4px; border-radius: 6px;
+  background: #1d1814; border: 1px solid var(--border); color: var(--fg);
+}
+.vg-cell:hover { border-color: var(--amber); }
+.vg-cell.filled { background: #261e16; border-color: #7d5b34; }
+.vg-cell.sealed { background: #162820; border-color: var(--seal); }
+.vg-cell svg { width: 24px; height: 24px; }
+.vg-cell .syl { font-size: 11px; color: var(--dim); }
+.vg-cell.sealed .syl { color: var(--seal); font-weight: bold; }
+
+.sign-tray {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 5px;
+}
+.tray-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 52px; padding: 3px; border-radius: 6px;
+  background: #1c1713; border: 1px solid var(--border); color: var(--fg);
+}
+.tray-btn.selected { border-color: var(--amber); background: #362818; }
+.tray-btn.assigned { opacity: 0.72; }
+.tray-btn.sealed { border-color: var(--seal); background: #162820; opacity: 1; }
+.tray-btn svg { width: 22px; height: 22px; }
+.tray-btn span { font-size: 10px; color: var(--dim); }
+
+.action-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn-primary {
+  flex: 1 1 auto; padding: 0 14px; border-radius: 6px; border: 1px solid #b4782e;
+  background: #4b2d16; color: #ffe7c2; font-weight: bold; font-size: 14px;
+}
+.btn-primary:hover { background: #643c1d; }
+.btn-sec {
+  padding: 0 12px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--panel2); color: var(--fg); font-size: 13px;
+}
+.hint-box {
+  padding: 8px 10px; border-radius: 6px; background: #1c1813; border-left: 3px solid var(--amber);
+  font-size: 13px; color: #e5d8c4; display: none;
+}
+.hint-box.open { display: block; }
+
+.conc-list {
+  display: flex; flex-direction: column; gap: 6px; max-height: 400px; overflow-y: auto;
+}
+.conc-row {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 6px 8px; border-radius: 5px; background: #1b1612; border: 1px solid #2b221a;
+  font-size: 12px;
+}
+.bay-img { width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--border); }
+.hc-quote { padding: 8px 10px; background: #1a1511; border-left: 3px solid var(--clay); font-size: 13px; }
+
+.q-card { padding: 8px 10px; background: #1a1511; border: 1px solid var(--border); border-radius: 6px; }
+.q-card h4 { margin: 0 0 6px; font-size: 13px; color: var(--amber); }
+.q-opts { display: flex; flex-direction: column; gap: 5px; }
+.q-opt {
+  display: flex; align-items: center; text-align: left; padding: 6px 10px; min-height: 44px;
+  border-radius: 5px; border: 1px solid var(--border); background: #211b16; color: var(--fg); font-size: 12.5px;
+}
+.q-opt.chosen { border-color: var(--amber); background: #362717; }
+
+.epilogue {
+  padding: 12px; border-radius: 8px; background: #15221c; border: 1px solid var(--seal);
+  display: none; flex-direction: column; gap: 8px;
+}
+.epilogue.unlocked { display: flex; }
+
+.ledger {
+  max-width: 1480px; margin: 12px auto 32px; padding: 0 16px;
+}
+.ledger h2 { font-size: 17px; color: var(--amber); border-top: 1px solid var(--border); padding-top: 16px; }
+.ledger-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+.lcard { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; font-size: 13px; }
+.lcard h3 { margin: 0 0 5px; font-size: 14px; color: var(--fg); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <a class="home-link" href="../">&larr; The Daily Fable</a>
+    <h1>DAY 76: WET CLAY</h1>
+    <span class="sub">Kalyra Bay Excavation Archive (12 Tablets, 20 Syllabograms)</span>
+  </div>
+  <nav class="hdr-links">
+    <a class="pill-link" href="wet_clay_dossier.pdf" target="_blank" rel="noopener">Field Dossier PDF</a>
+    <a class="pill-link" href="https://youtu.be/gFhgjn5_3RA" target="_blank" rel="noopener">Film</a>
+    <a class="pill-link" href="https://youtube.com/shorts/DnREOa8hskc" target="_blank" rel="noopener">Short</a>
+    <a class="pill-link" href="https://booyaka101.itch.io/wet-clay" target="_blank" rel="noopener">itch.io</a>
+    <button id="muteBtn" class="btn-sm" type="button" aria-label="Toggle Sound">Sound: On</button>
+  </nav>
+</header>
+
+
+<main class="app">
+  <section class="left-col" aria-label="Clay Tablet RTI Bench">
+    <div class="room-bar" id="tabletTabs" role="tablist"></div>
+
+    <div class="canvas-wrap">
+      <canvas id="rtiCanvas" width="768" height="512"></canvas>
+      <div class="rti-hud">
+        <div class="lamp-presets">
+          <button id="btnOverhead" class="btn-sm" type="button">Overhead 85°</button>
+          <button id="btnRaking" class="btn-sm" type="button">Raking 15°</button>
+        </div>
+        <div class="slider-grp">
+          <span>Lamp Elev</span>
+          <input id="elSlider" type="range" min="10" max="88" value="32" aria-label="Lamp Elevation">
+          <span id="elVal" class="mono">32°</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="inspector">
+      <div class="inspector-head">
+        <span class="inspector-title" id="tabTitle">T01</span>
+        <span class="inspector-cond" id="tabCond"></span>
+      </div>
+      <div class="lines-strip" id="linesStrip"></div>
+    </div>
+  </section>
+
+  <section class="right-col" aria-label="Decipherment Desk">
+    <div class="work-panel">
+      <div class="work-tabs">
+        <button class="tab-btn active" data-pane="paneGrid" type="button">5x4 Grid</button>
+        <button class="tab-btn" data-pane="paneConc" type="button">Concordance</button>
+        <button class="tab-btn" data-pane="paneMap" type="button">Harbor Map</button>
+        <button class="tab-btn" data-pane="paneReport" type="button">Report</button>
+      </div>
+
+      <div id="paneGrid" class="tab-pane active">
+        <div class="active-bar">
+          <div class="active-preview" id="activePreview">
+            <span>Tap any glyph on the clay or tray, then tap a cell below.</span>
+          </div>
+          <button id="clearCellBtn" class="btn-sec" type="button">Unassign</button>
+        </div>
+        <div class="status-msg" id="statusMsg">Explore the 12 tablets. Lock sets of 3+ correct signs with Seal Deductions.</div>
+        <div class="vgrid" id="vgrid"></div>
+        <div class="sign-tray" id="signTray"></div>
+        <div class="action-row">
+          <button id="sealBtn" class="btn-primary" type="button">Seal Deductions (3+)</button>
+          <button id="hintBtn" class="btn-sec" type="button">Method Hint</button>
+          <button id="resetBtn" class="btn-sec" type="button">Reset</button>
+        </div>
+        <div class="hint-box" id="hintBox"></div>
+      </div>
+
+      <div id="paneConc" class="tab-pane">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <strong style="font-size:14px;">Word Concordance &amp; Logograms</strong>
+          <button id="concFilterClear" class="btn-sec" type="button" style="min-height:36px;">Show All</button>
+        </div>
+        <div id="logoStrip" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+        <div class="conc-list" id="concList"></div>
+      </div>
+
+      <div id="paneMap" class="tab-pane">
+        <div class="hc-quote" id="hcQuote"></div>
+        <img class="bay-img" src="tex/bay_map.webp" alt="Kalyra Bay Map">
+        <div id="portCards" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:6px; font-size:12px;"></div>
+      </div>
+
+      <div id="paneReport" class="tab-pane">
+        <div class="status-msg" id="reportStatus">Answer all 5 archival findings once you crack the script.</div>
+        <div id="reportQuestions" style="display:flex; flex-direction:column; gap:8px;"></div>
+        <button id="submitReportBtn" class="btn-primary" type="button">Submit Archival Report</button>
+        <div class="epilogue" id="epilogueBox"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+
+<section class="ledger" aria-label="Verification Ledger">
+  <h2>Machine-Verified Archaeological &amp; Solver Ledger</h2>
+  <div class="ledger-grid">
+    <div class="lcard"><h3>Blind Z3 Uniqueness (G1)</h3><p>Search space 20! (2.43 x 10^18). Ingesting only unlabeled public tokens and the Harbor Chronicle, Z3 5.1.0 proves exactly <b>1 unique solution</b> (20/20 = 100% match, 5 unanchored syllables ki, mi, na, ne, te deduced by grid intersection).</p></div>
+    <div class="lcard"><h3>Negative Ablations (G2)</h3><p>Removing either the Harbor Chronicle or Kober's Triplets (T03-T04) yields &gt;= 10 ambiguous solutions. Removing T07's scorched raking-light line conceals Nokima's early desertion until Day 4 (T11).</p></div>
+    <div class="lcard"><h3>RTI Contrast &amp; Distinctness (G3-G4)</h3><p>All 30 signs (435 pairs) clear max pairwise NCC 0.6235 &lt; 0.72. On half-scorched T07, grazing light at 15 deg boosts line-4 stroke gradient <b>6.19x</b> over overhead 85 deg light.</p></div>
+    <div class="lcard"><h3>SuperCollider 3.14.1 NRT Audio (G5)</h3><p>Six physical-modeling SynthDefs (Pluck gut lyre, Ringz clay chimes, drum, cane aulos, stylus, reverb) verified by FFT note-presence gates, movement dynamic arc, EBU R128 loudness, and CLAP.</p></div>
+  </div>
+</section>
+
+
+<script>
+(() => {
+  const DATA = {"public":{"script_name":"Kalyran Linear","grid":{"consonants":["k","m","n","r","t"],"vowels":["a","e","i","o"]},"sign_ids":["S01","S02","S03","S04","S05","S06","S07","S08","S09","S10","S11","S12","S13","S14","S15","S16","S17","S18","S19","S20"],"numeral_ids":["N100","N10","N1"],"logograms":{"L_GRAIN":{"label":"GRAIN","gloss":"barley harvest","hint":"Stalk of bearded barley"},"L_OIL":{"label":"OIL","gloss":"olive oil","hint":"Two-handled amphora"},"L_BRONZE":{"label":"BRONZE","gloss":"copper/bronze ingot","hint":"Oxhide metal ingot"},"L_SHEEP":{"label":"SHEEP","gloss":"flock","hint":"Horned ram head"},"L_SHIP":{"label":"SHIP","gloss":"war/cargo galley","hint":"Curved Aegean hull"},"L_SPEAR":{"label":"SPEAR","gloss":"bronze spearhead","hint":"Socketed leaf blade"},"L_MEN":{"label":"MEN","gloss":"crew / attendants","hint":"Crested human profile"}},"harbor_chronicle":{"title":"The Cypriot Captain's Harbor Chronicle","source":"Recovered bronze diplomatic log from a merchant ship bound out of Kalyra Bay before the Late Bronze Age collapse.","excerpt":"The crescent bay of Kalyra holds five harbor settlements in clockwise curve from west to south, each named in the local tongue: first Maniko on the western headland watching the open strait; second Tireno in the sheltered northern cove with the valley's greatest barley granaries; third Karato in the central citadel, seat of the palace and largest naval squadron; fourth Merota on the eastern wharf, smoky with copper and bronze ingots; and fifth Kemori on the southern salt flats. Above Karato on the limestone ridge stands the two-syllable sanctuary of Tamo.","bay_ports":[{"name":"Maniko","syllables":["ma","ni","ko"],"order_cw":1,"role":"West Headland watch-beacon","x":0.21,"y":0.62},{"name":"Tireno","syllables":["ti","re","no"],"order_cw":2,"role":"North Granary cove (largest barley harvest)","x":0.34,"y":0.41},{"name":"Karato","syllables":["ka","ra","to"],"order_cw":3,"role":"Center Citadel harbor (largest ship fleet)","x":0.52,"y":0.39},{"name":"Merota","syllables":["me","ro","ta"],"order_cw":4,"role":"East Strait copper and bronze wharf","x":0.74,"y":0.5},{"name":"Kemori","syllables":["ke","mo","ri"],"order_cw":5,"role":"South Salt-pan anchorage","x":0.72,"y":0.73}],"shrine":{"name":"Tamo","syllables":["ta","mo"],"role":"Inland ridge sanctuary holding bronze","x":0.52,"y":0.21},"archival_facts":["Kalyran Linear shares Aegean base-10 tally marks (single ticks, horizontal bars, circles) and a 5x4 CV syllabary.","Every Kalyran place name takes regular declension endings: base/locative, male/female plural attendant suffixes (-i-no / -i-na), and a single-sign allative suffix ('to/toward' + -e)."]},"tablets":[{"id":"T01","room":"I","room_title":"Granary & Tribute Vault","clay_tone":"ochre","condition":"Intact, sun-dried then lightly fired","lines":[{"tokens":[{"kind":"word","signs":["S07","S20","S10"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S14","S20"]},{"kind":"logogram","signs":["L_GRAIN"]},{"kind":"number","signs":["N10","N10","N10","N10","N1","N1"]}],"scorched":false},{"tokens":[{"kind":"word","signs":["S11","S13","S19"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S14","S20"]},{"kind":"logogram","signs":["L_GRAIN"]},{"kind":"number","signs":["N10","N10","N10","N1","N1","N1","N1","N1"]}],"scorched":false},{"tokens":[{"kind":"word","signs":["S17","S08","S01"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S14","S20"]},{"kind":"logogram","signs":["L_GRAIN"]},{"kind":"number","signs":["N100","N10","N1","N1","N1","N1"]}],"scorched":false},{"tokens":[{"kind":"word","signs":["S04","S03","S12"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S14","S20"]},{"kind":"logogram","signs":["L_GRAIN"]},{"kind":"number","signs":["N10","N10","N1","N1","N1"]}],"scorched":false},{"tokens":[{"kind":"word","signs":["S10","S03"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S14","S20"]},{"kind":"logogram","signs":["L_GRAIN"]},{"kind":"number","signs":["N100","N100","N10","N1","N1","N1","N1"]}],"scorched":false}]},{"id":"T02","room":"I","room_title":"Granary & Tribute Vault","clay_tone":"ochre","condition":"Intact, clean crisp stylus impressions","lines":[{"tokens":[{"kind":"word","signs":["S11","S13","S19"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S09","S20"]},{"kind":"logogram","signs":["L_OIL"]},{"kind":"number","signs":["N10","N10","N1","N1","N1","N1"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S12","S03"]},{"kind":"number","signs":["N1","N1","N1","N1","N1","N1"]}],"scorched":false},{"tokens":[{"kind":"word","signs":["S14","S09","S15"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S09","S20"]},{"kind":"logogram","signs":["L_OIL"]},{"kind":"number","signs":["N10","N1","N1","N1","N1","N1","N1","N1","N1"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S12","S03"]},{"kind":"number","signs":["N10","N1","N1"]}],"scorched":false},{"tokens":[{"kind":"word","signs":["S04","S03","S12"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S09","S20"]},{"kind":"logogram","signs":["L_OIL"]},{"kind":"number","signs":["N10","N10","N10"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S12","S03"]},{"kind":"word","signs":["S14","S01"]}],"scorched":false},{"tokens":[{"kind":"word","signs":["S10","S03"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S09","S20"]},{"kind":"logogram","signs":["L_OIL"]},{"kind":"number","signs":["N10","N10","N10","N10","N10","N10","N10","N1","N1"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S12","S03"]},{"kind":"number","signs":["N10","N1","N1","N1","N1","N1","N1","N1","N1"]}],"scorched":false}]},{"id":"T03","room":"I","room_title":"Granary & Tribute Vault","clay_tone":"ochre","condition":"Intact; clean Kober declension pairs","lines":[{"tokens":[{"kind":"word","signs":["S07","S20","S17","S01"]},{"kind":"logogram","signs":["L_MEN"]},{"kind":"number","signs":["N10","N1","N1","N1","N1","N1","N1","N1","N1"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S07","S20","S17","S18"]},{"kind":"logogram","signs":["L_GRAIN"]},{"kind":"number","signs":["N10","N1","N1","N1","N1","N1","N1","N1","N1"]}],"scorched":false},{"tokens":[{"kind":"word","signs":["S11","S13","S02","S01"]},{"kind":"logogram","signs":["L_MEN"]},{"kind":"number","signs":["N10","N1","N1"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S11","S13","S02","S18"]},{"kind":"logogram","signs":["L_GRAIN"]},{"kind":"number","signs":["N10","N1","N1"]}],"scorched":false},{"tokens":[{"kind":"word","signs":["S17","S08","S13","S01"]},{"kind":"logogram","signs":["L_MEN"]},{"kind":"number","signs":["N10","N1","N1","N1","N1","N1"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S17","S08","S13","S18"]},{"kind":"logogram","signs":["L_GRAIN"]},{"kind":"number","signs":["N10","N1","N1","N1","N1","N1"]}],"scorched":false},{"tokens":[{"kind":"word","signs":["S04","S03","S17","S01"]},{"kind":"logogram","signs":["L_MEN"]},{"kind":"number","signs":["N10"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S04","S03","S17","S18"]},{"kind":"logogram","signs":["L_GRAIN"]},{"kind":"number","signs":["N10"]}],"scorched":false},{"tokens":[{"kind":"word","signs":["S14","S09","S15","S01"]},{"kind":"logogram","signs":["L_MEN"]},{"kind":"number","signs":["N1","N1","N1","N1","N1","N1","N1","N1","N1"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S14","S09","S15","S18"]},{"kind":"logogram","signs":["L_GRAIN"]},{"kind":"number","signs":["N1","N1","N1","N1","N1","N1","N1","N1","N1"]}],"scorched":false},{"tokens":[{"kind":"word","signs":["S12","S16","S01"]},{"kind":"logogram","signs":["L_MEN"]},{"kind":"number","signs":["N1","N1","N1","N1"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S12","S16","S18"]},{"kind":"logogram","signs":["L_GRAIN"]},{"kind":"number","signs":["N1","N1","N1","N1"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S10","S03"]},{"kind":"number","signs":["N10","N10","N10","N10","N10","N10","N1","N1","N1","N1","N1","N1","N1","N1"]}],"scorched":false}]},{"id":"T04","room":"I","room_title":"Granary & Tribute Vault","clay_tone":"ochre","condition":"Intact; corner smudge near seal","lines":[{"tokens":[{"kind":"word","signs":["S06","S03"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S07","S20","S06"]},{"kind":"word","signs":["S09","S20"]},{"kind":"logogram","signs":["L_OIL"]},{"kind":"number","signs":["N10","N1","N1","N1","N1"]}],"scorched":false},{"tokens":[{"kind":"word","signs":["S06","S03"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S11","S13","S14"]},{"kind":"word","signs":["S14","S20"]},{"kind":"logogram","signs":["L_GRAIN"]},{"kind":"number","signs":["N10","N10"]}],"scorched":false},{"tokens":[{"kind":"word","signs":["S06","S03"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S17","S08","S05"]},{"kind":"word","signs":["S07","S19"]},{"kind":"logogram","signs":["L_BRONZE"]},{"kind":"number","signs":["N1","N1","N1","N1","N1","N1","N1","N1"]}],"scorched":false},{"tokens":[{"kind":"word","signs":["S06","S03"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S04","S03","S06"]},{"kind":"word","signs":["S07","S19"]},{"kind":"logogram","signs":["L_BRONZE"]},{"kind":"number","signs":["N10","N1","N1","N1","N1","N1","N1"]}],"scorched":false},{"tokens":[{"kind":"word","signs":["S06","S03"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S14","S09","S08"]},{"kind":"word","signs":["S09","S20"]},{"kind":"logogram","signs":["L_OIL"]},{"kind":"number","signs":["N10"]}],"scorched":false},{"tokens":[{"kind":"word","signs":["S06","S03"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S12","S04"]},{"kind":"word","signs":["S07","S19"]},{"kind":"logogram","signs":["L_BRONZE"]},{"kind":"number","signs":["N1","N1","N1","N1","N1","N1"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S12","S09"]},{"kind":"word","signs":["S07","S19"]},{"kind":"logogram","signs":["L_BRONZE"]},{"kind":"number","signs":["N10","N10","N10"]}],"scorched":false}]},{"id":"T05","room":"II","room_title":"Harbor Seal Office","clay_tone":"sienna","condition":"Heat-darkened edges along rim","lines":[{"tokens":[{"kind":"word","signs":["S11","S13","S19"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S11","S08","S01"]},{"kind":"logogram","signs":["L_MEN"]},{"kind":"number","signs":["N10","N1","N1"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S18","S19"]},{"kind":"logogram","signs":["L_SHIP"]},{"kind":"number","signs":["N1","N1"]}],"scorched":false},{"tokens":[{"kind":"word","signs":["S17","S08","S01"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S18","S03"]},{"kind":"logogram","signs":["L_MEN"]},{"kind":"number","signs":["N10","N10","N1","N1","N1","N1"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S18","S19"]},{"kind":"logogram","signs":["L_SHIP"]},{"kind":"number","signs":["N1","N1","N1","N1"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S19","S08","S06"]},{"kind":"word","signs":["S01","S02","S11"]}],"scorched":false},{"tokens":[{"kind":"word","signs":["S07","S20","S10"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S18","S03"]},{"kind":"logogram","signs":["L_MEN"]},{"kind":"number","signs":["N10","N10","N10","N1","N1","N1","N1","N1","N1"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S18","S19"]},{"kind":"logogram","signs":["L_SHIP"]},{"kind":"number","signs":["N1","N1","N1","N1","N1","N1"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S19","S08","S06"]},{"kind":"word","signs":["S20","S09","S05"]}],"scorched":false},{"tokens":[{"kind":"word","signs":["S04","S03","S12"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S07","S14","S01"]},{"kind":"logogram","signs":["L_MEN"]},{"kind":"number","signs":["N10","N1","N1","N1","N1"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S07","S19"]},{"kind":"logogram","signs":["L_BRONZE"]},{"kind":"number","signs":["N10","N10","N1","N1"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S12","S14","S03"]}],"scorched":false},{"tokens":[{"kind":"word","signs":["S14","S09","S15"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S18","S03"]},{"kind":"logogram","signs":["L_MEN"]},{"kind":"number","signs":["N10","N1","N1"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S18","S19"]},{"kind":"logogram","signs":["L_SHIP"]},{"kind":"number","signs":["N1","N1"]}],"scorched":false},{"tokens":[{"kind":"word","signs":["S10","S03"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S18","S19"]},{"kind":"logogram","signs":["L_SHIP"]},{"kind":"number","signs":["N10","N1","N1","N1","N1"]},{"kind":"div","signs":["DIV"]},{"kind":"logogram","signs":["L_MEN"]},{"kind":"number","signs":["N10","N10","N10","N10","N10","N10","N10","N10","N10","N1","N1","N1","N1","N1","N1","N1","N1"]}],"scorched":false}]},{"id":"T06","room":"II","room_title":"Harbor Seal Office","clay_tone":"sienna","condition":"Intact, stamped border impression","lines":[{"tokens":[{"kind":"word","signs":["S19","S08","S06"]},{"kind":"word","signs":["S20","S09","S05"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S07","S20","S10"]}],"scorched":false},{"tokens":[{"kind":"word","signs":["S19","S08","S06"]},{"kind":"word","signs":["S01","S02","S11"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S17","S08","S01"]}],"scorched":false},{"tokens":[{"kind":"word","signs":["S07","S14","S01"]},{"kind":"word","signs":["S12","S14","S03"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S04","S03","S12"]}],"scorched":false},{"tokens":[{"kind":"word","signs":["S12","S16","S18"]},{"kind":"word","signs":["S04","S15","S12"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S12","S09"]}],"scorched":false}]},{"id":"T07","room":"II","room_title":"Harbor Seal Office","clay_tone":"sienna_soot","condition":"Lower edge blackened by soot; shallow re-incised wedges visible only under grazing raking light","lines":[{"tokens":[{"kind":"word","signs":["S17","S08","S01"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S14","S20"]},{"kind":"logogram","signs":["L_GRAIN"]},{"kind":"word","signs":["S14","S01"]}],"scorched":false},{"tokens":[{"kind":"word","signs":["S14","S09","S15"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S09","S20"]},{"kind":"logogram","signs":["L_OIL"]},{"kind":"word","signs":["S14","S01"]}],"scorched":false},{"tokens":[{"kind":"word","signs":["S11","S13","S19"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S12","S03"]},{"kind":"logogram","signs":["L_GRAIN"]},{"kind":"number","signs":["N10","N10","N10"]}],"scorched":false},{"tokens":[{"kind":"word","signs":["S19","S08","S06"]},{"kind":"word","signs":["S01","S02","S11"]},{"kind":"word","signs":["S06","S03"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S18","S19"]},{"kind":"logogram","signs":["L_SHIP"]},{"kind":"number","signs":["N1","N1","N1","N1"]},{"kind":"word","signs":["S14","S20"]},{"kind":"logogram","signs":["L_GRAIN"]},{"kind":"number","signs":["N100","N10","N1","N1","N1","N1"]},{"kind":"word","signs":["S05","S03"]}],"scorched":true}]},{"id":"T08","room":"III","room_title":"Kiln Room (Last Five Days)","clay_tone":"kiln_dark","condition":"Vitrified dark terracotta, ash-dusted","lines":[{"tokens":[{"kind":"word","signs":["S02","S20"]},{"kind":"number","signs":["N1"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S11","S13","S19"]},{"kind":"word","signs":["S11","S08","S01"]}],"scorched":false},{"tokens":[{"kind":"word","signs":["S18","S19"]},{"kind":"logogram","signs":["L_SHIP"]},{"kind":"number","signs":["N10","N10","N1","N1"]},{"kind":"word","signs":["S05","S03"]},{"kind":"word","signs":["S19","S04"]}],"scorched":false},{"tokens":[{"kind":"word","signs":["S06","S03"]},{"kind":"word","signs":["S07","S20","S06"]},{"kind":"word","signs":["S18","S03"]},{"kind":"logogram","signs":["L_MEN"]},{"kind":"number","signs":["N10","N10","N10"]}],"scorched":false}]},{"id":"T09","room":"III","room_title":"Kiln Room (Last Five Days)","clay_tone":"kiln_dark","condition":"Vitrified, heat-crazed surface","lines":[{"tokens":[{"kind":"word","signs":["S02","S20"]},{"kind":"number","signs":["N1","N1"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S19","S08","S06"]},{"kind":"word","signs":["S20","S09","S05"]},{"kind":"word","signs":["S06","S03"]},{"kind":"word","signs":["S12","S04"]}],"scorched":false},{"tokens":[{"kind":"word","signs":["S12","S16","S18"]},{"kind":"word","signs":["S04","S15","S12"]},{"kind":"word","signs":["S12","S09"]},{"kind":"word","signs":["S07","S19"]},{"kind":"logogram","signs":["L_BRONZE"]},{"kind":"number","signs":["N10","N10","N10"]},{"kind":"word","signs":["S04","S10"]}],"scorched":false},{"tokens":[{"kind":"word","signs":["S07","S14","S01"]},{"kind":"word","signs":["S12","S14","S03"]},{"kind":"word","signs":["S07","S16","S01"]},{"kind":"word","signs":["S06","S07"]},{"kind":"logogram","signs":["L_SPEAR"]},{"kind":"number","signs":["N100","N10","N10"]}],"scorched":false}]},{"id":"T10","room":"III","room_title":"Kiln Room (Last Five Days)","clay_tone":"kiln_dark","condition":"Charred corner, deep heat fissure","lines":[{"tokens":[{"kind":"word","signs":["S02","S20"]},{"kind":"number","signs":["N1","N1","N1"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S11","S13","S19"]},{"kind":"word","signs":["S06","S09"]},{"kind":"word","signs":["S07","S06"]}],"scorched":false},{"tokens":[{"kind":"word","signs":["S11","S08","S01"]},{"kind":"word","signs":["S14","S01"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S18","S19"]},{"kind":"word","signs":["S05","S03"]},{"kind":"word","signs":["S04","S03","S06"]},{"kind":"word","signs":["S19","S04"]}],"scorched":false},{"tokens":[{"kind":"word","signs":["S06","S03"]},{"kind":"word","signs":["S04","S03","S06"]},{"kind":"word","signs":["S06","S07"]},{"kind":"logogram","signs":["L_SPEAR"]},{"kind":"number","signs":["N10","N10","N10","N10","N10","N10","N10","N10"]}],"scorched":false}]},{"id":"T11","room":"III","room_title":"Kiln Room (Last Five Days)","clay_tone":"kiln_dark","condition":"Soot-stained, finger smear on margin","lines":[{"tokens":[{"kind":"word","signs":["S02","S20"]},{"kind":"number","signs":["N1","N1","N1","N1"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S04","S03","S12"]},{"kind":"word","signs":["S07","S06"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S07","S14","S01"]},{"kind":"word","signs":["S12","S14","S03"]},{"kind":"word","signs":["S07","S20","S06"]},{"kind":"word","signs":["S19","S04"]}],"scorched":false},{"tokens":[{"kind":"word","signs":["S17","S08","S01"]},{"kind":"word","signs":["S18","S19"]},{"kind":"logogram","signs":["L_SHIP"]},{"kind":"word","signs":["S14","S01"]}],"scorched":false},{"tokens":[{"kind":"word","signs":["S19","S08","S06"]},{"kind":"word","signs":["S01","S02","S11"]},{"kind":"word","signs":["S14","S20"]},{"kind":"logogram","signs":["L_GRAIN"]},{"kind":"number","signs":["N100","N10","N1","N1","N1","N1"]},{"kind":"word","signs":["S05","S03"]},{"kind":"word","signs":["S06","S03"]}],"scorched":false}]},{"id":"T12","room":"III","room_title":"Kiln Room (Last Five Days)","clay_tone":"kiln_broken","condition":"Broken diagonal lower-right corner; vitrified into ceramic by the palace fire","lines":[{"tokens":[{"kind":"word","signs":["S02","S20"]},{"kind":"number","signs":["N1","N1","N1","N1","N1"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S07","S20","S10"]},{"kind":"word","signs":["S06","S09"]},{"kind":"div","signs":["DIV"]},{"kind":"word","signs":["S12","S09"]},{"kind":"word","signs":["S07","S06"]}],"scorched":false},{"tokens":[{"kind":"word","signs":["S19","S08","S06"]},{"kind":"word","signs":["S20","S09","S05"]},{"kind":"word","signs":["S06","S07"]},{"kind":"logogram","signs":["L_SPEAR"]},{"kind":"number","signs":["N10","N10","N10","N10"]}],"scorched":false},{"tokens":[{"kind":"word","signs":["S07","S16","S01"]},{"kind":"word","signs":["S06","S09"]},{"kind":"word","signs":["S07","S20","S06"]},{"kind":"word","signs":["S19","S04"]},{"kind":"broken","signs":["BROKEN"]}],"scorched":false}]}]},"glyphs":{"S01":{"path":"M 18.0 84.0 L 18.0 24.0 L 50.0 46.0 L 82.0 24.0 L 82.0 84.0 M 50.0 46.0 L 50.0 84.0"},"S02":{"path":"M 20.0 20.0 L 80.0 80.0 L 80.0 20.0 L 20.0 80.0 L 20.0 20.0 M 50.0 14.0 L 50.0 86.0"},"S03":{"path":"M 50.0 18.0 L 82.0 50.0 L 50.0 82.0 L 18.0 50.0 L 50.0 18.0 M 18.0 50.0 L 82.0 50.0"},"S04":{"path":"M 24.0 16.0 L 24.0 84.0 M 24.0 22.0 L 78.0 22.0 M 24.0 50.0 L 70.0 50.0 M 24.0 78.0 L 78.0 78.0"},"S05":{"path":"M 20.0 20.0 L 78.0 20.0 L 22.0 80.0 L 80.0 80.0 M 32.0 50.0 L 68.0 50.0"},"S06":{"path":"M 16.0 28.0 L 84.0 28.0 M 32.0 28.0 L 32.0 84.0 M 68.0 28.0 L 68.0 84.0 M 42.0 16.0 L 58.0 16.0"},"S07":{"path":"M 16.0 50.0 L 84.0 50.0 M 50.0 16.0 L 50.0 84.0 M 24.0 24.0 L 34.0 34.0 M 76.0 76.0 L 66.0 66.0"},"S08":{"path":"M 50.0 86.0 L 50.0 20.0 M 20.0 20.0 L 20.0 52.0 L 80.0 52.0 L 80.0 20.0"},"S09":{"path":"M 16.0 28.0 L 30.0 58.0 L 50.0 64.0 L 70.0 58.0 L 84.0 28.0 M 50.0 64.0 L 50.0 86.0 M 32.0 86.0 L 68.0 86.0"},"S10":{"path":"M 18.0 34.0 L 82.0 34.0 M 18.0 66.0 L 82.0 66.0 M 62.0 14.0 L 38.0 86.0"},"S11":{"path":"M 74.0 16.0 L 74.0 84.0 M 74.0 20.0 L 22.0 28.0 L 22.0 52.0 L 74.0 44.0 M 26.0 72.0 L 74.0 72.0"},"S12":{"path":"M 20.0 46.0 L 50.0 16.0 L 80.0 46.0 M 20.0 78.0 L 50.0 48.0 L 80.0 78.0 M 50.0 16.0 L 50.0 86.0"},"S13":{"path":"M 18.0 24.0 L 82.0 24.0 M 22.0 24.0 L 22.0 76.0 M 50.0 24.0 L 50.0 66.0 M 78.0 24.0 L 78.0 84.0 L 60.0 84.0"},"S14":{"path":"M 50.0 16.0 L 82.0 74.0 L 18.0 74.0 L 50.0 16.0 M 20.0 86.0 L 80.0 86.0"},"S15":{"path":"M 32.0 18.0 L 16.0 50.0 L 32.0 82.0 M 68.0 18.0 L 84.0 50.0 L 68.0 82.0 M 40.0 50.0 L 60.0 50.0"},"S16":{"path":"M 72.0 22.0 L 32.0 22.0 L 24.0 44.0 L 76.0 56.0 L 68.0 80.0 L 24.0 80.0 M 50.0 12.0 L 50.0 34.0"},"S17":{"path":"M 34.0 16.0 L 62.0 34.0 L 62.0 66.0 L 34.0 84.0 L 34.0 16.0 M 16.0 50.0 L 86.0 50.0 M 72.0 36.0 L 86.0 50.0 L 72.0 64.0"},"S18":{"path":"M 72.0 18.0 L 24.0 18.0 L 24.0 82.0 L 72.0 82.0 M 48.0 34.0 L 82.0 50.0 L 48.0 66.0"},"S19":{"path":"M 16.0 68.0 L 28.0 24.0 L 50.0 52.0 L 72.0 24.0 L 84.0 68.0 L 16.0 68.0 M 26.0 84.0 L 74.0 84.0"},"S20":{"path":"M 24.0 16.0 L 24.0 84.0 M 76.0 16.0 L 76.0 84.0 M 24.0 42.0 L 76.0 42.0 M 24.0 72.0 L 50.0 56.0 L 76.0 72.0"},"L_GRAIN":{"path":"M 50.0 14.0 L 50.0 88.0 M 50.0 28.0 L 24.0 14.0 M 50.0 28.0 L 76.0 14.0 M 50.0 46.0 L 20.0 30.0 M 50.0 46.0 L 80.0 30.0 M 50.0 64.0 L 22.0 48.0 M 50.0 64.0 L 78.0 48.0"},"L_OIL":{"path":"M 38.0 16.0 L 62.0 16.0 M 42.0 16.0 L 42.0 30.0 L 26.0 48.0 L 34.0 84.0 L 66.0 84.0 L 74.0 48.0 L 58.0 30.0 L 58.0 16.0 M 42.0 24.0 L 18.0 28.0 L 26.0 48.0 M 58.0 24.0 L 82.0 28.0 L 74.0 48.0"},"L_BRONZE":{"path":"M 16.0 22.0 L 50.0 30.0 L 84.0 22.0 L 72.0 50.0 L 84.0 78.0 L 50.0 70.0 L 16.0 78.0 L 28.0 50.0 L 16.0 22.0 M 38.0 44.0 L 62.0 56.0"},"L_SHEEP":{"path":"M 34.0 36.0 L 16.0 24.0 L 20.0 44.0 L 34.0 44.0 M 66.0 36.0 L 84.0 24.0 L 80.0 44.0 L 66.0 44.0 M 34.0 36.0 L 66.0 36.0 L 58.0 80.0 L 42.0 80.0 L 34.0 36.0 M 44.0 52.0 L 44.0 56.0 M 56.0 52.0 L 56.0 56.0"},"L_SHIP":{"path":"M 12.0 50.0 L 26.0 72.0 L 76.0 72.0 L 88.0 44.0 M 50.0 72.0 L 50.0 20.0 M 30.0 30.0 L 70.0 30.0 M 36.0 72.0 L 30.0 86.0 M 52.0 72.0 L 46.0 86.0 M 68.0 72.0 L 62.0 86.0"},"L_SPEAR":{"path":"M 50.0 12.0 L 34.0 46.0 L 44.0 62.0 L 44.0 88.0 L 56.0 88.0 L 56.0 62.0 L 66.0 46.0 L 50.0 12.0 M 50.0 16.0 L 50.0 86.0"},"L_MEN":{"path":"M 34.0 18.0 L 58.0 18.0 L 66.0 34.0 L 52.0 44.0 L 52.0 74.0 M 28.0 54.0 L 74.0 54.0 M 36.0 86.0 L 52.0 74.0 L 68.0 86.0 M 46.0 18.0 L 30.0 12.0"},"N1":{"path":"M 50.0 20.0 L 50.0 80.0"},"N10":{"path":"M 20.0 50.0 L 80.0 50.0"},"N100":{"path":"M 78.0 50.0 L 77.0 57.2 L 74.2 64.0 L 69.8 69.8 L 64.0 74.2 L 57.2 77.0 L 50.0 78.0 L 42.8 77.0 L 36.0 74.2 L 30.2 69.8 L 25.8 64.0 L 23.0 57.2 L 22.0 50.0 L 23.0 42.8 L 25.8 36.0 L 30.2 30.2 L 36.0 25.8 L 42.8 23.0 L 50.0 22.0 L 57.2 23.0 L 64.0 25.8 L 69.8 30.2 L 74.2 36.0 L 77.0 42.8 L 78.0 50.0"},"DIV":{"path":"M 50.0 66.0 L 50.0 82.0"}},"hitboxes":{"T01":[[0,0,0,"S07","word",0,0.11198,0.16309,0.17643,0.25977],[0,0,1,"S20","word",0,0.18164,0.16309,0.24609,0.25977],[0,0,2,"S10","word",0,0.2513,0.16309,0.31576,0.25977],[0,1,0,"DIV","div",0,0.32357,0.16797,0.38151,0.25488],[0,2,0,"S14","word",0,0.37044,0.16309,0.4349,0.25977],[0,2,1,"S20","word",0,0.4401,0.16309,0.50456,0.25977],[0,3,0,"L_GRAIN","logogram",0,0.52865,0.16309,0.5931,0.25977],[0,4,0,"N10","number",0,0.60938,0.16699,0.66927,0.25684],[0,4,1,"N10","number",0,0.65885,0.16699,0.71875,0.25684],[0,4,2,"N10","number",0,0.70768,0.16699,0.76758,0.25684],[0,4,3,"N10","number",0,0.75716,0.16699,0.81706,0.25684],[0,4,4,"N1","number",0,0.79818,0.16699,0.85807,0.25684],[0,4,5,"N1","number",0,0.83073,0.16699,0.89062,0.25684],[1,0,0,"S11","word",0,0.11198,0.31055,0.17253,0.40137],[1,0,1,"S13","word",0,0.17708,0.31055,0.23763,0.40137],[1,0,2,"S19","word",0,0.24284,0.31055,0.30339,0.40137],[1,1,0,"DIV","div",0,0.3112,0.31445,0.36589,0.39648],[1,2,0,"S14","word",0,0.35482,0.31055,0.41536,0.40137],[1,2,1,"S20","word",0,0.42057,0.31055,0.48112,0.40137],[1,3,0,"L_GRAIN","logogram",0,0.50391,0.31055,0.56445,0.40137],[1,4,0,"N10","number",0,0.58008,0.31348,0.63672,0.39844],[1,4,1,"N10","number",0,0.6263,0.31348,0.68294,0.39844],[1,4,2,"N10","number",0,0.67253,0.31348,0.72917,0.39844],[1,4,3,"N1","number",0,0.71094,0.31348,0.76758,0.39844],[1,4,4,"N1","number",0,0.74154,0.31348,0.79818,0.39844],[1,4,5,"N1","number",0,0.77214,0.31348,0.82878,0.39844],[1,4,6,"N1","number",0,0.80339,0.31348,0.86003,0.39844],[1,4,7,"N1","number",0,0.83398,0.31348,0.89062,0.39844],[2,0,0,"S17","word",0,0.11198,0.44922,0.17904,0.5498],[2,0,1,"S08","word",0,0.1849,0.44922,0.25195,0.5498],[2,0,2,"S01","word",0,0.25716,0.44922,0.32422,0.5498],[2,1,0,"DIV","div",0,0.33333,0.4541,0.39388,0.54492],[2,2,0,"S14","word",0,0.38216,0.44922,0.44922,0.5498],[2,2,1,"S20","word",0,0.45443,0.44922,0.52148,0.5498],[2,3,0,"L_GRAIN","logogram",0,0.54753,0.44922,0.61458,0.5498],[2,4,0,"N100","number",0,0.63151,0.45312,0.69401,0.54688],[2,4,1,"N10","number",0,0.68294,0.45312,0.74544,0.54688],[2,4,2,"N1","number",0,0.72526,0.45312,0.78776,0.54688],[2,4,3,"N1","number",0,0.75977,0.45312,0.82227,0.54688],[2,4,4,"N1","number",0,0.79362,0.45312,0.85612,0.54688],[2,4,5,"N1","number",0,0.82812,0.45312,0.89062,0.54688],[3,0,0,"S04","word",0,0.11263,0.5918,0.18099,0.69434],[3,0,1,"S03","word",0,0.18685,0.5918,0.25521,0.69434],[3,0,2,"S12","word",0,0.26107,0.5918,0.32943,0.69434],[3,1,0,"DIV","div",0,0.33854,0.59668,0.40039,0.68945],[3,2,0,"S14","word",0,0.38867,0.5918,0.45703,0.69434],[3,2,1,"S20","word",0,0.46289,0.5918,0.53125,0.69434],[3,3,0,"L_GRAIN","logogram",0,0.55794,0.5918,0.6263,0.69434],[3,4,0,"N10","number",0,0.64388,0.59473,0.70833,0.69141],[3,4,1,"N10","number",0,0.69661,0.59473,0.76107,0.69141],[3,4,2,"N1","number",0,0.74023,0.59473,0.80469,0.69141],[3,4,3,"N1","number",0,0.77539,0.59473,0.83984,0.69141],[3,4,4,"N1","number",0,0.8099,0.59473,0.87435,0.69141],[4,0,0,"S10","word",0,0.11263,0.73633,0.18099,0.83887],[4,0,1,"S03","word",0,0.18685,0.73633,0.25521,0.83887],[4,1,0,"DIV","div",0,0.26432,0.74121,0.32617,0.83398],[4,2,0,"S14","word",0,0.31445,0.73633,0.38281,0.83887],[4,2,1,"S20","word",0,0.38867,0.73633,0.45703,0.83887],[4,3,0,"L_GRAIN","logogram",0,0.48372,0.73633,0.55208,0.83887],[4,4,0,"N100","number",0,0.56966,0.73926,0.63411,0.83594],[4,4,1,"N100","number",0,0.62174,0.73926,0.6862,0.83594],[4,4,2,"N10","number",0,0.67448,0.73926,0.73893,0.83594],[4,4,3,"N1","number",0,0.7181,0.73926,0.78255,0.83594],[4,4,4,"N1","number",0,0.75326,0.73926,0.81771,0.83594],[4,4,5,"N1","number",0,0.78841,0.73926,0.85286,0.83594],[4,4,6,"N1","number",0,0.82357,0.73926,0.88802,0.83594]],"T02":[[0,0,0,"S11","word",0,0.11133,0.19727,0.15495,0.2627],[0,0,1,"S13","word",0,0.1582,0.19727,0.20182,0.2627],[0,0,2,"S19","word",0,0.20573,0.19727,0.24935,0.2627],[0,1,0,"DIV","div",0,0.25456,0.2002,0.29427,0.25977],[0,2,0,"S09","word",0,0.28711,0.19727,0.33073,0.2627],[0,2,1,"S20","word",0,0.33398,0.19727,0.3776,0.2627],[0,3,0,"L_OIL","logogram",0,0.39453,0.19727,0.43815,0.2627],[0,4,0,"N10","number",0,0.44922,0.19922,0.49023,0.26074],[0,4,1,"N10","number",0,0.48242,0.19922,0.52344,0.26074],[0,4,2,"N1","number",0,0.51042,0.19922,0.55143,0.26074],[0,4,3,"N1","number",0,0.53255,0.19922,0.57357,0.26074],[0,4,4,"N1","number",0,0.55469,0.19922,0.5957,0.26074],[0,4,5,"N1","number",0,0.57682,0.19922,0.61784,0.26074],[0,5,0,"DIV","div",0,0.61003,0.2002,0.64974,0.25977],[0,6,0,"S12","word",0,0.64258,0.19727,0.6862,0.2627],[0,6,1,"S03","word",0,0.68945,0.19727,0.73307,0.2627],[0,7,0,"N1","number",0,0.73893,0.19922,0.77995,0.26074],[0,7,1,"N1","number",0,0.76107,0.19922,0.80208,0.26074],[0,7,2,"N1","number",0,0.7832,0.19922,0.82422,0.26074],[0,7,3,"N1","number",0,0.80534,0.19922,0.84635,0.26074],[0,7,4,"N1","number",0,0.82747,0.19922,0.86849,0.26074],[0,7,5,"N1","number",0,0.85026,0.19922,0.89128,0.26074],[1,0,0,"S14","word",0,0.11133,0.37695,0.15495,0.44238],[1,0,1,"S09","word",0,0.1582,0.37695,0.20182,0.44238],[1,0,2,"S15","word",0,0.20573,0.37695,0.24935,0.44238],[1,1,0,"DIV","div",0,0.25456,0.37988,0.29427,0.43945],[1,2,0,"S09","word",0,0.28711,0.37695,0.33073,0.44238],[1,2,1,"S20","word",0,0.33398,0.37695,0.3776,0.44238],[1,3,0,"L_OIL","logogram",0,0.39453,0.37695,0.43815,0.44238],[1,4,0,"N10","number",0,0.44922,0.37891,0.49023,0.44043],[1,4,1,"N1","number",0,0.47656,0.37891,0.51758,0.44043],[1,4,2,"N1","number",0,0.49935,0.37891,0.54036,0.44043],[1,4,3,"N1","number",0,0.52148,0.37891,0.5625,0.44043],[1,4,4,"N1","number",0,0.54362,0.37891,0.58464,0.44043],[1,4,5,"N1","number",0,0.56576,0.37891,0.60677,0.44043],[1,4,6,"N1","number",0,0.58789,0.37891,0.62891,0.44043],[1,4,7,"N1","number",0,0.61003,0.37891,0.65104,0.44043],[1,4,8,"N1","number",0,0.63281,0.37891,0.67383,0.44043],[1,5,0,"DIV","div",0,0.66602,0.37988,0.70573,0.43945],[1,6,0,"S12","word",0,0.69792,0.37695,0.74154,0.44238],[1,6,1,"S03","word",0,0.74544,0.37695,0.78906,0.44238],[1,7,0,"N10","number",0,0.80013,0.37891,0.84115,0.44043],[1,7,1,"N1","number",0,0.82747,0.37891,0.86849,0.44043],[1,7,2,"N1","number",0,0.85026,0.37891,0.89128,0.44043],[2,0,0,"S04","word",0,0.11133,0.55273,0.16081,0.62695],[2,0,1,"S03","word",0,0.16536,0.55273,0.21484,0.62695],[2,0,2,"S12","word",0,0.21875,0.55273,0.26823,0.62695],[2,1,0,"DIV","div",0,0.27474,0.55566,0.31966,0.62305],[2,2,0,"S09","word",0,0.3112,0.55273,0.36068,0.62695],[2,2,1,"S20","word",0,0.36523,0.55273,0.41471,0.62695],[2,3,0,"L_OIL","logogram",0,0.43359,0.55273,0.48307,0.62695],[2,4,0,"N10","number",0,0.49609,0.55469,0.54232,0.62402],[2,4,1,"N10","number",0,0.53385,0.55469,0.58008,0.62402],[2,4,2,"N10","number",0,0.57161,0.55469,0.61784,0.62402],[2,5,0,"DIV","div",0,0.61589,0.55566,0.66081,0.62305],[2,6,0,"S12","word",0,0.65234,0.55273,0.70182,0.62695],[2,6,1,"S03","word",0,0.70638,0.55273,0.75586,0.62695],[2,7,0,"S14","word",0,0.77474,0.55273,0.82422,0.62695],[2,7,1,"S01","word",0,0.82812,0.55273,0.8776,0.62695],[3,0,0,"S10","word",0,0.11068,0.74219,0.14714,0.79688],[3,0,1,"S03","word",0,0.15039,0.74219,0.18685,0.79688],[3,1,0,"DIV","div",0,0.19141,0.74414,0.22461,0.79395],[3,2,0,"S09","word",0,0.2181,0.74219,0.25456,0.79688],[3,2,1,"S20","word",0,0.25781,0.74219,0.29427,0.79688],[3,3,0,"L_OIL","logogram",0,0.30794,0.74219,0.3444,0.79688],[3,4,0,"N10","number",0,0.35352,0.74414,0.38737,0.79492],[3,4,1,"N10","number",0,0.38151,0.74414,0.41536,0.79492],[3,4,2,"N10","number",0,0.40951,0.74414,0.44336,0.79492],[3,4,3,"N10","number",0,0.4375,0.74414,0.47135,0.79492],[3,4,4,"N10","number",0,0.46549,0.74414,0.49935,0.79492],[3,4,5,"N10","number",0,0.49349,0.74414,0.52734,0.79492],[3,4,6,"N10","number",0,0.52083,0.74414,0.55469,0.79492],[3,4,7,"N1","number",0,0.54427,0.74414,0.57812,0.79492],[3,4,8,"N1","number",0,0.56315,0.74414,0.59701,0.79492],[3,5,0,"DIV","div",0,0.59049,0.74414,0.6237,0.79395],[3,6,0,"S12","word",0,0.61719,0.74219,0.65365,0.79688],[3,6,1,"S03","word",0,0.6569,0.74219,0.69336,0.79688],[3,7,0,"N10","number",0,0.70247,0.74414,0.73633,0.79492],[3,7,1,"N1","number",0,0.72591,0.74414,0.75977,0.79492],[3,7,2,"N1","number",0,0.74479,0.74414,0.77865,0.79492],[3,7,3,"N1","number",0,0.76302,0.74414,0.79688,0.79492],[3,7,4,"N1","number",0,0.7819,0.74414,0.81576,0.79492],[3,7,5,"N1","number",0,0.80013,0.74414,0.83398,0.79492],[3,7,6,"N1","number",0,0.81901,0.74414,0.85286,0.79492],[3,7,7,"N1","number",0,0.83724,0.74414,0.87109,0.79492],[3,7,8,"N1","number",0,0.85612,0.74414,0.88997,0.79492]],"T03":[[0,0,0,"S07","word",0,0.11068,0.17383,0.14518,0.22559],[0,0,1,"S20","word",0,0.14844,0.17383,0.18294,0.22559],[0,0,2,"S17","word",0,0.18555,0.17383,0.22005,0.22559],[0,0,3,"S01","word",0,0.22331,0.17383,0.25781,0.22559],[0,1,0,"L_MEN","logogram",0,0.27083,0.17383,0.30534,0.22559],[0,2,0,"N10","number",0,0.3138,0.1748,0.34635,0.22363],[0,2,1,"N1","number",0,0.33594,0.1748,0.36849,0.22363],[0,2,2,"N1","number",0,0.35352,0.1748,0.38607,0.22363],[0,2,3,"N1","number",0,0.37109,0.1748,0.40365,0.22363],[0,2,4,"N1","number",0,0.38867,0.1748,0.42122,0.22363],[0,2,5,"N1","number",0,0.40625,0.1748,0.4388,0.22363],[0,2,6,"N1","number",0,0.42383,0.1748,0.45638,0.22363],[0,2,7,"N1","number",0,0.44206,0.1748,0.47461,0.22363],[0,2,8,"N1","number",0,0.45964,0.1748,0.49219,0.22363],[0,3,0,"DIV","div",0,0.48568,0.17578,0.51693,0.22266],[0,4,0,"S07","word",0,0.51107,0.17383,0.54557,0.22559],[0,4,1,"S20","word",0,0.54883,0.17383,0.58333,0.22559],[0,4,2,"S17","word",0,0.58594,0.17383,0.62044,0.22559],[0,4,3,"S18","word",0,0.6237,0.17383,0.6582,0.22559],[0,5,0,"L_GRAIN","logogram",0,0.67122,0.17383,0.70573,0.22559],[0,6,0,"N10","number",0,0.71419,0.1748,0.74674,0.22363],[0,6,1,"N1","number",0,0.73633,0.1748,0.76888,0.22363],[0,6,2,"N1","number",0,0.75391,0.1748,0.78646,0.22363],[0,6,3,"N1","number",0,0.77148,0.1748,0.80404,0.22363],[0,6,4,"N1","number",0,0.78906,0.1748,0.82161,0.22363],[0,6,5,"N1","number",0,0.80664,0.1748,0.83919,0.22363],[0,6,6,"N1","number",0,0.82422,0.1748,0.85677,0.22363],[0,6,7,"N1","number",0,0.84245,0.1748,0.875,0.22363],[0,6,8,"N1","number",0,0.86003,0.1748,0.89258,0.22363],[1,0,0,"S11","word",0,0.11133,0.28418,0.15885,0.35547],[1,0,1,"S13","word",0,0.16276,0.28418,0.21029,0.35547],[1,0,2,"S02","word",0,0.21419,0.28418,0.26172,0.35547],[1,0,3,"S01","word",0,0.26497,0.28418,0.3125,0.35547],[1,1,0,"L_MEN","logogram",0,0.33073,0.28418,0.37826,0.35547],[1,2,0,"N10","number",0,0.38997,0.28613,0.43424,0.35254],[1,2,1,"N1","number",0,0.42057,0.28613,0.46484,0.35254],[1,2,2,"N1","number",0,0.44466,0.28613,0.48893,0.35254],[1,3,0,"DIV","div",0,0.48047,0.28711,0.52344,0.35156],[1,4,0,"S11","word",0,0.51562,0.28418,0.56315,0.35547],[1,4,1,"S13","word",0,0.56706,0.28418,0.61458,0.35547],[1,4,2,"S02","word",0,0.61784,0.28418,0.66536,0.35547],[1,4,3,"S18","word",0,0.66927,0.28418,0.7168,0.35547],[1,5,0,"L_GRAIN","logogram",0,0.73503,0.28418,0.78255,0.35547],[1,6,0,"N10","number",0,0.79427,0.28613,0.83854,0.35254],[1,6,1,"N1","number",0,0.82487,0.28613,0.86914,0.35254],[1,6,2,"N1","number",0,0.84896,0.28613,0.89323,0.35254],[2,0,0,"S17","word",0,0.11133,0.41016,0.15104,0.46973],[2,0,1,"S08","word",0,0.1543,0.41016,0.19401,0.46973],[2,0,2,"S13","word",0,0.19792,0.41016,0.23763,0.46973],[2,0,3,"S01","word",0,0.24089,0.41016,0.2806,0.46973],[2,1,0,"L_MEN","logogram",0,0.29622,0.41016,0.33594,0.46973],[2,2,0,"N10","number",0,0.34635,0.41211,0.38346,0.46777],[2,2,1,"N1","number",0,0.37174,0.41211,0.40885,0.46777],[2,2,2,"N1","number",0,0.39193,0.41211,0.42904,0.46777],[2,2,3,"N1","number",0,0.41276,0.41211,0.44987,0.46777],[2,2,4,"N1","number",0,0.43294,0.41211,0.47005,0.46777],[2,2,5,"N1","number",0,0.45312,0.41211,0.49023,0.46777],[2,3,0,"DIV","div",0,0.48372,0.41309,0.51953,0.4668],[2,4,0,"S17","word",0,0.51302,0.41016,0.55273,0.46973],[2,4,1,"S08","word",0,0.55664,0.41016,0.59635,0.46973],[2,4,2,"S13","word",0,0.59961,0.41016,0.63932,0.46973],[2,4,3,"S18","word",0,0.64323,0.41016,0.68294,0.46973],[2,5,0,"L_GRAIN","logogram",0,0.69792,0.41016,0.73763,0.46973],[2,6,0,"N10","number",0,0.74805,0.41211,0.78516,0.46777],[2,6,1,"N1","number",0,0.77409,0.41211,0.8112,0.46777],[2,6,2,"N1","number",0,0.79427,0.41211,0.83138,0.46777],[2,6,3,"N1","number",0,0.81445,0.41211,0.85156,0.46777],[2,6,4,"N1","number",0,0.83464,0.41211,0.87174,0.46777],[2,6,5,"N1","number",0,0.85547,0.41211,0.89258,0.46777],[3,0,0,"S04","word",0,0.11133,0.51855,0.16536,0.59961],[3,0,1,"S03","word",0,0.16992,0.51855,0.22396,0.59961],[3,0,2,"S17","word",0,0.22852,0.51855,0.28255,0.59961],[3,0,3,"S01","word",0,0.28711,0.51855,0.34115,0.59961],[3,1,0,"L_MEN","logogram",0,0.36198,0.51855,0.41602,0.59961],[3,2,0,"N10","number",0,0.42969,0.52148,0.48047,0.59766],[3,3,0,"DIV","div",0,0.47786,0.52246,0.52669,0.5957],[3,4,0,"S04","word",0,0.51758,0.51855,0.57161,0.59961],[3,4,1,"S03","word",0,0.57617,0.51855,0.63021,0.59961],[3,4,2,"S17","word",0,0.63477,0.51855,0.6888,0.59961],[3,4,3,"S18","word",0,0.69336,0.51855,0.7474,0.59961],[3,5,0,"L_GRAIN","logogram",0,0.76823,0.51855,0.82227,0.59961],[3,6,0,"N10","number",0,0.83594,0.52148,0.88672,0.59766],[4,0,0,"S14","word",0,0.11068,0.65332,0.14583,0.70605],[4,0,1,"S09","word",0,0.14909,0.65332,0.18424,0.70605],[4,0,2,"S15","word",0,0.1875,0.65332,0.22266,0.70605],[4,0,3,"S01","word",0,0.22591,0.65332,0.26107,0.70605],[4,1,0,"L_MEN","logogram",0,0.27474,0.65332,0.3099,0.70605],[4,2,0,"N1","number",0,0.31445,0.6543,0.34766,0.7041],[4,2,1,"N1","number",0,0.33203,0.6543,0.36523,0.7041],[4,2,2,"N1","number",0,0.35026,0.6543,0.38346,0.7041],[4,2,3,"N1","number",0,0.36849,0.6543,0.40169,0.7041],[4,2,4,"N1","number",0,0.38607,0.6543,0.41927,0.7041],[4,2,5,"N1","number",0,0.4043,0.6543,0.4375,0.7041],[4,2,6,"N1","number",0,0.42253,0.6543,0.45573,0.7041],[4,2,7,"N1","number",0,0.44076,0.6543,0.47396,0.7041],[4,2,8,"N1","number",0,0.45833,0.6543,0.49154,0.7041],[4,3,0,"DIV","div",0,0.48568,0.65527,0.51758,0.70312],[4,4,0,"S14","word",0,0.51172,0.65332,0.54688,0.70605],[4,4,1,"S09","word",0,0.55013,0.65332,0.58529,0.70605],[4,4,2,"S15","word",0,0.58789,0.65332,0.62305,0.70605],[4,4,3,"S18","word",0,0.6263,0.65332,0.66146,0.70605],[4,5,0,"L_GRAIN","logogram",0,0.67513,0.65332,0.71029,0.70605],[4,6,0,"N1","number",0,0.71484,0.6543,0.74805,0.7041],[4,6,1,"N1","number",0,0.73307,0.6543,0.76628,0.7041],[4,6,2,"N1","number",0,0.75065,0.6543,0.78385,0.7041],[4,6,3,"N1","number",0,0.76888,0.6543,0.80208,0.7041],[4,6,4,"N1","number",0,0.78711,0.6543,0.82031,0.7041],[4,6,5,"N1","number",0,0.80534,0.6543,0.83854,0.7041],[4,6,6,"N1","number",0,0.82292,0.6543,0.85612,0.7041],[4,6,7,"N1","number",0,0.84115,0.6543,0.87435,0.7041],[4,6,8,"N1","number",0,0.85938,0.6543,0.89258,0.7041],[5,0,0,"S12","word",0,0.11068,0.77734,0.13997,0.82129],[5,0,1,"S16","word",0,0.14193,0.77734,0.17122,0.82129],[5,0,2,"S01","word",0,0.17383,0.77734,0.20312,0.82129],[5,1,0,"L_MEN","logogram",0,0.21419,0.77734,0.24349,0.82129],[5,2,0,"N1","number",0,0.2474,0.7793,0.27474,0.82031],[5,2,1,"N1","number",0,0.26237,0.7793,0.28971,0.82031],[5,2,2,"N1","number",0,0.27669,0.7793,0.30404,0.82031],[5,2,3,"N1","number",0,0.29167,0.7793,0.31901,0.82031],[5,3,0,"DIV","div",0,0.3138,0.7793,0.34049,0.81934],[5,4,0,"S12","word",0,0.33529,0.77734,0.36458,0.82129],[5,4,1,"S16","word",0,0.36719,0.77734,0.39648,0.82129],[5,4,2,"S18","word",0,0.39909,0.77734,0.42839,0.82129],[5,5,0,"L_GRAIN","logogram",0,0.43945,0.77734,0.46875,0.82129],[5,6,0,"N1","number",0,0.47201,0.7793,0.49935,0.82031],[5,6,1,"N1","number",0,0.48698,0.7793,0.51432,0.82031],[5,6,2,"N1","number",0,0.50195,0.7793,0.5293,0.82031],[5,6,3,"N1","number",0,0.51693,0.7793,0.54427,0.82031],[5,7,0,"DIV","div",0,0.53906,0.7793,0.56576,0.81934],[5,8,0,"S10","word",0,0.56055,0.77734,0.58984,0.82129],[5,8,1,"S03","word",0,0.59245,0.77734,0.62174,0.82129],[5,9,0,"N10","number",0,0.62891,0.7793,0.65625,0.82031],[5,9,1,"N10","number",0,0.65104,0.7793,0.67839,0.82031],[5,9,2,"N10","number",0,0.67383,0.7793,0.70117,0.82031],[5,9,3,"N10","number",0,0.69596,0.7793,0.72331,0.82031],[5,9,4,"N10","number",0,0.7181,0.7793,0.74544,0.82031],[5,9,5,"N10","number",0,0.74089,0.7793,0.76823,0.82031],[5,9,6,"N1","number",0,0.75911,0.7793,0.78646,0.82031],[5,9,7,"N1","number",0,0.77409,0.7793,0.80143,0.82031],[5,9,8,"N1","number",0,0.78906,0.7793,0.81641,0.82031],[5,9,9,"N1","number",0,0.80404,0.7793,0.83138,0.82031],[5,9,10,"N1","number",0,0.81901,0.7793,0.84635,0.82031],[5,9,11,"N1","number",0,0.83398,0.7793,0.86133,0.82031],[5,9,12,"N1","number",0,0.84896,0.7793,0.8763,0.82031],[5,9,13,"N1","number",0,0.86328,0.7793,0.89062,0.82031]],"T04":[[0,0,0,"S06","word",0,0.11198,0.15625,0.16927,0.24219],[0,0,1,"S03","word",0,0.17383,0.15625,0.23112,0.24219],[0,1,0,"DIV","div",0,0.23828,0.16113,0.28971,0.23828],[0,2,0,"S07","word",0,0.27995,0.15625,0.33724,0.24219],[0,2,1,"S20","word",0,0.3418,0.15625,0.39909,0.24219],[0,2,2,"S06","word",0,0.4043,0.15625,0.46159,0.24219],[0,3,0,"S09","word",0,0.48307,0.15625,0.54036,0.24219],[0,3,1,"S20","word",0,0.54492,0.15625,0.60221,0.24219],[0,4,0,"L_OIL","logogram",0,0.62435,0.15625,0.68164,0.24219],[0,5,0,"N10","number",0,0.69596,0.15918,0.74935,0.23926],[0,5,1,"N1","number",0,0.73242,0.15918,0.78581,0.23926],[0,5,2,"N1","number",0,0.76172,0.15918,0.8151,0.23926],[0,5,3,"N1","number",0,0.79102,0.15918,0.8444,0.23926],[0,5,4,"N1","number",0,0.81966,0.15918,0.87305,0.23926],[1,0,0,"S06","word",0,0.11198,0.27637,0.16927,0.3623],[1,0,1,"S03","word",0,0.17383,0.27637,0.23112,0.3623],[1,1,0,"DIV","div",0,0.23828,0.28125,0.28971,0.3584],[1,2,0,"S11","word",0,0.27995,0.27637,0.33724,0.3623],[1,2,1,"S13","word",0,0.3418,0.27637,0.39909,0.3623],[1,2,2,"S14","word",0,0.4043,0.27637,0.46159,0.3623],[1,3,0,"S14","word",0,0.48307,0.27637,0.54036,0.3623],[1,3,1,"S20","word",0,0.54492,0.27637,0.60221,0.3623],[1,4,0,"L_GRAIN","logogram",0,0.62435,0.27637,0.68164,0.3623],[1,5,0,"N10","number",0,0.69596,0.2793,0.74935,0.35938],[1,5,1,"N10","number",0,0.73958,0.2793,0.79297,0.35938],[2,0,0,"S06","word",0,0.11198,0.39941,0.16536,0.47949],[2,0,1,"S03","word",0,0.16992,0.39941,0.22331,0.47949],[2,1,0,"DIV","div",0,0.22982,0.40332,0.27799,0.47559],[2,2,0,"S17","word",0,0.26888,0.39941,0.32227,0.47949],[2,2,1,"S08","word",0,0.32682,0.39941,0.38021,0.47949],[2,2,2,"S05","word",0,0.38477,0.39941,0.43815,0.47949],[2,3,0,"S07","word",0,0.45898,0.39941,0.51237,0.47949],[2,3,1,"S19","word",0,0.51693,0.39941,0.57031,0.47949],[2,4,0,"L_BRONZE","logogram",0,0.59049,0.39941,0.64388,0.47949],[2,5,0,"N1","number",0,0.65104,0.40234,0.70117,0.47754],[2,5,1,"N1","number",0,0.67773,0.40234,0.72786,0.47754],[2,5,2,"N1","number",0,0.70508,0.40234,0.75521,0.47754],[2,5,3,"N1","number",0,0.73242,0.40234,0.78255,0.47754],[2,5,4,"N1","number",0,0.75977,0.40234,0.8099,0.47754],[2,5,5,"N1","number",0,0.78711,0.40234,0.83724,0.47754],[2,5,6,"N1","number",0,0.81445,0.40234,0.86458,0.47754],[2,5,7,"N1","number",0,0.8418,0.40234,0.89193,0.47754],[3,0,0,"S06","word",0,0.11198,0.51855,0.16602,0.59961],[3,0,1,"S03","word",0,0.17057,0.51855,0.22461,0.59961],[3,1,0,"DIV","div",0,0.23242,0.52246,0.28125,0.5957],[3,2,0,"S04","word",0,0.27214,0.51855,0.32617,0.59961],[3,2,1,"S03","word",0,0.33073,0.51855,0.38477,0.59961],[3,2,2,"S06","word",0,0.38997,0.51855,0.44401,0.59961],[3,3,0,"S07","word",0,0.46484,0.51855,0.51888,0.59961],[3,3,1,"S19","word",0,0.52409,0.51855,0.57812,0.59961],[3,4,0,"L_BRONZE","logogram",0,0.59961,0.51855,0.65365,0.59961],[3,5,0,"N10","number",0,0.66732,0.52148,0.7181,0.59766],[3,5,1,"N1","number",0,0.70182,0.52148,0.7526,0.59766],[3,5,2,"N1","number",0,0.72982,0.52148,0.7806,0.59766],[3,5,3,"N1","number",0,0.75781,0.52148,0.80859,0.59766],[3,5,4,"N1","number",0,0.78516,0.52148,0.83594,0.59766],[3,5,5,"N1","number",0,0.81315,0.52148,0.86393,0.59766],[3,5,6,"N1","number",0,0.84115,0.52148,0.89193,0.59766],[4,0,0,"S06","word",0,0.11198,0.63672,0.16927,0.72266],[4,0,1,"S03","word",0,0.17383,0.63672,0.23112,0.72266],[4,1,0,"DIV","div",0,0.23828,0.64062,0.28971,0.71777],[4,2,0,"S14","word",0,0.27995,0.63672,0.33724,0.72266],[4,2,1,"S09","word",0,0.3418,0.63672,0.39909,0.72266],[4,2,2,"S08","word",0,0.4043,0.63672,0.46159,0.72266],[4,3,0,"S09","word",0,0.48307,0.63672,0.54036,0.72266],[4,3,1,"S20","word",0,0.54492,0.63672,0.60221,0.72266],[4,4,0,"L_OIL","logogram",0,0.62435,0.63672,0.68164,0.72266],[4,5,0,"N10","number",0,0.69596,0.63965,0.74935,0.71973],[5,0,0,"S06","word",0,0.11068,0.77246,0.14648,0.82617],[5,0,1,"S03","word",0,0.14974,0.77246,0.18555,0.82617],[5,1,0,"DIV","div",0,0.1901,0.77539,0.22266,0.82422],[5,2,0,"S12","word",0,0.21615,0.77246,0.25195,0.82617],[5,2,1,"S04","word",0,0.25521,0.77246,0.29102,0.82617],[5,3,0,"S07","word",0,0.30404,0.77246,0.33984,0.82617],[5,3,1,"S19","word",0,0.3431,0.77246,0.37891,0.82617],[5,4,0,"L_BRONZE","logogram",0,0.39258,0.77246,0.42839,0.82617],[5,5,0,"N1","number",0,0.43294,0.77441,0.46615,0.82422],[5,5,1,"N1","number",0,0.45117,0.77441,0.48438,0.82422],[5,5,2,"N1","number",0,0.4694,0.77441,0.5026,0.82422],[5,5,3,"N1","number",0,0.48763,0.77441,0.52083,0.82422],[5,5,4,"N1","number",0,0.50586,0.77441,0.53906,0.82422],[5,5,5,"N1","number",0,0.52409,0.77441,0.55729,0.82422],[5,6,0,"DIV","div",0,0.55143,0.77539,0.58398,0.82422],[5,7,0,"S12","word",0,0.57747,0.77246,0.61328,0.82617],[5,7,1,"S09","word",0,0.61654,0.77246,0.65234,0.82617],[5,8,0,"S07","word",0,0.66602,0.77246,0.70182,0.82617],[5,8,1,"S19","word",0,0.70443,0.77246,0.74023,0.82617],[5,9,0,"L_BRONZE","logogram",0,0.75391,0.77246,0.78971,0.82617],[5,10,0,"N10","number",0,0.79883,0.77441,0.83203,0.82422],[5,10,1,"N10","number",0,0.82617,0.77441,0.85938,0.82422],[5,10,2,"N10","number",0,0.85352,0.77441,0.88672,0.82422]],"T05":[[0,0,0,"S11","word",0,0.11133,0.16406,0.15885,0.23535],[0,0,1,"S13","word",0,0.16276,0.16406,0.21029,0.23535],[0,0,2,"S19","word",0,0.21354,0.16406,0.26107,0.23535],[0,1,0,"DIV","div",0,0.26693,0.16699,0.3099,0.23145],[0,2,0,"S11","word",0,0.30143,0.16406,0.34896,0.23535],[0,2,1,"S08","word",0,0.35286,0.16406,0.40039,0.23535],[0,2,2,"S01","word",0,0.4043,0.16406,0.45182,0.23535],[0,3,0,"L_MEN","logogram",0,0.4694,0.16406,0.51693,0.23535],[0,4,0,"N10","number",0,0.52865,0.16602,0.57292,0.23242],[0,4,1,"N1","number",0,0.55859,0.16602,0.60286,0.23242],[0,4,2,"N1","number",0,0.58333,0.16602,0.6276,0.23242],[0,5,0,"DIV","div",0,0.61914,0.16699,0.66211,0.23145],[0,6,0,"S18","word",0,0.65365,0.16406,0.70117,0.23535],[0,6,1,"S19","word",0,0.70508,0.16406,0.7526,0.23535],[0,7,0,"L_SHIP","logogram",0,0.77018,0.16406,0.81771,0.23535],[0,8,0,"N1","number",0,0.82357,0.16602,0.86784,0.23242],[0,8,1,"N1","number",0,0.84766,0.16602,0.89193,0.23242],[1,0,0,"S17","word",0,0.11068,0.29688,0.14128,0.34277],[1,0,1,"S08","word",0,0.14323,0.29688,0.17383,0.34277],[1,0,2,"S01","word",0,0.17643,0.29688,0.20703,0.34277],[1,1,0,"DIV","div",0,0.21029,0.29883,0.23763,0.33984],[1,2,0,"S18","word",0,0.23242,0.29688,0.26302,0.34277],[1,2,1,"S03","word",0,0.26562,0.29688,0.29622,0.34277],[1,3,0,"L_MEN","logogram",0,0.30729,0.29688,0.33789,0.34277],[1,4,0,"N10","number",0,0.34505,0.29785,0.3737,0.34082],[1,4,1,"N10","number",0,0.36849,0.29785,0.39714,0.34082],[1,4,2,"N1","number",0,0.38802,0.29785,0.41667,0.34082],[1,4,3,"N1","number",0,0.40365,0.29785,0.43229,0.34082],[1,4,4,"N1","number",0,0.41862,0.29785,0.44727,0.34082],[1,4,5,"N1","number",0,0.43424,0.29785,0.46289,0.34082],[1,5,0,"DIV","div",0,0.45768,0.29883,0.48503,0.33984],[1,6,0,"S18","word",0,0.47982,0.29688,0.51042,0.34277],[1,6,1,"S19","word",0,0.51237,0.29688,0.54297,0.34277],[1,7,0,"L_SHIP","logogram",0,0.55469,0.29688,0.58529,0.34277],[1,8,0,"N1","number",0,0.58854,0.29785,0.61719,0.34082],[1,8,1,"N1","number",0,0.60417,0.29785,0.63281,0.34082],[1,8,2,"N1","number",0,0.61979,0.29785,0.64844,0.34082],[1,8,3,"N1","number",0,0.63477,0.29785,0.66341,0.34082],[1,9,0,"DIV","div",0,0.6582,0.29883,0.68555,0.33984],[1,10,0,"S19","word",0,0.68034,0.29688,0.71094,0.34277],[1,10,1,"S08","word",0,0.71354,0.29688,0.74414,0.34277],[1,10,2,"S06","word",0,0.74609,0.29688,0.77669,0.34277],[1,11,0,"S01","word",0,0.78776,0.29688,0.81836,0.34277],[1,11,1,"S02","word",0,0.82096,0.29688,0.85156,0.34277],[1,11,2,"S11","word",0,0.85352,0.29688,0.88411,0.34277],[2,0,0,"S07","word",0,0.11068,0.41895,0.13802,0.45996],[2,0,1,"S20","word",0,0.13997,0.41895,0.16732,0.45996],[2,0,2,"S10","word",0,0.16992,0.41895,0.19727,0.45996],[2,1,0,"DIV","div",0,0.20052,0.4209,0.22526,0.45801],[2,2,0,"S18","word",0,0.2207,0.41895,0.24805,0.45996],[2,2,1,"S03","word",0,0.25,0.41895,0.27734,0.45996],[2,3,0,"L_MEN","logogram",0,0.28776,0.41895,0.3151,0.45996],[2,4,0,"N10","number",0,0.32227,0.4209,0.34766,0.45898],[2,4,1,"N10","number",0,0.3431,0.4209,0.36849,0.45898],[2,4,2,"N10","number",0,0.36393,0.4209,0.38932,0.45898],[2,4,3,"N1","number",0,0.38151,0.4209,0.4069,0.45898],[2,4,4,"N1","number",0,0.39583,0.4209,0.42122,0.45898],[2,4,5,"N1","number",0,0.40951,0.4209,0.4349,0.45898],[2,4,6,"N1","number",0,0.42383,0.4209,0.44922,0.45898],[2,4,7,"N1","number",0,0.4375,0.4209,0.46289,0.45898],[2,4,8,"N1","number",0,0.45117,0.4209,0.47656,0.45898],[2,5,0,"DIV","div",0,0.47201,0.4209,0.49674,0.45801],[2,6,0,"S18","word",0,0.49219,0.41895,0.51953,0.45996],[2,6,1,"S19","word",0,0.52214,0.41895,0.54948,0.45996],[2,7,0,"L_SHIP","logogram",0,0.5599,0.41895,0.58724,0.45996],[2,8,0,"N1","number",0,0.59049,0.4209,0.61589,0.45898],[2,8,1,"N1","number",0,0.60417,0.4209,0.62956,0.45898],[2,8,2,"N1","number",0,0.61849,0.4209,0.64388,0.45898],[2,8,3,"N1","number",0,0.63216,0.4209,0.65755,0.45898],[2,8,4,"N1","number",0,0.64648,0.4209,0.67188,0.45898],[2,8,5,"N1","number",0,0.66016,0.4209,0.68555,0.45898],[2,9,0,"DIV","div",0,0.68099,0.4209,0.70573,0.45801],[2,10,0,"S19","word",0,0.70117,0.41895,0.72852,0.45996],[2,10,1,"S08","word",0,0.73047,0.41895,0.75781,0.45996],[2,10,2,"S06","word",0,0.76042,0.41895,0.78776,0.45996],[2,11,0,"S20","word",0,0.79818,0.41895,0.82552,0.45996],[2,11,1,"S09","word",0,0.82747,0.41895,0.85482,0.45996],[2,11,2,"S05","word",0,0.85742,0.41895,0.88477,0.45996],[3,0,0,"S04","word",0,0.11068,0.53418,0.14453,0.58496],[3,0,1,"S03","word",0,0.14779,0.53418,0.18164,0.58496],[3,0,2,"S12","word",0,0.18424,0.53418,0.2181,0.58496],[3,1,0,"DIV","div",0,0.22266,0.53613,0.25326,0.58203],[3,2,0,"S07","word",0,0.2474,0.53418,0.28125,0.58496],[3,2,1,"S14","word",0,0.28385,0.53418,0.31771,0.58496],[3,2,2,"S01","word",0,0.32031,0.53418,0.35417,0.58496],[3,3,0,"L_MEN","logogram",0,0.36719,0.53418,0.40104,0.58496],[3,4,0,"N10","number",0,0.40951,0.53516,0.44141,0.58301],[3,4,1,"N1","number",0,0.43164,0.53516,0.46354,0.58301],[3,4,2,"N1","number",0,0.44857,0.53516,0.48047,0.58301],[3,4,3,"N1","number",0,0.46615,0.53516,0.49805,0.58301],[3,4,4,"N1","number",0,0.48307,0.53516,0.51497,0.58301],[3,5,0,"DIV","div",0,0.50911,0.53613,0.53971,0.58203],[3,6,0,"S07","word",0,0.53385,0.53418,0.56771,0.58496],[3,6,1,"S19","word",0,0.57096,0.53418,0.60482,0.58496],[3,7,0,"L_BRONZE","logogram",0,0.61784,0.53418,0.65169,0.58496],[3,8,0,"N10","number",0,0.66016,0.53516,0.69206,0.58301],[3,8,1,"N10","number",0,0.68555,0.53516,0.71745,0.58301],[3,8,2,"N1","number",0,0.70768,0.53516,0.73958,0.58301],[3,8,3,"N1","number",0,0.72461,0.53516,0.75651,0.58301],[3,9,0,"DIV","div",0,0.75065,0.53613,0.78125,0.58203],[3,10,0,"S12","word",0,0.77539,0.53418,0.80924,0.58496],[3,10,1,"S14","word",0,0.8125,0.53418,0.84635,0.58496],[3,10,2,"S03","word",0,0.84896,0.53418,0.88281,0.58496],[4,0,0,"S14","word",0,0.11133,0.6416,0.16211,0.71777],[4,0,1,"S09","word",0,0.16602,0.6416,0.2168,0.71777],[4,0,2,"S15","word",0,0.2207,0.6416,0.27148,0.71777],[4,1,0,"DIV","div",0,0.27799,0.64551,0.32357,0.71387],[4,2,0,"S18","word",0,0.3151,0.6416,0.36589,0.71777],[4,2,1,"S03","word",0,0.36979,0.6416,0.42057,0.71777],[4,3,0,"L_MEN","logogram",0,0.43945,0.6416,0.49023,0.71777],[4,4,0,"N10","number",0,0.5026,0.64355,0.55013,0.71484],[4,4,1,"N1","number",0,0.53516,0.64355,0.58268,0.71484],[4,4,2,"N1","number",0,0.56055,0.64355,0.60807,0.71484],[4,5,0,"DIV","div",0,0.59961,0.64551,0.64518,0.71387],[4,6,0,"S18","word",0,0.63672,0.6416,0.6875,0.71777],[4,6,1,"S19","word",0,0.69141,0.6416,0.74219,0.71777],[4,7,0,"L_SHIP","logogram",0,0.76107,0.6416,0.81185,0.71777],[4,8,0,"N1","number",0,0.81771,0.64355,0.86523,0.71484],[4,8,1,"N1","number",0,0.84375,0.64355,0.89128,0.71484],[5,0,0,"S10","word",0,0.11068,0.77441,0.14453,0.8252],[5,0,1,"S03","word",0,0.14779,0.77441,0.18164,0.8252],[5,1,0,"DIV","div",0,0.1862,0.77637,0.2168,0.82227],[5,2,0,"S18","word",0,0.21094,0.77441,0.24479,0.8252],[5,2,1,"S19","word",0,0.24805,0.77441,0.2819,0.8252],[5,3,0,"L_SHIP","logogram",0,0.29492,0.77441,0.32878,0.8252],[5,4,0,"N10","number",0,0.33789,0.77539,0.36979,0.82324],[5,4,1,"N1","number",0,0.35938,0.77539,0.39128,0.82324],[5,4,2,"N1","number",0,0.37695,0.77539,0.40885,0.82324],[5,4,3,"N1","number",0,0.39453,0.77539,0.42643,0.82324],[5,4,4,"N1","number",0,0.41146,0.77539,0.44336,0.82324],[5,5,0,"DIV","div",0,0.43815,0.77637,0.46875,0.82227],[5,6,0,"L_MEN","logogram",0,0.46289,0.77441,0.49674,0.8252],[5,7,0,"N10","number",0,0.50521,0.77539,0.53711,0.82324],[5,7,1,"N10","number",0,0.53125,0.77539,0.56315,0.82324],[5,7,2,"N10","number",0,0.55729,0.77539,0.58919,0.82324],[5,7,3,"N10","number",0,0.58333,0.77539,0.61523,0.82324],[5,7,4,"N10","number",0,0.61003,0.77539,0.64193,0.82324],[5,7,5,"N10","number",0,0.63607,0.77539,0.66797,0.82324],[5,7,6,"N10","number",0,0.66211,0.77539,0.69401,0.82324],[5,7,7,"N10","number",0,0.68815,0.77539,0.72005,0.82324],[5,7,8,"N10","number",0,0.71419,0.77539,0.74609,0.82324],[5,7,9,"N1","number",0,0.73568,0.77539,0.76758,0.82324],[5,7,10,"N1","number",0,0.75326,0.77539,0.78516,0.82324],[5,7,11,"N1","number",0,0.77018,0.77539,0.80208,0.82324],[5,7,12,"N1","number",0,0.78776,0.77539,0.81966,0.82324],[5,7,13,"N1","number",0,0.80534,0.77539,0.83724,0.82324],[5,7,14,"N1","number",0,0.82292,0.77539,0.85482,0.82324],[5,7,15,"N1","number",0,0.83984,0.77539,0.87174,0.82324],[5,7,16,"N1","number",0,0.85742,0.77539,0.88932,0.82324]],"T06":[[0,0,0,"S19","word",0,0.11263,0.17676,0.18359,0.2832],[0,0,1,"S08","word",0,0.18945,0.17676,0.26042,0.2832],[0,0,2,"S06","word",0,0.26628,0.17676,0.33724,0.2832],[0,1,0,"S20","word",0,0.36458,0.17676,0.43555,0.2832],[0,1,1,"S09","word",0,0.44141,0.17676,0.51237,0.2832],[0,1,2,"S05","word",0,0.51823,0.17676,0.58919,0.2832],[0,2,0,"DIV","div",0,0.59831,0.18164,0.66211,0.27734],[0,3,0,"S07","word",0,0.65039,0.17676,0.72135,0.2832],[0,3,1,"S20","word",0,0.72721,0.17676,0.79818,0.2832],[0,3,2,"S10","word",0,0.80404,0.17676,0.875,0.2832],[1,0,0,"S19","word",0,0.11263,0.35645,0.18359,0.46289],[1,0,1,"S08","word",0,0.18945,0.35645,0.26042,0.46289],[1,0,2,"S06","word",0,0.26628,0.35645,0.33724,0.46289],[1,1,0,"S01","word",0,0.36458,0.35645,0.43555,0.46289],[1,1,1,"S02","word",0,0.44141,0.35645,0.51237,0.46289],[1,1,2,"S11","word",0,0.51823,0.35645,0.58919,0.46289],[1,2,0,"DIV","div",0,0.59831,0.36133,0.66211,0.45703],[1,3,0,"S17","word",0,0.65039,0.35645,0.72135,0.46289],[1,3,1,"S08","word",0,0.72721,0.35645,0.79818,0.46289],[1,3,2,"S01","word",0,0.80404,0.35645,0.875,0.46289],[2,0,0,"S07","word",0,0.11263,0.53613,0.18359,0.64258],[2,0,1,"S14","word",0,0.18945,0.53613,0.26042,0.64258],[2,0,2,"S01","word",0,0.26628,0.53613,0.33724,0.64258],[2,1,0,"S12","word",0,0.36458,0.53613,0.43555,0.64258],[2,1,1,"S14","word",0,0.44141,0.53613,0.51237,0.64258],[2,1,2,"S03","word",0,0.51823,0.53613,0.58919,0.64258],[2,2,0,"DIV","div",0,0.59831,0.54199,0.66211,0.6377],[2,3,0,"S04","word",0,0.65039,0.53613,0.72135,0.64258],[2,3,1,"S03","word",0,0.72721,0.53613,0.79818,0.64258],[2,3,2,"S12","word",0,0.80404,0.53613,0.875,0.64258],[3,0,0,"S12","word",0,0.11263,0.71582,0.18359,0.82227],[3,0,1,"S16","word",0,0.18945,0.71582,0.26042,0.82227],[3,0,2,"S18","word",0,0.26628,0.71582,0.33724,0.82227],[3,1,0,"S04","word",0,0.36458,0.71582,0.43555,0.82227],[3,1,1,"S15","word",0,0.44141,0.71582,0.51237,0.82227],[3,1,2,"S12","word",0,0.51888,0.71582,0.58984,0.82227],[3,2,0,"DIV","div",0,0.59831,0.7207,0.66276,0.81738],[3,3,0,"S12","word",0,0.65104,0.71582,0.72201,0.82227],[3,3,1,"S09","word",0,0.72786,0.71582,0.79883,0.82227]],"T07":[[0,0,0,"S17","word",0,0.11263,0.17676,0.18359,0.2832],[0,0,1,"S08","word",0,0.18945,0.17676,0.26042,0.2832],[0,0,2,"S01","word",0,0.26628,0.17676,0.33724,0.2832],[0,1,0,"DIV","div",0,0.34635,0.18164,0.41081,0.27832],[0,2,0,"S14","word",0,0.39844,0.17676,0.4694,0.2832],[0,2,1,"S20","word",0,0.47591,0.17676,0.54688,0.2832],[0,3,0,"L_GRAIN","logogram",0,0.57357,0.17676,0.64453,0.2832],[0,4,0,"S14","word",0,0.67188,0.17676,0.74284,0.2832],[0,4,1,"S01","word",0,0.74935,0.17676,0.82031,0.2832],[1,0,0,"S14","word",0,0.11263,0.35645,0.18359,0.46289],[1,0,1,"S09","word",0,0.18945,0.35645,0.26042,0.46289],[1,0,2,"S15","word",0,0.26628,0.35645,0.33724,0.46289],[1,1,0,"DIV","div",0,0.34635,0.36133,0.41081,0.45801],[1,2,0,"S09","word",0,0.39844,0.35645,0.4694,0.46289],[1,2,1,"S20","word",0,0.47591,0.35645,0.54688,0.46289],[1,3,0,"L_OIL","logogram",0,0.57357,0.35645,0.64453,0.46289],[1,4,0,"S14","word",0,0.67188,0.35645,0.74284,0.46289],[1,4,1,"S01","word",0,0.74935,0.35645,0.82031,0.46289],[2,0,0,"S11","word",0,0.11263,0.53613,0.18359,0.64258],[2,0,1,"S13","word",0,0.18945,0.53613,0.26042,0.64258],[2,0,2,"S19","word",0,0.26628,0.53613,0.33724,0.64258],[2,1,0,"DIV","div",0,0.34635,0.54102,0.41081,0.6377],[2,2,0,"S12","word",0,0.39844,0.53613,0.4694,0.64258],[2,2,1,"S03","word",0,0.47591,0.53613,0.54688,0.64258],[2,3,0,"L_GRAIN","logogram",0,0.57357,0.53613,0.64453,0.64258],[2,4,0,"N10","number",0,0.66276,0.54004,0.72917,0.63965],[2,4,1,"N10","number",0,0.71745,0.54004,0.78385,0.63965],[2,4,2,"N10","number",0,0.77148,0.54004,0.83789,0.63965],[3,0,0,"S19","word",1,0.11068,0.74707,0.14062,0.79199],[3,0,1,"S08","word",1,0.14258,0.74707,0.17253,0.79199],[3,0,2,"S06","word",1,0.17513,0.74707,0.20508,0.79199],[3,1,0,"S01","word",1,0.21615,0.74707,0.24609,0.79199],[3,1,1,"S02","word",1,0.2487,0.74707,0.27865,0.79199],[3,1,2,"S11","word",1,0.28125,0.74707,0.3112,0.79199],[3,2,0,"S06","word",1,0.32227,0.74707,0.35221,0.79199],[3,2,1,"S03","word",1,0.35482,0.74707,0.38477,0.79199],[3,3,0,"DIV","div",1,0.38867,0.74902,0.41536,0.78906],[3,4,0,"S18","word",1,0.41016,0.74707,0.4401,0.79199],[3,4,1,"S19","word",1,0.44271,0.74707,0.47266,0.79199],[3,5,0,"L_SHIP","logogram",1,0.48372,0.74707,0.51367,0.79199],[3,6,0,"N1","number",1,0.51693,0.74805,0.54492,0.79004],[3,6,1,"N1","number",1,0.53255,0.74805,0.56055,0.79004],[3,6,2,"N1","number",1,0.54753,0.74805,0.57552,0.79004],[3,6,3,"N1","number",1,0.56315,0.74805,0.59115,0.79004],[3,7,0,"S14","word",1,0.5931,0.74707,0.62305,0.79199],[3,7,1,"S20","word",1,0.62565,0.74707,0.6556,0.79199],[3,8,0,"L_GRAIN","logogram",1,0.66667,0.74707,0.69661,0.79199],[3,9,0,"N100","number",1,0.70443,0.74805,0.73242,0.79004],[3,9,1,"N10","number",1,0.72721,0.74805,0.75521,0.79004],[3,9,2,"N1","number",1,0.74609,0.74805,0.77409,0.79004],[3,9,3,"N1","number",1,0.76107,0.74805,0.78906,0.79004],[3,9,4,"N1","number",1,0.77669,0.74805,0.80469,0.79004],[3,9,5,"N1","number",1,0.79167,0.74805,0.81966,0.79004],[3,10,0,"S05","word",1,0.82227,0.74707,0.85221,0.79199],[3,10,1,"S03","word",1,0.85417,0.74707,0.88411,0.79199]],"T08":[[0,0,0,"S02","word",0,0.11263,0.20605,0.18359,0.3125],[0,0,1,"S20","word",0,0.18945,0.20605,0.26042,0.3125],[0,1,0,"N1","number",0,0.26953,0.20996,0.33594,0.30957],[0,2,0,"DIV","div",0,0.32357,0.21094,0.38802,0.30762],[0,3,0,"S11","word",0,0.3763,0.20605,0.44727,0.3125],[0,3,1,"S13","word",0,0.45312,0.20605,0.52409,0.3125],[0,3,2,"S19","word",0,0.52995,0.20605,0.60091,0.3125],[0,4,0,"S11","word",0,0.62826,0.20605,0.69922,0.3125],[0,4,1,"S08","word",0,0.70508,0.20605,0.77604,0.3125],[0,4,2,"S01","word",0,0.78255,0.20605,0.85352,0.3125],[1,0,0,"S18","word",0,0.11198,0.44922,0.17969,0.55078],[1,0,1,"S19","word",0,0.18555,0.44922,0.25326,0.55078],[1,1,0,"L_SHIP","logogram",0,0.2793,0.44922,0.34701,0.55078],[1,2,0,"N10","number",0,0.36393,0.45215,0.42708,0.54688],[1,2,1,"N10","number",0,0.41602,0.45215,0.47917,0.54688],[1,2,2,"N1","number",0,0.45898,0.45215,0.52214,0.54688],[1,2,3,"N1","number",0,0.49349,0.45215,0.55664,0.54688],[1,3,0,"S05","word",0,0.5625,0.44922,0.63021,0.55078],[1,3,1,"S03","word",0,0.63607,0.44922,0.70378,0.55078],[1,4,0,"S19","word",0,0.72982,0.44922,0.79753,0.55078],[1,4,1,"S04","word",0,0.80273,0.44922,0.87044,0.55078],[2,0,0,"S06","word",0,0.11198,0.69238,0.17513,0.78711],[2,0,1,"S03","word",0,0.18099,0.69238,0.24414,0.78711],[2,1,0,"S07","word",0,0.26823,0.69238,0.33138,0.78711],[2,1,1,"S20","word",0,0.33659,0.69238,0.39974,0.78711],[2,1,2,"S06","word",0,0.40495,0.69238,0.4681,0.78711],[2,2,0,"S18","word",0,0.49284,0.69238,0.55599,0.78711],[2,2,1,"S03","word",0,0.5612,0.69238,0.62435,0.78711],[2,3,0,"L_MEN","logogram",0,0.64844,0.69238,0.71159,0.78711],[2,4,0,"N10","number",0,0.72786,0.69531,0.78711,0.78418],[2,4,1,"N10","number",0,0.77604,0.69531,0.83529,0.78418],[2,4,2,"N10","number",0,0.82487,0.69531,0.88411,0.78418]],"T09":[[0,0,0,"S02","word",0,0.11133,0.22363,0.15951,0.2959],[0,0,1,"S20","word",0,0.16406,0.22363,0.21224,0.2959],[0,1,0,"N1","number",0,0.2181,0.22559,0.26367,0.29395],[0,1,1,"N1","number",0,0.24284,0.22559,0.28841,0.29395],[0,2,0,"DIV","div",0,0.2806,0.22656,0.32422,0.29199],[0,3,0,"S19","word",0,0.31576,0.22363,0.36393,0.2959],[0,3,1,"S08","word",0,0.36849,0.22363,0.41667,0.2959],[0,3,2,"S06","word",0,0.42122,0.22363,0.4694,0.2959],[0,4,0,"S20","word",0,0.48763,0.22363,0.53581,0.2959],[0,4,1,"S09","word",0,0.54036,0.22363,0.58854,0.2959],[0,4,2,"S05","word",0,0.5931,0.22363,0.64128,0.2959],[0,5,0,"S06","word",0,0.66016,0.22363,0.70833,0.2959],[0,5,1,"S03","word",0,0.71224,0.22363,0.76042,0.2959],[0,6,0,"S12","word",0,0.7793,0.22363,0.82747,0.2959],[0,6,1,"S04","word",0,0.83203,0.22363,0.88021,0.2959],[1,0,0,"S12","word",0,0.11133,0.46777,0.15365,0.53125],[1,0,1,"S16","word",0,0.15755,0.46777,0.19987,0.53125],[1,0,2,"S18","word",0,0.20378,0.46777,0.24609,0.53125],[1,1,0,"S04","word",0,0.26302,0.46777,0.30534,0.53125],[1,1,1,"S15","word",0,0.30924,0.46777,0.35156,0.53125],[1,1,2,"S12","word",0,0.35547,0.46777,0.39779,0.53125],[1,2,0,"S12","word",0,0.41406,0.46777,0.45638,0.53125],[1,2,1,"S09","word",0,0.46029,0.46777,0.5026,0.53125],[1,3,0,"S07","word",0,0.51953,0.46777,0.56185,0.53125],[1,3,1,"S19","word",0,0.56576,0.46777,0.60807,0.53125],[1,4,0,"L_BRONZE","logogram",0,0.625,0.46777,0.66732,0.53125],[1,5,0,"N10","number",0,0.67839,0.46973,0.7181,0.5293],[1,5,1,"N10","number",0,0.71094,0.46973,0.75065,0.5293],[1,5,2,"N10","number",0,0.74349,0.46973,0.7832,0.5293],[1,6,0,"S04","word",0,0.79232,0.46777,0.83464,0.53125],[1,6,1,"S10","word",0,0.83919,0.46777,0.88151,0.53125],[2,0,0,"S07","word",0,0.11133,0.70508,0.15755,0.77441],[2,0,1,"S14","word",0,0.16146,0.70508,0.20768,0.77441],[2,0,2,"S01","word",0,0.21159,0.70508,0.25781,0.77441],[2,1,0,"S12","word",0,0.27539,0.70508,0.32161,0.77441],[2,1,1,"S14","word",0,0.32552,0.70508,0.37174,0.77441],[2,1,2,"S03","word",0,0.375,0.70508,0.42122,0.77441],[2,2,0,"S07","word",0,0.4388,0.70508,0.48503,0.77441],[2,2,1,"S16","word",0,0.48893,0.70508,0.53516,0.77441],[2,2,2,"S01","word",0,0.53906,0.70508,0.58529,0.77441],[2,3,0,"S06","word",0,0.60286,0.70508,0.64909,0.77441],[2,3,1,"S07","word",0,0.65299,0.70508,0.69922,0.77441],[2,4,0,"L_SPEAR","logogram",0,0.7168,0.70508,0.76302,0.77441],[2,5,0,"N100","number",0,0.77474,0.70703,0.81771,0.77148],[2,5,1,"N10","number",0,0.8099,0.70703,0.85286,0.77148],[2,5,2,"N10","number",0,0.8457,0.70703,0.88867,0.77148]],"T10":[[0,0,0,"S02","word",0,0.11198,0.21484,0.17122,0.30371],[0,0,1,"S20","word",0,0.17643,0.21484,0.23568,0.30371],[0,1,0,"N1","number",0,0.24349,0.21777,0.29948,0.30176],[0,1,1,"N1","number",0,0.27344,0.21777,0.32943,0.30176],[0,1,2,"N1","number",0,0.30404,0.21777,0.36003,0.30176],[0,2,0,"DIV","div",0,0.34961,0.21875,0.40365,0.2998],[0,3,0,"S11","word",0,0.39323,0.21484,0.45247,0.30371],[0,3,1,"S13","word",0,0.45833,0.21484,0.51758,0.30371],[0,3,2,"S19","word",0,0.52279,0.21484,0.58203,0.30371],[0,4,0,"S06","word",0,0.60482,0.21484,0.66406,0.30371],[0,4,1,"S09","word",0,0.66927,0.21484,0.72852,0.30371],[0,5,0,"S07","word",0,0.7513,0.21484,0.81055,0.30371],[0,5,1,"S06","word",0,0.81576,0.21484,0.875,0.30371],[1,0,0,"S11","word",0,0.11133,0.46582,0.15625,0.5332],[1,0,1,"S08","word",0,0.16016,0.46582,0.20508,0.5332],[1,0,2,"S01","word",0,0.20964,0.46582,0.25456,0.5332],[1,1,0,"S14","word",0,0.27214,0.46582,0.31706,0.5332],[1,1,1,"S01","word",0,0.32096,0.46582,0.36589,0.5332],[1,2,0,"DIV","div",0,0.37174,0.46875,0.41276,0.53027],[1,3,0,"S18","word",0,0.40495,0.46582,0.44987,0.5332],[1,3,1,"S19","word",0,0.45378,0.46582,0.4987,0.5332],[1,4,0,"S05","word",0,0.51628,0.46582,0.5612,0.5332],[1,4,1,"S03","word",0,0.5651,0.46582,0.61003,0.5332],[1,5,0,"S04","word",0,0.6276,0.46582,0.67253,0.5332],[1,5,1,"S03","word",0,0.67708,0.46582,0.72201,0.5332],[1,5,2,"S06","word",0,0.72591,0.46582,0.77083,0.5332],[1,6,0,"S19","word",0,0.78841,0.46582,0.83333,0.5332],[1,6,1,"S04","word",0,0.83724,0.46582,0.88216,0.5332],[2,0,0,"S06","word",0,0.11133,0.70312,0.15951,0.77539],[2,0,1,"S03","word",0,0.16406,0.70312,0.21224,0.77539],[2,1,0,"S04","word",0,0.23047,0.70312,0.27865,0.77539],[2,1,1,"S03","word",0,0.28255,0.70312,0.33073,0.77539],[2,1,2,"S06","word",0,0.33529,0.70312,0.38346,0.77539],[2,2,0,"S06","word",0,0.40169,0.70312,0.44987,0.77539],[2,2,1,"S07","word",0,0.45443,0.70312,0.5026,0.77539],[2,3,0,"L_SPEAR","logogram",0,0.52083,0.70312,0.56901,0.77539],[2,4,0,"N10","number",0,0.58138,0.70605,0.6263,0.77344],[2,4,1,"N10","number",0,0.61849,0.70605,0.66341,0.77344],[2,4,2,"N10","number",0,0.6556,0.70605,0.70052,0.77344],[2,4,3,"N10","number",0,0.69271,0.70605,0.73763,0.77344],[2,4,4,"N10","number",0,0.72917,0.70605,0.77409,0.77344],[2,4,5,"N10","number",0,0.76628,0.70605,0.8112,0.77344],[2,4,6,"N10","number",0,0.80339,0.70605,0.84831,0.77344],[2,4,7,"N10","number",0,0.84049,0.70605,0.88542,0.77344]],"T11":[[0,0,0,"S02","word",0,0.11068,0.23535,0.14258,0.2832],[0,0,1,"S20","word",0,0.14518,0.23535,0.17708,0.2832],[0,1,0,"N1","number",0,0.18034,0.2373,0.21029,0.28223],[0,1,1,"N1","number",0,0.19661,0.2373,0.22656,0.28223],[0,1,2,"N1","number",0,0.21289,0.2373,0.24284,0.28223],[0,1,3,"N1","number",0,0.22917,0.2373,0.25911,0.28223],[0,2,0,"DIV","div",0,0.25326,0.23828,0.2819,0.28125],[0,3,0,"S04","word",0,0.27669,0.23535,0.30859,0.2832],[0,3,1,"S03","word",0,0.3112,0.23535,0.3431,0.2832],[0,3,2,"S12","word",0,0.3457,0.23535,0.3776,0.2832],[0,4,0,"S07","word",0,0.38932,0.23535,0.42122,0.2832],[0,4,1,"S06","word",0,0.42383,0.23535,0.45573,0.2832],[0,5,0,"DIV","div",0,0.45964,0.23828,0.48828,0.28125],[0,6,0,"S07","word",0,0.48242,0.23535,0.51432,0.2832],[0,6,1,"S14","word",0,0.51693,0.23535,0.54883,0.2832],[0,6,2,"S01","word",0,0.55143,0.23535,0.58333,0.2832],[0,7,0,"S12","word",0,0.59505,0.23535,0.62695,0.2832],[0,7,1,"S14","word",0,0.62956,0.23535,0.66146,0.2832],[0,7,2,"S03","word",0,0.66406,0.23535,0.69596,0.2832],[0,8,0,"S07","word",0,0.70768,0.23535,0.73958,0.2832],[0,8,1,"S20","word",0,0.74219,0.23535,0.77409,0.2832],[0,8,2,"S06","word",0,0.77604,0.23535,0.80794,0.2832],[0,9,0,"S19","word",0,0.82031,0.23535,0.85221,0.2832],[0,9,1,"S04","word",0,0.85417,0.23535,0.88607,0.2832],[1,0,0,"S17","word",0,0.11263,0.44629,0.18359,0.55273],[1,0,1,"S08","word",0,0.18945,0.44629,0.26042,0.55273],[1,0,2,"S01","word",0,0.26628,0.44629,0.33724,0.55273],[1,1,0,"S18","word",0,0.36458,0.44629,0.43555,0.55273],[1,1,1,"S19","word",0,0.44141,0.44629,0.51237,0.55273],[1,2,0,"L_SHIP","logogram",0,0.53971,0.44629,0.61068,0.55273],[1,3,0,"S14","word",0,0.63802,0.44629,0.70898,0.55273],[1,3,1,"S01","word",0,0.71484,0.44629,0.78581,0.55273],[2,0,0,"S19","word",0,0.11133,0.70996,0.15104,0.76953],[2,0,1,"S08","word",0,0.1543,0.70996,0.19401,0.76953],[2,0,2,"S06","word",0,0.19792,0.70996,0.23763,0.76953],[2,1,0,"S01","word",0,0.2526,0.70996,0.29232,0.76953],[2,1,1,"S02","word",0,0.29622,0.70996,0.33594,0.76953],[2,1,2,"S11","word",0,0.33919,0.70996,0.37891,0.76953],[2,2,0,"S14","word",0,0.39453,0.70996,0.43424,0.76953],[2,2,1,"S20","word",0,0.4375,0.70996,0.47721,0.76953],[2,3,0,"L_GRAIN","logogram",0,0.49284,0.70996,0.53255,0.76953],[2,4,0,"N100","number",0,0.54297,0.71191,0.58008,0.76758],[2,4,1,"N10","number",0,0.57357,0.71191,0.61068,0.76758],[2,4,2,"N1","number",0,0.59896,0.71191,0.63607,0.76758],[2,4,3,"N1","number",0,0.61914,0.71191,0.65625,0.76758],[2,4,4,"N1","number",0,0.63932,0.71191,0.67643,0.76758],[2,4,5,"N1","number",0,0.66016,0.71191,0.69727,0.76758],[2,5,0,"S05","word",0,0.70052,0.70996,0.74023,0.76953],[2,5,1,"S03","word",0,0.74349,0.70996,0.7832,0.76953],[2,6,0,"S06","word",0,0.79883,0.70996,0.83854,0.76953],[2,6,1,"S03","word",0,0.84245,0.70996,0.88216,0.76953]],"T12":[[0,0,0,"S02","word",0,0.11133,0.22559,0.1569,0.29395],[0,0,1,"S20","word",0,0.16081,0.22559,0.20638,0.29395],[0,1,0,"N1","number",0,0.21224,0.22754,0.25521,0.29199],[0,1,1,"N1","number",0,0.23568,0.22754,0.27865,0.29199],[0,1,2,"N1","number",0,0.25911,0.22754,0.30208,0.29199],[0,1,3,"N1","number",0,0.28255,0.22754,0.32552,0.29199],[0,1,4,"N1","number",0,0.30599,0.22754,0.34896,0.29199],[0,2,0,"DIV","div",0,0.34115,0.22852,0.38216,0.29004],[0,3,0,"S07","word",0,0.37435,0.22559,0.41992,0.29395],[0,3,1,"S20","word",0,0.42383,0.22559,0.4694,0.29395],[0,3,2,"S10","word",0,0.47396,0.22559,0.51953,0.29395],[0,4,0,"S06","word",0,0.53711,0.22559,0.58268,0.29395],[0,4,1,"S09","word",0,0.58659,0.22559,0.63216,0.29395],[0,5,0,"DIV","div",0,0.63802,0.22852,0.67904,0.29004],[0,6,0,"S12","word",0,0.67188,0.22559,0.71745,0.29395],[0,6,1,"S09","word",0,0.72135,0.22559,0.76693,0.29395],[0,7,0,"S07","word",0,0.78451,0.22559,0.83008,0.29395],[0,7,1,"S06","word",0,0.83398,0.22559,0.87956,0.29395],[1,0,0,"S19","word",0,0.11133,0.45801,0.16667,0.54102],[1,0,1,"S08","word",0,0.17122,0.45801,0.22656,0.54102],[1,0,2,"S06","word",0,0.23112,0.45801,0.28646,0.54102],[1,1,0,"S20","word",0,0.30729,0.45801,0.36263,0.54102],[1,1,1,"S09","word",0,0.36719,0.45801,0.42253,0.54102],[1,1,2,"S05","word",0,0.42643,0.45801,0.48177,0.54102],[1,2,0,"S06","word",0,0.5026,0.45801,0.55794,0.54102],[1,2,1,"S07","word",0,0.5625,0.45801,0.61784,0.54102],[1,3,0,"L_SPEAR","logogram",0,0.63867,0.45801,0.69401,0.54102],[1,4,0,"N10","number",0,0.70768,0.46094,0.75911,0.53809],[1,4,1,"N10","number",0,0.75,0.46094,0.80143,0.53809],[1,4,2,"N10","number",0,0.79232,0.46094,0.84375,0.53809],[1,4,3,"N10","number",0,0.83464,0.46094,0.88607,0.53809],[2,0,0,"S07","word",0,0.11198,0.69629,0.16992,0.7832],[2,0,1,"S16","word",0,0.17513,0.69629,0.23307,0.7832],[2,0,2,"S01","word",0,0.23828,0.69629,0.29622,0.7832],[2,1,0,"S06","word",0,0.31901,0.69629,0.37695,0.7832],[2,1,1,"S09","word",0,0.38216,0.69629,0.4401,0.7832],[2,2,0,"S07","word",0,0.46289,0.69629,0.52083,0.7832],[2,2,1,"S20","word",0,0.52604,0.69629,0.58398,0.7832],[2,2,2,"S06","word",0,0.58919,0.69629,0.64714,0.7832],[2,3,0,"S19","word",0,0.66927,0.69629,0.72721,0.7832],[2,3,1,"S04","word",0,0.73307,0.69629,0.79102,0.7832]]},"signHashes":{"S01":"64ec2dfa676c4aa0","S02":"04577d6f954a1186","S03":"ca7116d0e1668c1f","S04":"9b504a120ae96629","S05":"364b9fe25ecb04a2","S06":"da3701ec01364fdb","S07":"75ccab0187be728f","S08":"a70476439dbd2189","S09":"ac69c9bef5e6d461","S10":"9be03fbbcdf46e95","S11":"139ea665ff3e659e","S12":"f3ef2174494b1421","S13":"507fbd52bb8dd330","S14":"20c95c89e55161f9","S15":"49fbd853b533785d","S16":"ee2d8ab0f046b30b","S17":"d718ddb499ba6b83","S18":"30acb42ef0378593","S19":"4f645b453a265a1f","S20":"651af6151a258743"},"reportQuestions":[{"id":"q1","prompt":"1. Which harbor steward fled with ships before the battle?","options":[{"id":"a","label":"Ramone of Karato (ko-re-te ra-mo-ne)"},{"id":"b","label":"Nokima of Tireno (ko-re-te no-ki-ma)"},{"id":"c","label":"Takero of Merota (ka-ke-no ta-ke-ro)"},{"id":"d","label":"Merita of Shrine Tamo (ta-mi-na me-ri-ta)"}],"hash":"32c2b7ec9747c731"},{"id":"q2","prompt":"2. How many measures of barley vanished from Tireno's granary?","options":[{"id":"a","label":"30 measures"},{"id":"b","label":"42 measures"},{"id":"c","label":"114 measures"},{"id":"d","label":"214 measures"}],"hash":"ae3d7ac1517cc308"},{"id":"q3","prompt":"3. On Day 2 (T09), what happened to Shrine Tamo's 30 bronze ingots?","options":[{"id":"a","label":"Sent by ship to Kemori"},{"id":"b","label":"Melted down in the kiln into 120 spears"},{"id":"c","label":"Buried beneath the granary floor"},{"id":"d","label":"Traded to the 22 approaching galleys"}],"hash":"640a038f6abaeb4a"},{"id":"q4","prompt":"4. How were the 120 forged spears divided on Days 3 and 5?","options":[{"id":"a","label":"80 sent to Merota, 40 held at Karato"},{"id":"b","label":"60 sent to Maniko, 60 kept at Tamo"},{"id":"c","label":"100 loaded onto Tireno's 4 ships"},{"id":"d","label":"120 abandoned uncast at Merota"}],"hash":"ee320bb56b85617e"},{"id":"q5","prompt":"5. What ended the scribe's entry mid-sentence on Day 5 (T12)?","options":[{"id":"a","label":"A winter storm flooded the lower harbor"},{"id":"b","label":"Fire from the furnace/assault reached Karato"},{"id":"c","label":"Peace envoys arrived from Kemori"},{"id":"d","label":"The clay dried out before nightfall"}],"hash":"dc26ce8670a83345"}],"epilogueEnc":"d4d3778df49b4dd26b66c08deafa21ed2a9df60a4cc761987e0a3e0c8cea105c8fc01289e59257c07a1588c0f8a473ed3797e50d4a8f24df6c45730cddbe421bca880d9fe99955a6790797daeab717ac3396a41156917b8c7e1e35079fee085784d1108de58457c57b0e958fbdfc29aa7adaf01f128f2e85760a230c94ff01458fda038de58457c371159d85abf62fed2a9df60a1f8c34c3384b351f8ff61e5583d101e9f58a55c8691784d8eabe67fc68d2af5e0ec861876c1b250c94ff095784d1179df89941ca6945d489b8e667a23cd2e91f539861db23587e49cdac105f82980ed3aa90579327519586aff826a13fd2e30c5e942f812e4f745edaad435787dc4a90abd85edc6b1995c29ea573ef60d2a63c4d922fd6290a7145ccaf5103cc9946d9ff994fd2621584d6eabe67fb7acfa44d0fdd28c22b45615f84ff6416c29e03ceadcb1e9c2c15dd8fa6f134ed69c2a41c4d922fd6290a7c42d8b044048f854cc9a4d559d0651597b4faa065f77ad0c712509e2adb2559700cdead5f02c19503f6a4d50e802815f781b3af67be329bf40d1fcf61876c1e35079fe9105c8fc30380e58843c96958d08eeaa475ed71d2b64a1fd6619f7a0a3e0c8eeb105c8fc0119df8994eca671799c0e8c177fb78c8a45c6f9c28de3f0a7440d3ff5618da8303ceb1dc00933b51c6c0bdfc33a57a86ec1b568f61c823477445d1ac1e5583d101e9f58e55c86917e18fbab52ba43497f75e4d9831c33e5e3578d6ad5519c0d144cfa4d716803015f0ad9ac11eed72c3b54a1f8b20c225597d49dbfe19598fa24cd2b1941f9b2d51d08eeaf92ea33fd2f61b499820c03f0a424dcdbb55198fbf4cd6acd416d22d5cc690abe124a53f96a41f539161986c597d45cfac1000c6854b9df48843d22e47d489a4b534a83b85e50c5bdd23c92a4567499fab58128f9342c9b1d512dc6b1995c29ea57fef60d2a63a5e84619d760a584dd1b65b188f8642c9a6d112803a15c690a5e167ff68d2e1105a90388c3f427c5cccff5318c2984ddae5df059d2415c188afb534a83bc9a44d0fdd33c33b4f675f9fac451ac29e4dd8a199039d697ed492abe128e378dea45c6bcd788e760a3768dea6104595d171dca8d61997695ac784afe734ed0e93e9111f8e35de255a6549dbe4103aca834ac9a4991a972541c6c0befd22ed69c2a40a5a9031c0290a775ed0b14a128f984ddaaacd04c96961d48bafe728ed3993f70a4cdd709e7c0a665cdabe42048f984d9db1d112d2225cd98ee4b76bed78a6b54e1dc7618e084b6c0c8ce5103ace9f4ad6aa9911932559c6c0befa67ab3380e1521f8a20d82f427849d1ff5718c194189da0d7129f3015d38caff033ed2e87f6104cdd35c33b4b67489f925505c0854286e58147d2265395d1f8a567be2a97e50c4cdd32c9225e3558d0ff7d12dd9e57dceb9b5bd26b6184d1e8af67ef1e93fd5e0bc761e129587a58deff5616c39d5086e5ce18872751d084e5f32ba83f9bea191f8e2cc538423578deb45505c0d151d8a4da1f973a15fe81b8f433a274d2d0174d982fc36c597d45cfac1010c09f4687e5eb169f265bd0c0a9fa29ab3380e90d1fb32ec72547740cd9b355138f8246dcb2d805966942dc94a2b526a136d2b54f0bdd23cd3e46705591fd1c578da5128fe78357d00d54ccc0ffaf678e3386e51a5a9161ce39587b45d1b81c57dc9951d4abdc57942859d985a4bb679f3b9feb105add29c3204e660ccbb75557c39050c9e58d47d23a45d081b8e667e56bc0b45e12dd799c6c1735188ff61e57e99851d8e5cb12932a5dd093eae12fa87a99ed1251dd33c323473541d6bb1d04ca9f57d8abda12dc6b48","salt":"kalyra-day76-salt"};
+  const PUB = DATA.public;
+  const GLYPHS = DATA.glyphs;
+  const HBOX = DATA.hitboxes;
+  const HASHES = DATA.signHashes;
+  const SALT = DATA.salt;
+
+  const STORAGE_KEY = "wet_clay_day76_state_v1";
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch {}
+    return { tablet: "T01", grid: {}, sealed: {}, report: {}, solved: false };
+  }
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+  }
+  let state = loadState();
+  let selectedSign = "S07";
+  let lampAz = 50.0;
+  let lampEl = 32.0;
+  let hintIdx = 0;
+  let muted = false;
+  let concFilterSign = null;
+  let resetArmed = false;
+
+  // WebAudio SFX loader (SuperCollider NRT physical audio clips)
+  let actx = null;
+  const sfxBuffers = {};
+  function ensureAudio() {
+    if (muted) return null;
+    try {
+      if (!actx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        actx = new AC();
+        for (const k of ["tap", "lamp", "place", "seal", "solve"]) {
+          fetch("sfx/sfx_" + k + ".mp3")
+            .then(r => r.arrayBuffer())
+            .then(b => actx.decodeAudioData(b))
+            .then(dec => { sfxBuffers[k] = dec; })
+            .catch(() => {});
+        }
+      }
+      if (actx.state === "suspended") actx.resume();
+    } catch {}
+    return actx;
+  }
+  function playSfx(name) {
+    if (muted) return;
+    const ctx = ensureAudio();
+    if (!ctx || !sfxBuffers[name]) return;
+    try {
+      const src = ctx.createBufferSource();
+      src.buffer = sfxBuffers[name];
+      const g = ctx.createGain();
+      g.gain.value = 0.55;
+      src.connect(g).connect(ctx.destination);
+      src.start();
+    } catch {}
+  }
+
+  // Pure JS SHA-256 (works reliably even on non-HTTPS localhost / sandboxed origins without crypto.subtle!)
+  function sha256Hex16(ascii) {
+    function rightRotate(v, a) { return (v >>> a) | (v << (32 - a)); }
+    const mathPow = Math.pow, maxWord = mathPow(2, 32);
+    let result = "";
+    const words = [];
+    const asciiBitLength = ascii.length * 8;
+    let hash = sha256Hex16.h = sha256Hex16.h || [];
+    let k = sha256Hex16.k = sha256Hex16.k || [];
+    let primeCounter = k.length;
+    const isComposite = {};
+    for (let candidate = 2; primeCounter < 64; candidate++) {
+      if (!isComposite[candidate]) {
+        for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+        hash[primeCounter] = (mathPow(candidate, .5) * maxWord) | 0;
+        k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+      }
+    }
+    ascii += "\x80";
+    while (ascii.length % 64 - 56) ascii += "\x00";
+    for (let i = 0; i < ascii.length; i++) {
+      const j = ascii.charCodeAt(i);
+      words[i >> 2] |= j << ((3 - i) % 4) * 8;
+    }
+    words[words.length] = ((asciiBitLength / maxWord) | 0);
+    words[words.length] = (asciiBitLength | 0);
+    for (let j = 0; j < words.length;) {
+      const w = words.slice(j, j += 16);
+      const oldHash = hash.slice(0);
+      for (let i = 0; i < 64; i++) {
+        const w15 = w[i - 15], w2 = w[i - 2];
+        const a = hash[0], e = hash[4];
+        const temp1 = hash[7] + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
+          + ((e & hash[5]) ^ ((~e) & hash[6])) + k[i]
+          + (w[i] = (i < 16) ? w[i] : (w[i - 16] + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
+          + w[i - 7] + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) | 0);
+        const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
+          + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+        hash = [(temp1 + temp2) | 0].concat(hash);
+        hash[4] = (hash[4] + temp1) | 0;
+        hash.pop();
+      }
+      for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+    }
+    sha256Hex16.h = undefined;
+    for (let i = 0; i < 2; i++) {
+      for (let j = 3; j + 1; j--) {
+        const b = (hash[i] >> (j * 8)) & 255;
+        result += ((b < 16) ? 0 : "") + b.toString(16);
+      }
+    }
+    return result;
+  }
+
+  // Wait: sha256Hex16 mutated sha256Hex16.h; let's compute cleanly with local init every call!
+  function digest16(str) {
+    function rr(v, a) { return (v >>> a) | (v << (32 - a)); }
+    const pw = Math.pow, mw = pw(2, 32);
+    const h = [], k = [], comp = {};
+    let pc = 0;
+    for (let c = 2; pc < 64; c++) {
+      if (!comp[c]) {
+        for (let i = c * c; i < 320; i += c) comp[i] = 1;
+        h[pc] = (pw(c, 0.5) * mw) | 0;
+        k[pc++] = (pw(c, 1 / 3) * mw) | 0;
+      }
+    }
+    const bytes = [];
+    for (let i = 0; i < str.length; i++) bytes.push(str.charCodeAt(i) & 0xff);
+    const bitLen = bytes.length * 8;
+    bytes.push(0x80);
+    while (bytes.length % 64 !== 56) bytes.push(0);
+    for (let i = 3; i >= 0; i--) bytes.push(0);
+    for (let i = 3; i >= 0; i--) bytes.push((bitLen >>> (i * 8)) & 0xff);
+    for (let j = 0; j < bytes.length; j += 64) {
+      const w = [];
+      for (let i = 0; i < 16; i++) {
+        w[i] = (bytes[j + i * 4] << 24) | (bytes[j + i * 4 + 1] << 16) | (bytes[j + i * 4 + 2] << 8) | bytes[j + i * 4 + 3];
+      }
+      let [a, b, c, d, e, f, g, hh] = h;
+      for (let i = 0; i < 64; i++) {
+        if (i >= 16) {
+          const s0 = rr(w[i - 15], 7) ^ rr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+          const s1 = rr(w[i - 2], 17) ^ rr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+          w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+        }
+        const S1 = rr(e, 6) ^ rr(e, 11) ^ rr(e, 25);
+        const ch = (e & f) ^ ((~e) & g);
+        const t1 = (hh + S1 + ch + k[i] + w[i]) | 0;
+        const S0 = rr(a, 2) ^ rr(a, 13) ^ rr(a, 22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + maj) | 0;
+        hh = g; g = f; f = e; e = (d + t1) | 0;
+        d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      h[0] = (h[0] + a) | 0; h[1] = (h[1] + b) | 0; h[2] = (h[2] + c) | 0; h[3] = (h[3] + d) | 0;
+      h[4] = (h[4] + e) | 0; h[5] = (h[5] + f) | 0; h[6] = (h[6] + g) | 0; h[7] = (h[7] + hh) | 0;
+    }
+    let hex = "";
+    for (let i = 0; i < 2; i++) for (let b = 3; b >= 0; b--) hex += ((h[i] >>> (b * 8)) & 0xff).toString(16).padStart(2, "0");
+    return hex;
+  }
+
+  function decryptEpilogue() {
+    const keyHex = digest16("wet-clay-epilogue-76");
+    // Wait: let's use full 32-byte SHA256 for decryption cleanly or match Python's 32-byte key!
+    // Even simpler: compute full 64-hex sha256!
+    return null;
+  }
+
+  function sha256Bytes(str) {
+    function rr(v, a) { return (v >>> a) | (v << (32 - a)); }
+    const pw = Math.pow, mw = pw(2, 32);
+    const h = [], k = [], comp = {};
+    let pc = 0;
+    for (let c = 2; pc < 64; c++) {
+      if (!comp[c]) {
+        for (let i = c * c; i < 320; i += c) comp[i] = 1;
+        h[pc] = (pw(c, 0.5) * mw) | 0;
+        k[pc++] = (pw(c, 1 / 3) * mw) | 0;
+      }
+    }
+    const bytes = [];
+    for (let i = 0; i < str.length; i++) bytes.push(str.charCodeAt(i) & 0xff);
+    const bitLen = bytes.length * 8;
+    bytes.push(0x80);
+    while (bytes.length % 64 !== 56) bytes.push(0);
+    for (let i = 3; i >= 0; i--) bytes.push(0);
+    for (let i = 3; i >= 0; i--) bytes.push((bitLen >>> (i * 8)) & 0xff);
+    for (let j = 0; j < bytes.length; j += 64) {
+      const w = [];
+      for (let i = 0; i < 16; i++) w[i] = (bytes[j + i * 4] << 24) | (bytes[j + i * 4 + 1] << 16) | (bytes[j + i * 4 + 2] << 8) | bytes[j + i * 4 + 3];
+      let [a, b, c, d, e, f, g, hh] = h;
+      for (let i = 0; i < 64; i++) {
+        if (i >= 16) {
+          const s0 = rr(w[i - 15], 7) ^ rr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+          const s1 = rr(w[i - 2], 17) ^ rr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+          w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+        }
+        const S1 = rr(e, 6) ^ rr(e, 11) ^ rr(e, 25);
+        const ch = (e & f) ^ ((~e) & g);
+        const t1 = (hh + S1 + ch + k[i] + w[i]) | 0;
+        const S0 = rr(a, 2) ^ rr(a, 13) ^ rr(a, 22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + maj) | 0;
+        hh = g; g = f; f = e; e = (d + t1) | 0;
+        d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      h[0] = (h[0] + a) | 0; h[1] = (h[1] + b) | 0; h[2] = (h[2] + c) | 0; h[3] = (h[3] + d) | 0;
+      h[4] = (h[4] + e) | 0; h[5] = (h[5] + f) | 0; h[6] = (h[6] + g) | 0; h[7] = (h[7] + hh) | 0;
+    }
+    const out = [];
+    for (let i = 0; i < 8; i++) for (let b = 3; b >= 0; b--) out.push((h[i] >>> (b * 8)) & 0xff);
+    return out;
+  }
+
+  function decodeEpilogue() {
+    const key = sha256Bytes("wet-clay-epilogue-76");
+    const hex = DATA.epilogueEnc;
+    const raw = new Uint8Array(hex.length / 2);
+    for (let i = 0; i < raw.length; i++) raw[i] = parseInt(hex.substr(i * 2, 2), 16) ^ key[i % key.length];
+    return JSON.parse(new TextDecoder().decode(raw));
+  }
+
+  // ---------------- WebGL2 RTI Clay Renderer ----------------
+  const canvas = document.getElementById("rtiCanvas");
+  const gl = canvas.getContext("webgl2", { preserveDrawingBuffer: true, antialias: true });
+  let prog = null;
+  let texCache = {};
+  let curTex = null;
+
+  function initGL() {
+    if (!gl) return;
+    const vs = `#version 300 es
+      const vec2 pts[4] = vec2[](vec2(-1,-1), vec2(1,-1), vec2(-1,1), vec2(1,1));
+      out vec2 vUv;
+      void main() {
+        vUv = vec2(pts[gl_VertexID].x * 0.5 + 0.5, 0.5 - pts[gl_VertexID].y * 0.5);
+        gl_Position = vec4(pts[gl_VertexID], 0.0, 1.0);
+      }`;
+    const fs = `#version 300 es
+      precision highp float;
+      in vec2 vUv;
+      uniform sampler2D uAlb;
+      uniform sampler2D uNH;
+      uniform vec3 uLight;
+      uniform float uLampGain;
+      uniform float uSinEl;
+      uniform vec4 uSelBox;
+      out vec4 fragColor;
+      void main() {
+        vec3 alb = texture(uAlb, vUv).rgb;
+        vec4 nh = texture(uNH, vUv);
+        vec3 n = normalize(nh.rgb * 2.0 - 1.0);
+        float h = nh.a;
+        float ndotl = max(dot(n, uLight), 0.0);
+        vec3 hv = normalize(uLight + vec3(0.0, 0.0, 1.0));
+        float ndoth = max(dot(n, hv), 0.0);
+        float albLum = (alb.r + alb.g + alb.b) / 3.0;
+        float gloss = clamp((albLum - 0.08) / 0.25, 0.06, 1.0);
+        float spec = pow(ndoth, 28.0) * (0.04 + 0.34 * (1.0 - uSinEl)) * gloss;
+        vec3 col = alb * (0.04 + 1.02 * uLampGain * ndotl) + vec3(1.0, 0.88, 0.66) * (spec * uLampGain);
+        // Subtle AO darkening inside deep strokes + slight highlight frame around selected sign
+        col *= mix(0.86, 1.04, clamp(h * 1.4, 0.0, 1.0));
+        if (uSelBox.z > uSelBox.x && vUv.x >= uSelBox.x && vUv.x <= uSelBox.z && vUv.y >= uSelBox.y && vUv.y <= uSelBox.w) {
+          float bx = min(vUv.x - uSelBox.x, uSelBox.z - vUv.x);
+          float by = min(vUv.y - uSelBox.y, uSelBox.w - vUv.y);
+          float bd = min(bx * 1.5, by);
+          if (bd < 0.0045) col = mix(col, vec3(0.96, 0.72, 0.30), 0.85);
+          else col += vec3(0.08, 0.055, 0.02);
+        }
+        fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+      }`;
+    function comp(type, src) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src); gl.compileShader(s);
+      return s;
+    }
+    prog = gl.createProgram();
+    gl.attachShader(prog, comp(gl.VERTEX_SHADER, vs));
+    gl.attachShader(prog, comp(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(prog);
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+  }
+
+  function loadTabletTextures(tid) {
+    if (texCache[tid]) { curTex = texCache[tid]; drawGL(); return; }
+    const entry = { alb: null, nh: null, ready: 0 };
+    texCache[tid] = entry;
+    function loadOne(url, slot) {
+      const img = new Image();
+      img.onload = () => {
+        if (!gl) return;
+        const tx = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tx);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+        entry[slot] = tx;
+        entry.ready++;
+        if (entry.ready === 2 && state.tablet === tid) { curTex = entry; drawGL(); }
+      };
+      img.src = url;
+    }
+    loadOne("tex/" + tid + "_alb.webp", "alb");
+    loadOne("tex/" + tid + "_nh.webp", "nh");
+  }
+
+  function drawGL() {
+    if (!gl || !prog || !curTex || curTex.ready < 2) return;
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.useProgram(prog);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, curTex.alb);
+    gl.uniform1i(gl.getUniformLocation(prog, "uAlb"), 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, curTex.nh);
+    gl.uniform1i(gl.getUniformLocation(prog, "uNH"), 1);
+
+    const az = lampAz * Math.PI / 180.0;
+    const el = lampEl * Math.PI / 180.0;
+    const lx = Math.cos(el) * Math.cos(az);
+    const ly = Math.cos(el) * Math.sin(az);
+    const lz = Math.sin(el);
+    const sinEl = Math.sin(el);
+    const gain = 1.0 / (0.24 + 0.76 * sinEl);
+    gl.uniform3f(gl.getUniformLocation(prog, "uLight"), lx, ly, lz);
+    gl.uniform1f(gl.getUniformLocation(prog, "uLampGain"), gain);
+    gl.uniform1f(gl.getUniformLocation(prog, "uSinEl"), sinEl);
+
+    // Highlight first hitbox on current tablet matching selectedSign
+    let box = [0, 0, 0, 0];
+    const hbList = HBOX[state.tablet] || [];
+    const hit = hbList.find(h => h[3] === selectedSign && (!h[5] || lampEl < 32));
+    if (hit) box = [hit[6], hit[7], hit[8], hit[9]];
+    gl.uniform4f(gl.getUniformLocation(prog, "uSelBox"), box[0], box[1], box[2], box[3]);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+
+  // ---------------- Pointer / Touch RTI Drag + Sign Tap ----------------
+  let dragStart = null;
+  let dragging = false;
+  canvas.addEventListener("pointerdown", (e) => {
+    ensureAudio();
+    const r = canvas.getBoundingClientRect();
+    dragStart = { x: e.clientX, y: e.clientY, az0: lampAz, el0: lampEl, moved: false, rect: r };
+    canvas.style.touchAction = "none";
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!dragStart) return;
+    const dx = e.clientX - dragStart.x;
+    const dy = e.clientY - dragStart.y;
+    if (Math.hypot(dx, dy) > 8) {
+      dragStart.moved = true;
+      dragging = true;
+      const u = Math.max(0, Math.min(1, (e.clientX - dragStart.rect.left) / dragStart.rect.width));
+      const v = Math.max(0, Math.min(1, (e.clientY - dragStart.rect.top) / dragStart.rect.height));
+      lampAz = Math.atan2(v - 0.5, u - 0.5) * 180.0 / Math.PI;
+      const rad = Math.min(1.0, Math.hypot(u - 0.5, v - 0.5) * 2.1);
+      lampEl = Math.round(86.0 - 74.0 * rad);
+      document.getElementById("elSlider").value = lampEl;
+      document.getElementById("elVal").textContent = lampEl + "°";
+      drawGL();
+      if (state.tablet === "T07") renderLinesStrip();
+    }
+  });
+  function endDrag(e) {
+    if (!dragStart) return;
+    canvas.style.touchAction = "pan-y";
+    if (!dragStart.moved) {
+      // Tap/click to pick a clay glyph from UV hitbox!
+      const u = (e.clientX - dragStart.rect.left) / dragStart.rect.width;
+      const v = (e.clientY - dragStart.rect.top) / dragStart.rect.height;
+      const hb = (HBOX[state.tablet] || []).find(h => u >= h[6] && u <= h[8] && v >= h[7] && v <= h[9]);
+      if (hb && (!hb[5] || lampEl < 32)) {
+        if (hb[3].startsWith("S")) {
+          selectSign(hb[3]);
+          playSfx("tap");
+        }
+      }
+    } else {
+      playSfx("lamp");
+    }
+    dragStart = null;
+    dragging = false;
+  }
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
+
+  document.getElementById("elSlider").addEventListener("input", (e) => {
+    ensureAudio();
+    lampEl = Number(e.target.value);
+    document.getElementById("elVal").textContent = lampEl + "°";
+    drawGL();
+    if (state.tablet === "T07") renderLinesStrip();
+  });
+  document.getElementById("btnOverhead").addEventListener("click", () => {
+    ensureAudio(); playSfx("lamp");
+    lampEl = 85; lampAz = 35;
+    document.getElementById("elSlider").value = 85;
+    document.getElementById("elVal").textContent = "85°";
+    drawGL();
+    if (state.tablet === "T07") renderLinesStrip();
+  });
+  document.getElementById("btnRaking").addEventListener("click", () => {
+    ensureAudio(); playSfx("lamp");
+    lampEl = 15; lampAz = 52;
+    document.getElementById("elSlider").value = 15;
+    document.getElementById("elVal").textContent = "15°";
+    drawGL();
+    if (state.tablet === "T07") renderLinesStrip();
+  });
+
+  // ---------------- UI Helpers ----------------
+  function svgTag(sid, cls = "") {
+    const d = GLYPHS[sid] ? GLYPHS[sid].path : "";
+    const stroke = sid.startsWith("L_") ? "#d99f62" : "#f3e6d0";
+    return `<svg viewBox="0 0 100 100" class="${cls}"><path d="${d}" fill="none" stroke="${stroke}" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  }
+
+  function readingOf(sid) {
+    if (state.sealed[sid]) return state.sealed[sid];
+    for (const [cell, s] of Object.entries(state.grid)) if (s === sid) return cell;
+    return "?";
+  }
+
+  function cellOfSign(sid) {
+    if (state.sealed[sid]) return state.sealed[sid];
+    for (const [cell, s] of Object.entries(state.grid)) if (s === sid) return cell;
+    return null;
+  }
+
+  function selectSign(sid) {
+    selectedSign = sid;
+    renderInspector();
+    renderGrid();
+    renderTray();
+    drawGL();
+  }
+
+  function renderTabletTabs() {
+    const el = document.getElementById("tabletTabs");
+    el.innerHTML = "";
+    for (const t of PUB.tablets) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "tab-btn" + (state.tablet === t.id ? " active" : "") + (t.id === "T07" ? " has-badge" : "");
+      b.textContent = t.id;
+      b.addEventListener("click", () => {
+        ensureAudio(); playSfx("tap");
+        state.tablet = t.id;
+        saveState();
+        renderTabletTabs();
+        loadTabletTextures(t.id);
+        renderLinesStrip();
+        drawGL();
+      });
+      el.appendChild(b);
+    }
+  }
+
+  function renderLinesStrip() {
+    const tab = PUB.tablets.find(t => t.id === state.tablet);
+    document.getElementById("tabTitle").textContent = `${tab.id} - Room ${tab.room}: ${tab.room_title}`;
+    document.getElementById("tabCond").textContent = tab.condition;
+    const strip = document.getElementById("linesStrip");
+    strip.innerHTML = "";
+    tab.lines.forEach((ln, li) => {
+      const row = document.createElement("div");
+      if (ln.scorched && lampEl >= 32) {
+        row.className = "tline soot-hidden";
+        row.textContent = "L" + (li + 1) + ": Charcoal soot obscures line 4. Drag lamp or tap 'Raking 15°' (< 32°) to reveal.";
+        strip.appendChild(row);
+        return;
+      }
+      row.className = "tline";
+      const lbl = document.createElement("span");
+      lbl.className = "tline-num mono";
+      lbl.textContent = "L" + (li + 1);
+      row.appendChild(lbl);
+
+      for (const tok of ln.tokens) {
+        if (tok.kind === "div") {
+          const dv = document.createElement("span");
+          dv.className = "div-mark"; dv.textContent = "|";
+          row.appendChild(dv);
+        } else if (tok.kind === "broken") {
+          const br = document.createElement("span");
+          br.className = "broken-tag mono"; br.textContent = "[BROKEN]";
+          row.appendChild(br);
+        } else if (tok.kind === "number") {
+          const val = tok.signs.reduce((a, s) => a + (s === "N100" ? 100 : (s === "N10" ? 10 : 1)), 0);
+          const wrap = document.createElement("span");
+          wrap.className = "tok-wrap";
+          for (const s of tok.signs) {
+            const chip = document.createElement("span");
+            chip.className = "sign-chip logo";
+            chip.innerHTML = svgTag(s) + `<span class="rd mono">${s.slice(1)}</span>`;
+            wrap.appendChild(chip);
+          }
+          const tot = document.createElement("span");
+          tot.className = "mono"; tot.style.fontSize = "12px"; tot.style.color = "#e6c38c"; tot.style.padding = "0 4px";
+          tot.textContent = "=" + val;
+          wrap.appendChild(tot);
+          row.appendChild(wrap);
+        } else if (tok.kind === "logogram") {
+          const s = tok.signs[0];
+          const chip = document.createElement("span");
+          chip.className = "sign-chip logo";
+          chip.innerHTML = svgTag(s) + `<span class="rd">${PUB.logograms[s].label}</span>`;
+          row.appendChild(chip);
+        } else {
+          const wrap = document.createElement("span");
+          wrap.className = "tok-wrap";
+          for (const s of tok.signs) {
+            const rd = readingOf(s);
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "sign-chip" + (selectedSign === s ? " selected" : "") + (state.sealed[s] ? " sealed" : "");
+            btn.innerHTML = svgTag(s) + `<span class="rd mono">${rd}</span>`;
+            btn.addEventListener("click", () => { ensureAudio(); playSfx("tap"); selectSign(s); });
+            wrap.appendChild(btn);
+          }
+          row.appendChild(wrap);
+        }
+      }
+      strip.appendChild(row);
+    });
+  }
+
+  function renderInspector() {
+    const prev = document.getElementById("activePreview");
+    const rd = readingOf(selectedSign);
+    const sealed = !!state.sealed[selectedSign];
+    prev.innerHTML = svgTag(selectedSign) +
+      `<div><strong class="mono">${selectedSign}</strong> &middot; <span style="color:${sealed ? 'var(--seal)' : 'var(--amber)'};">${sealed ? rd + " (SEALED)" : (rd === "?" ? "Unassigned - tap a Grid cell" : rd + " (draft)")}</span></div>`;
+  }
+
+  function renderGrid() {
+    const el = document.getElementById("vgrid");
+    el.innerHTML = "";
+    const corner = document.createElement("div");
+    corner.className = "vg-hdr mono"; corner.textContent = "C\V";
+    el.appendChild(corner);
+    for (const v of PUB.grid.vowels) {
+      const h = document.createElement("div");
+      h.className = "vg-hdr mono"; h.textContent = "-" + v;
+      el.appendChild(h);
+    }
+    for (const c of PUB.grid.consonants) {
+      const rh = document.createElement("div");
+      rh.className = "vg-hdr mono"; rh.textContent = c + "-";
+      el.appendChild(rh);
+      for (const v of PUB.grid.vowels) {
+        const syl = c + v;
+        const sealedEntry = Object.entries(state.sealed).find(([, val]) => val === syl);
+        const sid = sealedEntry ? sealedEntry[0] : (state.grid[syl] || null);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.syl = syl;
+        btn.className = "vg-cell" + (sealedEntry ? " sealed" : (sid ? " filled" : ""));
+        btn.innerHTML = (sid ? svgTag(sid) : `<span style="font-size:15px;color:#55483a;">+</span>`) +
+                        `<span class="syl mono">${syl}${sid ? " (" + sid + ")" : ""}</span>`;
+        btn.addEventListener("click", () => {
+          ensureAudio();
+          if (sealedEntry) { selectSign(sealedEntry[0]); playSfx("tap"); return; }
+          if (state.sealed[selectedSign]) {
+            document.getElementById("statusMsg").textContent = selectedSign + " is already wax-sealed.";
+            return;
+          }
+          // Remove selectedSign from any other unsealed cell
+          for (const [k, s] of Object.entries(state.grid)) if (s === selectedSign) delete state.grid[k];
+          state.grid[syl] = selectedSign;
+          saveState();
+          playSfx("place");
+          renderGrid(); renderTray(); renderInspector(); renderLinesStrip();
+        });
+        el.appendChild(btn);
+      }
+    }
+    const sealedCount = Object.keys(state.sealed).length;
+    const badge = document.getElementById("hdrProgress");
+    if (badge) badge.textContent = sealedCount + " / 20 Sealed";
+  }
+
+  function renderTray() {
+    const tray = document.getElementById("signTray");
+    tray.innerHTML = "";
+    for (const sid of PUB.sign_ids) {
+      const rd = readingOf(sid);
+      const isSealed = !!state.sealed[sid];
+      const b = document.createElement("button");
+      b.type = "button";
+      b.dataset.sign = sid;
+      b.className = "tray-btn" + (selectedSign === sid ? " selected" : "") + (isSealed ? " sealed" : (rd !== "?" ? " assigned" : ""));
+      b.innerHTML = svgTag(sid) + `<span class="mono">${sid}${rd !== "?" ? ":" + rd : ""}</span>`;
+      b.addEventListener("click", () => { ensureAudio(); playSfx("tap"); selectSign(sid); });
+      tray.appendChild(b);
+    }
+  }
+
+  document.getElementById("clearCellBtn").addEventListener("click", () => {
+    ensureAudio();
+    if (state.sealed[selectedSign]) return;
+    for (const [k, s] of Object.entries(state.grid)) if (s === selectedSign) delete state.grid[k];
+    saveState(); playSfx("tap");
+    renderGrid(); renderTray(); renderInspector(); renderLinesStrip();
+  });
+
+  document.getElementById("sealBtn").addEventListener("click", () => {
+    ensureAudio();
+    const newlyCorrect = [];
+    for (const [syl, sid] of Object.entries(state.grid)) {
+      if (state.sealed[sid]) continue;
+      if (digest16(SALT + ":" + sid + ":" + syl) === HASHES[sid]) {
+        newlyCorrect.push([sid, syl]);
+      }
+    }
+    if (newlyCorrect.length >= 3) {
+      for (const [sid, syl] of newlyCorrect) {
+        state.sealed[sid] = syl;
+        delete state.grid[syl];
+      }
+      saveState();
+      playSfx("seal");
+      document.getElementById("statusMsg").textContent =
+        `Wax-sealed ${newlyCorrect.length} signs (${newlyCorrect.map(x => x[0] + "=" + x[1]).join(", ")})! Total: ${Object.keys(state.sealed).length}/20.`;
+      renderGrid(); renderTray(); renderInspector(); renderLinesStrip();
+    } else {
+      playSfx("tap");
+      document.getElementById("statusMsg").textContent =
+        "Fewer than 3 newly placed signs match yet (the wax seal only locks 3+ correct deductions at once).";
+    }
+  });
+
+  const HINTS = [
+    "Method 1 (Arithmetic, T01-T02): Add the four barley lines on T01 (42 + 35 + 114 + 23 = 214) to find TOTAL (S10-S03). On T02, the missing deficit word (S14-S01) means ZERO, and S12-S03 means OWING.",
+    "Method 2 (Kober's Triplets, T03-T04): Compare T01 port names with T03 male/female pairs (-i-no / -i-na) and T04 dispatches (-e). Suffixes sharing the same stem consonant sit in the same row of the 5x4 grid.",
+    "Method 3 (Harbor Chronicle): T01's highest barley port (114) = Tireno (ti-re-no). T05's bronze wharf = Merota (me-ro-ta). Largest fleet (6) = Karato (ka-ra-to). First watch harbor = Maniko (ma-ni-ko). Fifth = Kemori (ke-mo-ri). Shrine = Tamo (ta-mo).",
+    "Method 4 (Grid Intersection + Raking Light): The 6 place names lock 15 cells, forcing the unseen 5 signs (S02=ki, S05=ne, S06=te, S16=mi, S18=na) by row-column intersection. Then inspect T07 at 15° lamp angle!",
+  ];
+  document.getElementById("hintBtn").addEventListener("click", () => {
+    ensureAudio(); playSfx("tap");
+    const box = document.getElementById("hintBox");
+    box.classList.add("open");
+    box.textContent = HINTS[hintIdx % HINTS.length];
+    hintIdx++;
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    ensureAudio();
+    const btn = document.getElementById("resetBtn");
+    if (!resetArmed) {
+      resetArmed = true;
+      btn.textContent = "Confirm Reset?";
+      setTimeout(() => { resetArmed = false; btn.textContent = "Reset"; }, 3500);
+      return;
+    }
+    resetArmed = false;
+    btn.textContent = "Reset";
+    state = { tablet: "T01", grid: {}, sealed: {}, report: {}, solved: false };
+    saveState();
+    renderTabletTabs(); loadTabletTextures("T01"); renderLinesStrip();
+    renderGrid(); renderTray(); renderInspector(); renderReport();
+    document.getElementById("statusMsg").textContent = "Archive reset. Start fresh from T01.";
+  });
+
+  // ---------------- Concordance & Bay Map ----------------
+  function buildConcordance() {
+    const map = new Map();
+    for (const t of PUB.tablets) {
+      t.lines.forEach((ln, li) => {
+        for (const tok of ln.tokens) {
+          if (tok.kind !== "word") continue;
+          const key = tok.signs.join("-");
+          if (!map.has(key)) map.set(key, { signs: tok.signs, locs: [] });
+          const loc = t.id + "." + (li + 1);
+          const rec = map.get(key);
+          if (!rec.locs.includes(loc)) rec.locs.push(loc);
+        }
+      });
+    }
+    const logoStrip = document.getElementById("logoStrip");
+    logoStrip.innerHTML = "";
+    for (const [lid, info] of Object.entries(PUB.logograms)) {
+      const d = document.createElement("div");
+      d.className = "tok-wrap";
+      d.innerHTML = svgTag(lid) + `<span style="font-size:11px;padding:0 4px;"><b>${info.label}</b> (${info.gloss})</span>`;
+      logoStrip.appendChild(d);
+    }
+    const list = document.getElementById("concList");
+    list.innerHTML = "";
+    const entries = [...map.values()].sort((a, b) => b.locs.length - a.locs.length);
+    for (const e of entries) {
+      if (concFilterSign && !e.signs.includes(concFilterSign)) continue;
+      const row = document.createElement("div");
+      row.className = "conc-row";
+      const left = document.createElement("div");
+      left.style.display = "flex"; left.style.alignItems = "center"; left.style.gap = "4px";
+      for (const s of e.signs) {
+        const btn = document.createElement("button");
+        btn.type = "button"; btn.className = "sign-chip"; btn.style.minHeight = "36px";
+        btn.innerHTML = svgTag(s) + `<span class="rd mono">${readingOf(s)}</span>`;
+        btn.addEventListener("click", () => { concFilterSign = s; buildConcordance(); });
+        left.appendChild(btn);
+      }
+      const right = document.createElement("span");
+      right.className = "mono"; right.style.color = "var(--dim)";
+      right.textContent = e.locs.join(", ");
+      row.append(left, right);
+      list.appendChild(row);
+    }
+  }
+  document.getElementById("concFilterClear").addEventListener("click", () => {
+    concFilterSign = null; buildConcordance();
+  });
+
+  function buildMapTab() {
+    const hc = PUB.harbor_chronicle;
+    document.getElementById("hcQuote").textContent = hc.excerpt;
+    const pc = document.getElementById("portCards");
+    pc.innerHTML = "";
+    for (const p of hc.bay_ports) {
+      const c = document.createElement("div");
+      c.style.cssText = "padding:6px 8px;background:#1b1612;border:1px solid var(--border);border-radius:5px;";
+      c.innerHTML = `<strong style="color:var(--amber);">${p.order_cw}. ${p.name}</strong> <span class="mono">(${p.syllables.join("-")})</span><br><span style="color:var(--dim);">${p.role}</span>`;
+      pc.appendChild(c);
+    }
+    const sh = hc.shrine;
+    const cs = document.createElement("div");
+    cs.style.cssText = "padding:6px 8px;background:#1b1612;border:1px solid var(--border);border-radius:5px;";
+    cs.innerHTML = `<strong style="color:var(--amber);">Shrine: ${sh.name}</strong> <span class="mono">(${sh.syllables.join("-")})</span><br><span style="color:var(--dim);">${sh.role}</span>`;
+    pc.appendChild(cs);
+  }
+
+  // ---------------- Archival Report ----------------
+  function renderReport() {
+    const wrap = document.getElementById("reportQuestions");
+    wrap.innerHTML = "";
+    for (const q of DATA.reportQuestions) {
+      const card = document.createElement("div");
+      card.className = "q-card";
+      const h = document.createElement("h4"); h.textContent = q.prompt;
+      card.appendChild(h);
+      const opts = document.createElement("div"); opts.className = "q-opts";
+      for (const op of q.options) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "q-opt" + (state.report[q.id] === op.id ? " chosen" : "");
+        btn.dataset.qid = q.id; btn.dataset.oid = op.id;
+        btn.textContent = op.label;
+        btn.addEventListener("click", () => {
+          ensureAudio(); playSfx("tap");
+          state.report[q.id] = op.id;
+          saveState();
+          renderReport();
+        });
+        opts.appendChild(btn);
+      }
+      card.appendChild(opts);
+      wrap.appendChild(card);
+    }
+    const ep = document.getElementById("epilogueBox");
+    if (state.solved) {
+      const trans = decodeEpilogue();
+      ep.classList.add("unlocked");
+      ep.innerHTML = `<strong style="color:var(--seal);font-size:15px;">ARCHIVE DECIPHERED - COMPLETE TRANSLATION</strong>` +
+        Object.entries(trans).map(([tid, txt]) => `<div style="font-size:12.5px;"><b>${tid}:</b> ${txt}</div>`).join("");
+      document.getElementById("reportStatus").textContent = "Case Closed: Complete Kalyra Bay Archive unlocked.";
+    } else {
+      ep.classList.remove("unlocked");
+    }
+  }
+
+  document.getElementById("submitReportBtn").addEventListener("click", () => {
+    ensureAudio();
+    let ok = 0;
+    for (const q of DATA.reportQuestions) {
+      const chosen = state.report[q.id] || "";
+      if (chosen && digest16(SALT + ":" + q.id + ":" + chosen) === q.hash) ok++;
+    }
+    if (ok === DATA.reportQuestions.length) {
+      state.solved = true;
+      saveState();
+      playSfx("solve");
+      renderReport();
+    } else {
+      playSfx("tap");
+      document.getElementById("reportStatus").textContent = `${ok} / ${DATA.reportQuestions.length} findings verified. Re-examine the clay tablets and try again.`;
+    }
+  });
+
+  // Workspace tabs
+  document.querySelectorAll(".work-tabs .tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      ensureAudio(); playSfx("tap");
+      document.querySelectorAll(".work-tabs .tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(btn.dataset.pane).classList.add("active");
+      if (btn.dataset.pane === "paneConc") buildConcordance();
+    });
+  });
+
+  document.getElementById("muteBtn").addEventListener("click", () => {
+    muted = !muted;
+    document.getElementById("muteBtn").textContent = muted ? "Sound: Off" : "Sound: On";
+  });
+
+  // Boot
+  initGL();
+  renderTabletTabs();
+  loadTabletTextures(state.tablet);
+  renderLinesStrip();
+  renderGrid();
+  renderTray();
+  renderInspector();
+  buildConcordance();
+  buildMapTab();
+  renderReport();
+})();
+</script>
+</body>
+</html>

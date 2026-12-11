@@ -1,5 +1,5 @@
 {
- "count": 74,
+ "count": 75,
  "base": "https://booyaka101.github.io/thedailyfable",
  "days": [
   {
@@ -1847,6 +1847,38 @@
     {
      "label": "short",
      "url": "https://youtube.com/shorts/o38ZBfX84v4"
+    }
+   ]
+  },
+  {
+   "day": 76,
+   "title": "WET CLAY",
+   "date": "2026-12-11",
+   "blurb": "Decipherment mystery, blind Z3 solver & WebGL2 RTI raking light · Z3 SMT + SuperCollider + Blender Cycles + Typst",
+   "page": "https://booyaka101.github.io/thedailyfable/day76/",
+   "poster": "https://booyaka101.github.io/thedailyfable/day76/poster.jpg",
+   "video": "https://youtu.be/gFhgjn5_3RA",
+   "short": "https://youtube.com/shorts/DnREOa8hskc",
+   "links": [
+    {
+     "label": "enter the clay archive",
+     "url": "https://booyaka101.github.io/thedailyfable/day76/"
+    },
+    {
+     "label": "dossier pdf",
+     "url": "https://booyaka101.github.io/thedailyfable/day76/wet_clay_dossier.pdf"
+    },
+    {
+     "label": "itch.io",
+     "url": "https://booyaka101.itch.io/wet-clay"
+    },
+    {
+     "label": "film",
+     "url": "https://youtu.be/gFhgjn5_3RA"
+    },
+    {
+     "label": "short",
+     "url": "https://youtube.com/shorts/DnREOa8hskc"
     }
    ]
   }
