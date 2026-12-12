@@ -11,6 +11,13 @@
 
   <!-- newest items directly below this line -->
 <item>
+  <title>Day 77 - GNOMON</title>
+  <link>https://booyaka101.github.io/thedailyfable/day77/</link>
+  <guid>https://booyaka101.github.io/thedailyfable/day77/</guid>
+  <pubDate>Sat, 12 Dec 2026 12:00:00 GMT</pubDate>
+  <description>A 32,768-byte (ROM ONLY) Nintendo Game Boy optical puzzle cartridge written in pure Sharp SM83 assembly (RGBDS v1.0.4): 16 BFS-verified chambers across 3 chapters (241 par moves, max recursion depth 3), 240 custom 2bpp tiles, 4-channel DMG hardware chiptunes (329/329 FFT notes, -16.5 LUFS), live PyBoy WRAM bit-exact verification, and playable in-browser via binjgb WebAssembly.</description>
+</item>
+<item>
   <title>Day 76 - WET CLAY</title>
   <link>https://booyaka101.github.io/thedailyfable/day76/</link>
   <guid>https://booyaka101.github.io/thedailyfable/day76/</guid>

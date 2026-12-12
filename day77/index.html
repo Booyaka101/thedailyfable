@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Day 77: GNOMON - 32 KB Sharp SM83 Game Boy Optical Puzzle ROM</title>
+<meta property="og:title" content="Day 77: GNOMON - 32 KB Sharp SM83 Game Boy Puzzle ROM">
+<meta property="og:description" content="A playable 32,768-byte Nintendo Game Boy optical puzzle cartridge in pure SM83 assembly: 16 BFS-verified rooms, 4-channel DMG chiptune audio, running live in binjgb WebAssembly.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://booyaka101.github.io/thedailyfable/day77/poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root {
+  --bg: #0b110e;
+  --panel: #121b17;
+  --panel2: #18231e;
+  --border: #2e4037;
+  --fg: #e0f8d0;
+  --mid: #88c070;
+  --dim: #73967f;
+  --amber: #f0b848;
+  --coral: #e85c52;
+  --dmg-shell: #232a26;
+  --dmg-bezel: #181e1b;
+  --btn-a: #8c2f53;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--fg);
+  font-family: "Cascadia Code", Consolas, "Courier New", ui-monospace, monospace;
+  line-height: 1.4;
+}
+body.itch-mode {
+  height: 100dvh;
+  width: 100vw;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+a { color: var(--amber); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.topbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px; padding: 8px 14px;
+  background: #0e1612; border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.brand { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.home-link {
+  color: var(--amber); font-size: 13px; min-height: 44px;
+  display: inline-flex; align-items: center; padding-right: 4px;
+}
+.title-badge {
+  font-size: 16px; font-weight: 700; letter-spacing: 2px; color: var(--fg);
+}
+.sub-badge { font-size: 12px; color: var(--dim); }
+.hdr-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.pill-btn, .pill-link {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0 12px; border-radius: 6px;
+  background: var(--panel2); border: 1px solid var(--border);
+  color: var(--fg); font-family: inherit; font-size: 12px; font-weight: 700;
+  cursor: pointer; text-decoration: none; white-space: nowrap;
+}
+.pill-btn:hover, .pill-link:hover { border-color: var(--amber); color: var(--amber); text-decoration: none; }
+.pill-btn.active { border-color: var(--mid); color: var(--mid); }
+
+.stage {
+  width: 100%; max-width: 1240px; margin: 0 auto;
+  padding: 12px 14px;
+  display: grid;
+  grid-template-columns: minmax(280px, 1.05fr) minmax(260px, 0.95fr);
+  gap: 14px;
+  align-items: start;
+}
+body.itch-mode .stage {
+  flex: 1 1 auto; min-height: 0;
+  max-width: none; padding: 10px 14px;
+  align-items: center;
+}
+
+.dmg-pane {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-width: 0; min-height: 0; width: 100%; height: 100%;
+}
+.bezel {
+  background: var(--dmg-shell);
+  border: 2px solid #3c4b42;
+  border-radius: 14px;
+  padding: 16px 20px 14px;
+  display: flex; flex-direction: column; align-items: center;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  max-width: 100%;
+}
+.bezel-top {
+  width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  margin-bottom: 8px; font-size: 10px; letter-spacing: 1px; color: var(--dim);
+}
+.led-dot {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  background: #e23636; margin-right: 6px; box-shadow: 0 0 6px #e23636;
+}
+.lcd-wrap {
+  background: var(--dmg-bezel);
+  padding: 6px; border-radius: 6px; border: 1px solid #2c3831;
+}
+#gbCanvas {
+  display: block;
+  width: min(480px, 100%);
+  height: auto;
+  aspect-ratio: 10 / 9;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  background: #081820;
+}
+body.itch-mode #gbCanvas {
+  width: min(480px, 46vw, calc((100dvh - 140px) * 10 / 9));
+  height: auto;
+  aspect-ratio: 10 / 9;
+}
+.bezel-bot {
+  width: 100%; display: flex; justify-content: space-between; align-items: center;
+  margin-top: 8px; font-size: 10px; color: var(--dim);
+}
+
+.cockpit-pane {
+  display: flex; flex-direction: column; gap: 10px; min-width: 0;
+}
+.card {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px 14px;
+}
+.card-title {
+  font-size: 11px; letter-spacing: 1.4px; color: var(--amber);
+  font-weight: 700; margin-bottom: 6px;
+}
+.tel-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px; font-size: 13px;
+}
+.tel-kv { display: flex; justify-content: space-between; align-items: center; gap: 6px; min-width: 0; }
+.tel-k { color: var(--dim); font-size: 11px; white-space: nowrap; }
+.tel-v { color: var(--fg); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tel-v.lit { color: var(--mid); }
+.tel-v.warn { color: var(--coral); }
+
+.rom-dots {
+  display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; margin-top: 8px;
+}
+.r-dot {
+  height: 16px; border-radius: 3px;
+  background: #14201a; border: 1px solid #2b3f34;
+  font-size: 9px; display: inline-flex; align-items: center; justify-content: center;
+  color: var(--dim);
+}
+.r-dot.cur { border-color: var(--amber); color: var(--amber); }
+.r-dot.done { background: #264833; border-color: var(--mid); color: var(--fg); }
+
+.deck {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding: 10px 12px;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 12px; user-select: none; touch-action: manipulation;
+}
+.dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 46px);
+  grid-template-rows: repeat(3, 46px);
+  gap: 3px;
+}
+.pad-btn {
+  min-width: 44px; min-height: 44px;
+  border-radius: 7px; border: 1px solid #44574c;
+  background: #232d28; color: var(--fg);
+  font-family: inherit; font-size: 14px; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; user-select: none; touch-action: manipulation;
+}
+.pad-btn:active, .pad-btn.down {
+  background: #365242; border-color: var(--amber); transform: scale(0.96);
+}
+.dpad-center {
+  background: #19211d; border-radius: 4px; border: 1px solid #2c3831;
+}
+.mid-btns {
+  display: flex; flex-direction: column; gap: 8px; align-items: center;
+}
+.sys-btn {
+  min-width: 72px; min-height: 44px; padding: 0 10px;
+  border-radius: 99px; border: 1px solid #495a50;
+  background: #262f2b; color: var(--fg);
+  font-family: inherit; font-size: 11px; font-weight: 700;
+  cursor: pointer; touch-action: manipulation;
+}
+.sys-btn:active, .sys-btn.down { background: #3b4a42; border-color: var(--amber); }
+.ab-btns {
+  display: flex; gap: 12px; align-items: center;
+}
+.ab-btn {
+  width: 54px; height: 54px; min-width: 44px; min-height: 44px;
+  border-radius: 50%; border: 2px solid #ad456b;
+  background: var(--btn-a); color: #fff;
+  font-family: inherit; font-size: 15px; font-weight: 700;
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  cursor: pointer; touch-action: manipulation;
+}
+.ab-btn span { font-size: 9px; opacity: 0.85; font-weight: 400; }
+.ab-btn:active, .ab-btn.down { filter: brightness(1.22); transform: scale(0.95); }
+
+.keys-hint {
+  font-size: 11px; color: var(--dim); margin-top: 4px;
+}
+
+/* Portrait phone & narrow tablet layout */
+@media (max-aspect-ratio: 6/5), (max-width: 740px) {
+  .stage {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 8px 10px;
+  }
+  body.itch-mode .topbar { padding: 4px 10px; }
+  body.itch-mode .title-badge { font-size: 14px; }
+  body.itch-mode .pill-btn { min-height: 36px; padding: 0 9px; font-size: 11px; }
+  body.itch-mode .stage {
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 6px 8px; gap: 6px;
+  }
+  body.itch-mode .dmg-pane { flex: 1 1 auto; min-height: 0; }
+  body.itch-mode .bezel { padding: 8px 10px 6px; width: 100%; max-width: 390px; }
+  body.itch-mode .bezel-top, body.itch-mode .bezel-bot { display: none; }
+  body.itch-mode footer { padding: 4px 10px; margin: 0; font-size: 10px; justify-content: center; }
+  body.itch-mode #gbCanvas {
+    width: min(336px, 84vw, calc((100dvh - 430px) * 10 / 9));
+    height: auto;
+  }
+  body.itch-mode .cockpit-pane { width: 100%; max-width: 420px; gap: 6px; flex-shrink: 0; }
+  body.itch-mode .card { padding: 6px 10px; }
+  body.itch-mode .card-title, body.itch-mode .rom-dots, body.itch-mode .keys-hint { display: none; }
+  body.itch-mode .tel-grid { font-size: 11px; gap: 2px 8px; }
+  .dpad { grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); }
+  .ab-btn { width: 48px; height: 48px; }
+  .sys-btn { min-width: 62px; }
+}
+
+/* Tight phone landscape (e.g. 844x390) */
+@media (max-height: 460px) and (min-aspect-ratio: 6/5) {
+  body.itch-mode .topbar { padding: 3px 10px; }
+  body.itch-mode .pill-btn { min-height: 34px; font-size: 11px; padding: 0 8px; }
+  body.itch-mode .stage { padding: 6px 10px; gap: 10px; }
+  body.itch-mode .bezel { padding: 6px 10px; }
+  body.itch-mode .bezel-top, body.itch-mode .bezel-bot { display: none; }
+  body.itch-mode #gbCanvas { width: min(44vw, calc((100dvh - 64px) * 10 / 9)); height: auto; }
+  body.itch-mode .card { padding: 6px 10px; }
+  body.itch-mode .card-title, body.itch-mode .rom-dots, body.itch-mode .keys-hint { display: none; }
+  body.itch-mode .tel-grid { font-size: 11px; gap: 2px 8px; }
+  body.itch-mode .deck { padding: 6px 8px; gap: 6px; }
+  body.itch-mode .dpad { grid-template-columns: repeat(3, 38px); grid-template-rows: repeat(3, 38px); }
+  body.itch-mode .pad-btn { min-width: 36px; min-height: 36px; font-size: 12px; }
+  body.itch-mode .sys-btn { min-height: 34px; min-width: 58px; font-size: 10px; }
+  body.itch-mode .ab-btn { width: 44px; height: 44px; font-size: 13px; }
+}
+
+/* Archive below-the-fold documentation */
+.docs {
+  max-width: 1240px; margin: 12px auto 36px; padding: 0 14px;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 14px;
+}
+.docs h2 { margin: 0 0 8px; font-size: 15px; color: var(--amber); }
+.docs p, .docs li { font-size: 13px; color: var(--dim); margin: 4px 0; }
+table.ledger { width: 100%; border-collapse: collapse; font-size: 12px; }
+table.ledger th, table.ledger td {
+  padding: 5px 6px; border-bottom: 1px solid #24332b; text-align: left;
+}
+table.ledger th { color: var(--mid); font-weight: 700; }
+.mem-bar {
+  display: flex; width: 100%; height: 20px; border-radius: 4px; overflow: hidden;
+  border: 1px solid var(--border); margin: 8px 0; background: #0e1411;
+}
+footer {
+  max-width: 1240px; margin: 0 auto 24px; padding: 12px 14px;
+  border-top: 1px solid var(--border); font-size: 12px; color: var(--dim);
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+}
+</style>
+</head>
+<body class="site-mode">
+
+<header class="topbar">
+  <div class="brand">
+    <a class="home-link" href="../">&larr; All Days</a>
+    <span class="title-badge">GNOMON</span>
+    <span class="sub-badge">32 KB SM83 GAME BOY ROM</span>
+  </div>
+  <div class="hdr-tools">
+    <button type="button" class="pill-btn" id="btnSound">SOUND: OFF</button>
+    <button type="button" class="pill-btn" id="btnPalette">PAL: DMG OLIVE</button>
+    <a class="pill-link" href="./gnomon.gb" download="gnomon.gb">ROM (32 KB)</a>
+    <a class="pill-link" href="https://youtu.be/KrLN-BRVhIM" target="_blank" rel="noopener">Film</a>
+    <a class="pill-link" href="https://youtube.com/shorts/zJjVJhtzq8Q" target="_blank" rel="noopener">Short</a>
+    <a class="pill-link" href="https://booyaka101.itch.io/gnomon" target="_blank" rel="noopener">itch.io</a>
+  </div>
+</header>
+
+<main class="stage">
+  <section class="dmg-pane">
+    <div class="bezel">
+      <div class="bezel-top">
+        <span><span class="led-dot"></span>BATTERY · DOT MATRIX</span>
+        <span>SM83 · 4.19MHz</span>
+      </div>
+      <div class="lcd-wrap">
+        <canvas id="gbCanvas" width="160" height="144"></canvas>
+      </div>
+      <div class="bezel-bot">
+        <span id="bootBadge">LOADING gnomon.gb...</span>
+        <span>ROM ONLY · MBC0</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="cockpit-pane">
+    <div class="card" id="telemetryCard" data-ready="0" data-state="0" data-room="0" data-moves="0" data-seals="0" data-solved="0">
+      <div class="card-title">LIVE SM83 WRAM TELEMETRY ($C000)</div>
+      <div class="tel-grid">
+        <div class="tel-kv"><span class="tel-k">MODE</span><span class="tel-v" id="hudState">BOOT</span></div>
+        <div class="tel-kv"><span class="tel-k">ROOM</span><span class="tel-v" id="hudRoom">01/16</span></div>
+        <div class="tel-kv"><span class="tel-k">MOVES / PAR</span><span class="tel-v" id="hudMoves">000 / 009</span></div>
+        <div class="tel-kv"><span class="tel-k">SEALS / GATE</span><span class="tel-v" id="hudSeals">0/0 · OPEN</span></div>
+        <div class="tel-kv"><span class="tel-k">POS (X,Y)</span><span class="tel-v" id="hudPos">(0,0)</span></div>
+        <div class="tel-kv"><span class="tel-k">SOLVED</span><span class="tel-v" id="hudSolved">0 / 16</span></div>
+      </div>
+      <div class="rom-dots" id="romDots"></div>
+    </div>
+
+    <div class="deck">
+      <div class="dpad" aria-label="Directional Pad">
+        <div></div>
+        <button type="button" class="pad-btn" id="btnUp" data-key="up" aria-label="Up">▲</button>
+        <div></div>
+        <button type="button" class="pad-btn" id="btnLeft" data-key="left" aria-label="Left">◀</button>
+        <div class="dpad-center"></div>
+        <button type="button" class="pad-btn" id="btnRight" data-key="right" aria-label="Right">▶</button>
+        <div></div>
+        <button type="button" class="pad-btn" id="btnDown" data-key="down" aria-label="Down">▼</button>
+        <div></div>
+      </div>
+
+      <div class="mid-btns">
+        <button type="button" class="sys-btn" id="btnStart" data-key="start">START</button>
+        <button type="button" class="sys-btn" id="btnSelect" data-key="select">SELECT</button>
+      </div>
+
+      <div class="ab-btns">
+        <button type="button" class="ab-btn" id="btnB" data-key="B">B<span>UNDO</span></button>
+        <button type="button" class="ab-btn" id="btnA" data-key="A">A<span>OK</span></button>
+      </div>
+    </div>
+
+    <div class="keys-hint">
+      Keys: Arrows/WASD move · Z undo · X A/next · Enter start/pause · Tab/Shift reset room
+    </div>
+  </section>
+</main>
+
+
+<section class="docs">
+  <div class="card">
+    <h2>32,768-Byte Cartridge Layout (ROM ONLY)</h2>
+    <p>Pure Sharp SM83 assembly compiled via RGBDS v1.0.4 with zero bank switching (<code>MBC0</code>). Actual cartridge image: <strong>32,768 bytes</strong> (12,650 bytes code/data, 20,118 bytes free <code>$FF</code> padding).</p>
+    <p class="mono" style="font-size:11px;word-break:break-all;">SHA-256: 51e5209907f43f8c29b1d9b413c18e6f5c7a9c0a2583efca91fdd87ecf0a5985</p>
+    <div class="mem-bar"><div title="VBlankVector: 3 B" style="width:0.01%;background:#486054;"></div><div title="Entry: 4 B" style="width:0.01%;background:#486054;"></div><div title="Header: 76 B" style="width:0.23%;background:#486054;"></div><div title="MainCode: 774 B" style="width:2.36%;background:#5a9b73;"></div><div title="GraphicsData: 3840 B" style="width:11.72%;background:#88c070;"></div><div title="LevelData: 2880 B" style="width:8.79%;background:#f0b848;"></div><div title="RenderCode: 1671 B" style="width:5.10%;background:#569eb2;"></div><div title="MusicData: 1420 B" style="width:4.33%;background:#bc86d4;"></div><div title="GameCode: 1129 B" style="width:3.45%;background:#e0f8d0;"></div><div title="AudioCode: 853 B" style="width:2.60%;background:#e87864;"></div></div>
+    <table class="ledger">
+      <thead><tr><th>Section</th><th>Range</th><th>Size</th></tr></thead>
+      <tbody><tr><td>VBlankVector</td><td><code>$0040..$0043</code></td><td>3 B</td></tr><tr><td>Entry</td><td><code>$0100..$0104</code></td><td>4 B</td></tr><tr><td>Header</td><td><code>$0104..$0150</code></td><td>76 B</td></tr><tr><td>MainCode</td><td><code>$0150..$0456</code></td><td>774 B</td></tr><tr><td>GraphicsData</td><td><code>$0456..$1356</code></td><td>3,840 B</td></tr><tr><td>LevelData</td><td><code>$1356..$1E96</code></td><td>2,880 B</td></tr><tr><td>RenderCode</td><td><code>$1E96..$251D</code></td><td>1,671 B</td></tr><tr><td>MusicData</td><td><code>$251D..$2AA9</code></td><td>1,420 B</td></tr><tr><td>GameCode</td><td><code>$2AA9..$2F12</code></td><td>1,129 B</td></tr><tr><td>AudioCode</td><td><code>$2F12..$3267</code></td><td>853 B</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Optical Rules &amp; 4-Channel DMG APU</h2>
+    <p>Stone Pillars block solar beams to carve safe shadow paths. Bronze Mirrors (<code>/</code> and <code>\</code>) deflect rays cleanly by 90 degrees across chasms, and Prisms (<code>+</code>) split beams perpendicularly to illuminate multiple Solar Seals simultaneously.</p>
+    <p>Sunlight rays trace orthogonally on move commits inside a fixed 16-entry WRAM ray queue (proven <code>max_stack_depth = 3</code> across all 16 chambers). Stepping onto sun or pushing a block into light that exposes your feet rejects and plays an <code>NR43</code> sunburn noise crunch.</p>
+    <p>All music and SFX execute natively on DMG hardware channels (<code>CH1/CH2</code> pulse leads, <code>CH3</code> Wave RAM <code>$FF30-$FF3F</code> triangle bass, <code>CH4</code> LFSR drums): <code>329/329</code> pitched notes verified by FFT at <code>-16.5 LUFS</code>.</p>
+  </div>
+
+  <div class="card" style="grid-column: 1 / -1;">
+    <h2>16 BFS-Verified Chambers (Total Optimal Moves: 241)</h2>
+    <p>Every room was proven uniquely reachable under exact integer coordinates using <code>solver.py</code>, using every movable mirror, prism, and pillar with zero trivial 0-push paths, then played end-to-end inside live PyBoy 2.9.0 comparing WRAM bit-for-bit.</p>
+    <table class="ledger">
+      <thead><tr><th>#</th><th>Chamber</th><th>Chapter</th><th>Optimal Par</th><th>Solar Seals</th><th>Blocks</th></tr></thead>
+      <tbody><tr><td>01</td><td>FIRST SHADE</td><td>Ch 1</td><td>9</td><td>0</td><td>1</td></tr><tr><td>02</td><td>CARRY DARK</td><td>Ch 1</td><td>12</td><td>0</td><td>1</td></tr><tr><td>03</td><td>CROSSFIRE</td><td>Ch 1</td><td>17</td><td>0</td><td>2</td></tr><tr><td>04</td><td>HANDOFF</td><td>Ch 1</td><td>13</td><td>0</td><td>2</td></tr><tr><td>05</td><td>SOLAR SEAL</td><td>Ch 1</td><td>14</td><td>1</td><td>2</td></tr><tr><td>06</td><td>TURN LIGHT</td><td>Ch 2</td><td>10</td><td>1</td><td>1</td></tr><tr><td>07</td><td>BACKFIRE</td><td>Ch 2</td><td>14</td><td>1</td><td>2</td></tr><tr><td>08</td><td>CHASM SHOT</td><td>Ch 2</td><td>14</td><td>1</td><td>1</td></tr><tr><td>09</td><td>DOUBLE BOUNCE</td><td>Ch 2</td><td>11</td><td>1</td><td>2</td></tr><tr><td>10</td><td>ECLIPSE GATE</td><td>Ch 2</td><td>13</td><td>1</td><td>2</td></tr><tr><td>11</td><td>CLOISTER</td><td>Ch 2</td><td>17</td><td>2</td><td>3</td></tr><tr><td>12</td><td>FORKED RAY</td><td>Ch 3</td><td>9</td><td>2</td><td>1</td></tr><tr><td>13</td><td>SHADOW TAIL</td><td>Ch 3</td><td>14</td><td>1</td><td>2</td></tr><tr><td>14</td><td>THREE SEALS</td><td>Ch 3</td><td>25</td><td>3</td><td>3</td></tr><tr><td>15</td><td>SUNDIAL COURT</td><td>Ch 3</td><td>20</td><td>2</td><td>3</td></tr><tr><td>16</td><td>HIGH NOON</td><td>Ch 3</td><td>29</td><td>3</td><td>4</td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+
+<footer>
+  <span>GNOMON · Day 77 · 32,768-byte Nintendo Game Boy Cartridge (Pure Sharp SM83 Assembly)</span>
+  <span>Emulated client-side via <a href="./LICENSE" target="_blank" rel="noopener">binjgb WebAssembly (MIT)</a></span>
+</footer>
+
+<script src="./binjgb.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  const CHARMAP = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:/-.!',>*";
+  const STATE_NAMES = ['TITLE', 'PLAY', 'PAUSE', 'CLEAR', 'ENDING'];
+  const PALETTES = [
+    { name: 'DMG OLIVE', colors: [[224,248,208],[136,192,112],[52,104,86],[8,24,32]] },
+    { name: 'POCKET',    colors: [[232,240,224],[164,176,156],[88,98,84],[24,30,24]] },
+    { name: 'SUNDIAL',   colors: [[250,236,192],[216,156,74],[114,68,36],[28,16,12]] },
+    { name: 'MOONLIT',   colors: [[226,238,252],[132,162,216],[52,72,118],[12,18,36]] },
+  ];
+
+  const CPU_HZ = 4194304;
+  const AUDIO_FRAMES = 4096;
+  const EVENT_NEW_FRAME = 1;
+  const EVENT_AUDIO_BUFFER_FULL = 2;
+  const EVENT_UNTIL_TICKS = 4;
+
+  let palIdx = 0;
+  try {
+    const saved = localStorage.getItem('gnomon_pal');
+    if (saved !== null && Number(saved) >= 0 && Number(saved) < PALETTES.length) palIdx = Number(saved);
+  } catch (_) {}
+
+  const canvas = document.getElementById('gbCanvas');
+  const ctx = canvas.getContext('2d');
+  const imgData = ctx.createImageData(160, 144);
+  const dotWrap = document.getElementById('romDots');
+  for (let i = 0; i < 16; i++) {
+    const d = document.createElement('span');
+    d.className = 'r-dot';
+    d.textContent = String(i + 1).padStart(2, '0');
+    dotWrap.appendChild(d);
+  }
+  const dots = Array.from(dotWrap.children);
+
+  let mod = null;
+  let emu = 0;
+  let framePtr = 0;
+  let frameSize = 0;
+  let audioPtr = 0;
+  let ticks = 0;
+  let leftover = 0;
+  let lastSec = 0;
+  let audioCtx = null;
+  let audioStartSec = 0;
+  let soundEnabled = false;
+
+  const btnSound = document.getElementById('btnSound');
+  const btnPalette = document.getElementById('btnPalette');
+  btnPalette.textContent = 'PAL: ' + PALETTES[palIdx].name;
+
+  function ensureAudio() {
+    soundEnabled = true;
+    btnSound.textContent = 'SOUND: ON';
+    btnSound.classList.add('active');
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        try {
+          try { audioCtx = new AC({ sampleRate: 48000 }); } catch (_) { audioCtx = new AC(); }
+          audioStartSec = 0;
+        } catch (_) { audioCtx = null; }
+      }
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+  }
+
+  btnSound.addEventListener('click', () => {
+    if (!soundEnabled) {
+      ensureAudio();
+    } else {
+      soundEnabled = false;
+      btnSound.textContent = 'SOUND: OFF';
+      btnSound.classList.remove('active');
+    }
+  });
+
+  btnPalette.addEventListener('click', () => {
+    palIdx = (palIdx + 1) % PALETTES.length;
+    btnPalette.textContent = 'PAL: ' + PALETTES[palIdx].name;
+    try { localStorage.setItem('gnomon_pal', String(palIdx)); } catch (_) {}
+  });
+
+  function pushAudioBuffer() {
+    if (!soundEnabled || !audioCtx || !emu || !audioPtr) return;
+    if (audioCtx.state === 'suspended') return;
+    const now = audioCtx.currentTime;
+    const target = now + 0.08;
+    if (!audioStartSec || audioStartSec < now) audioStartSec = target;
+    const buf = audioCtx.createBuffer(2, AUDIO_FRAMES, 48000);
+    const ch0 = buf.getChannelData(0);
+    const ch1 = buf.getChannelData(1);
+    const u8 = mod.HEAPU8;
+    const vol = 0.55;
+    for (let i = 0; i < AUDIO_FRAMES; i++) {
+      ch0[i] = ((u8[audioPtr + 2 * i] - 128) / 128) * vol;
+      ch1[i] = ((u8[audioPtr + 2 * i + 1] - 128) / 128) * vol;
+    }
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf;
+    src.connect(audioCtx.destination);
+    src.start(audioStartSec);
+    audioStartSec += AUDIO_FRAMES / 48000;
+  }
+
+  function renderFrame() {
+    if (!emu || !framePtr) return;
+    const src = mod.HEAPU8.subarray(framePtr, framePtr + frameSize);
+    const dst = imgData.data;
+    const cols = PALETTES[palIdx].colors;
+    for (let i = 0; i < frameSize; i += 4) {
+      const r = src[i];
+      let shade = 3;
+      if (r >= 200) shade = 0;
+      else if (r >= 120) shade = 1;
+      else if (r >= 48) shade = 2;
+      const c = cols[shade];
+      dst[i] = c[0];
+      dst[i + 1] = c[1];
+      dst[i + 2] = c[2];
+      dst[i + 3] = 255;
+    }
+    ctx.putImageData(imgData, 0, 0);
+  }
+
+  function decodeRoomName() {
+    let s = '';
+    for (let i = 0; i < 14; i++) {
+      const v = mod._emulator_read_mem(emu, 0xC01A + i);
+      s += (v < CHARMAP.length) ? CHARMAP[v] : ' ';
+    }
+    return s.trim();
+  }
+
+  function popcount16(v) {
+    let c = 0;
+    for (let i = 0; i < 16; i++) if (v & (1 << i)) c++;
+    return c;
+  }
+
+  function updateHud() {
+    if (!emu) return;
+    const st = mod._emulator_read_mem(emu, 0xC000);
+    const rm = mod._emulator_read_mem(emu, 0xC001);
+    const px = mod._emulator_read_mem(emu, 0xC002);
+    const py = mod._emulator_read_mem(emu, 0xC003);
+    const mv = mod._emulator_read_mem(emu, 0xC004) | (mod._emulator_read_mem(emu, 0xC005) << 8);
+    const sl = mod._emulator_read_mem(emu, 0xC006);
+    const stot = mod._emulator_read_mem(emu, 0xC007);
+    const open = mod._emulator_read_mem(emu, 0xC008);
+    const mask = mod._emulator_read_mem(emu, 0xC00A) | (mod._emulator_read_mem(emu, 0xC00B) << 8);
+    const par = mod._emulator_read_mem(emu, 0xC00D);
+    const solvedCount = popcount16(mask);
+    const rname = decodeRoomName();
+
+    document.getElementById('hudState').textContent = STATE_NAMES[st] || 'RUN';
+    document.getElementById('hudRoom').textContent = `${String(rm + 1).padStart(2,'0')}/16 ${rname ? rname : ''}`.trim();
+    document.getElementById('hudMoves').textContent = `${String(mv).padStart(3,'0')} / ${String(par).padStart(3,'0')}`;
+    const sealEl = document.getElementById('hudSeals');
+    sealEl.textContent = `${sl}/${stot} ${open ? 'OPEN' : 'LOCK'}`;
+    sealEl.className = 'tel-v ' + (open ? 'lit' : '');
+    document.getElementById('hudPos').textContent = `(${px},${py})`;
+    document.getElementById('hudSolved').textContent = `${solvedCount} / 16`;
+
+    const card = document.getElementById('telemetryCard');
+    card.dataset.ready = '1';
+    card.dataset.state = String(st);
+    card.dataset.room = String(rm);
+    card.dataset.moves = String(mv);
+    card.dataset.seals = `${sl}/${stot}`;
+    card.dataset.solved = String(solvedCount);
+    card.dataset.pos = `${px},${py}`;
+
+    for (let i = 0; i < 16; i++) {
+      let cls = 'r-dot';
+      if (mask & (1 << i)) cls += ' done';
+      if (i === rm) cls += ' cur';
+      if (dots[i].className !== cls) dots[i].className = cls;
+    }
+  }
+
+  function setJoy(key, down) {
+    if (!emu || !mod) return;
+    switch (key) {
+      case 'up':     mod._set_joyp_up(emu, down ? 1 : 0); break;
+      case 'down':   mod._set_joyp_down(emu, down ? 1 : 0); break;
+      case 'left':   mod._set_joyp_left(emu, down ? 1 : 0); break;
+      case 'right':  mod._set_joyp_right(emu, down ? 1 : 0); break;
+      case 'A':      mod._set_joyp_A(emu, down ? 1 : 0); break;
+      case 'B':      mod._set_joyp_B(emu, down ? 1 : 0); break;
+      case 'start':  mod._set_joyp_start(emu, down ? 1 : 0); break;
+      case 'select': mod._set_joyp_select(emu, down ? 1 : 0); break;
+    }
+  }
+
+  // Bind tactile buttons cleanly across Pointer, Touch, Mouse, and synthetic taps
+  const latchTimers = new Map();
+  const pressTimes = new Map();
+  document.querySelectorAll('[data-key]').forEach((el) => {
+    const key = el.dataset.key;
+    const press = (ev) => {
+      if (ev && ev.cancelable) ev.preventDefault();
+      if (latchTimers.has(key)) { clearTimeout(latchTimers.get(key)); latchTimers.delete(key); }
+      pressTimes.set(key, performance.now());
+      el.classList.add('down');
+      setJoy(key, true);
+    };
+    const release = (ev) => {
+      if (ev && ev.cancelable) ev.preventDefault();
+      const elapsed = performance.now() - (pressTimes.get(key) || 0);
+      const wait = Math.max(0, 72 - elapsed);
+      if (latchTimers.has(key)) clearTimeout(latchTimers.get(key));
+      const tid = setTimeout(() => {
+        el.classList.remove('down');
+        setJoy(key, false);
+        latchTimers.delete(key);
+      }, wait);
+      latchTimers.set(key, tid);
+    };
+    el.addEventListener('pointerdown', press);
+    el.addEventListener('pointerup', release);
+    el.addEventListener('pointercancel', release);
+    el.addEventListener('touchstart', press, { passive: false });
+    el.addEventListener('touchend', release, { passive: false });
+    el.addEventListener('touchcancel', release, { passive: false });
+    el.addEventListener('click', (ev) => {
+      // Fallback for synthetic .click() in accessibility / automated runners
+      if (ev.detail === 0 || !pressTimes.has(key) || performance.now() - pressTimes.get(key) > 150) {
+        press(ev);
+        release(ev);
+      }
+    });
+    el.addEventListener('contextmenu', (e) => e.preventDefault());
+  });
+
+  const KEY_MAP = {
+    ArrowUp: 'up', KeyW: 'up',
+    ArrowDown: 'down', KeyS: 'down',
+    ArrowLeft: 'left', KeyA: 'left',
+    ArrowRight: 'right', KeyD: 'right',
+    KeyZ: 'B', Backspace: 'B',
+    KeyX: 'A', Space: 'A',
+    Enter: 'start',
+    ShiftLeft: 'select', ShiftRight: 'select', Tab: 'select',
+  };
+  window.addEventListener('keydown', (e) => {
+    const k = KEY_MAP[e.code];
+    if (!k) return;
+    e.preventDefault();
+    setJoy(k, true);
+  });
+  window.addEventListener('keyup', (e) => {
+    const k = KEY_MAP[e.code];
+    if (!k) return;
+    e.preventDefault();
+    setJoy(k, false);
+  });
+
+  function stepFrame(ms) {
+    requestAnimationFrame(stepFrame);
+    if (!emu) return;
+    const sec = ms / 1000;
+    const dt = Math.min(Math.max(sec - (lastSec || sec), 0), 5 / 60);
+    lastSec = sec;
+    const deltaTicks = dt * CPU_HZ;
+    const until = ticks + deltaTicks - leftover;
+    while (true) {
+      const ev = mod._emulator_run_until_f64(emu, until);
+      if (ev & EVENT_NEW_FRAME) renderFrame();
+      if (ev & EVENT_AUDIO_BUFFER_FULL) pushAudioBuffer();
+      if (ev & EVENT_UNTIL_TICKS) break;
+    }
+    ticks = mod._emulator_get_ticks_f64(emu);
+    leftover = (ticks - until) | 0;
+    updateHud();
+  }
+
+  async function boot() {
+    try {
+      const [m, resp] = await Promise.all([Binjgb(), fetch('./gnomon.gb')]);
+      mod = m;
+      const romU8 = new Uint8Array(await resp.arrayBuffer());
+      const romPtr = mod._malloc(romU8.length);
+      mod.HEAPU8.set(romU8, romPtr);
+      emu = mod._emulator_new_simple(romPtr, romU8.length, 48000, AUDIO_FRAMES, 0);
+      const joypadPtr = mod._joypad_new();
+      mod._emulator_set_default_joypad_callback(emu, joypadPtr);
+      mod._emulator_set_builtin_palette(emu, 0);
+      framePtr = mod._get_frame_buffer_ptr(emu);
+      frameSize = mod._get_frame_buffer_size(emu);
+      audioPtr = mod._get_audio_buffer_ptr(emu);
+      // Fast-forward past DMG boot check (~75 frames) so Title Screen greets immediately
+      const bootUntil = CPU_HZ * 1.28;
+      while (true) {
+        const ev = mod._emulator_run_until_f64(emu, bootUntil);
+        if (ev & EVENT_NEW_FRAME) renderFrame();
+        if (ev & EVENT_UNTIL_TICKS) break;
+      }
+      ticks = mod._emulator_get_ticks_f64(emu);
+      updateHud();
+      document.getElementById('bootBadge').textContent = 'GNOMON.GB LOADED (32,768 B)';
+      requestAnimationFrame(stepFrame);
+    } catch (err) {
+      document.getElementById('bootBadge').textContent = 'BOOT ERROR: ' + err;
+    }
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
