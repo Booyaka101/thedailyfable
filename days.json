@@ -1,5 +1,5 @@
 {
- "count": 76,
+ "count": 77,
  "base": "https://booyaka101.github.io/thedailyfable",
  "days": [
   {
@@ -1911,6 +1911,34 @@
     {
      "label": "short",
      "url": "https://youtube.com/shorts/zJjVJhtzq8Q"
+    }
+   ]
+  },
+  {
+   "day": 78,
+   "title": "REBBELIB",
+   "date": "2026-12-13",
+   "blurb": "ocean wave navigation & stick charts · 1024x1024 Mild-slope PDE + Rust WASM + WebGL2 + SC NRT",
+   "page": "https://booyaka101.github.io/thedailyfable/day78/",
+   "poster": "https://booyaka101.github.io/thedailyfable/day78/poster.jpg",
+   "video": "https://youtu.be/95wgYo2XFV0",
+   "short": "https://youtube.com/shorts/jAGu_YYU9S4",
+   "links": [
+    {
+     "label": "sail the swells",
+     "url": "https://booyaka101.github.io/thedailyfable/day78/"
+    },
+    {
+     "label": "itch.io",
+     "url": "https://booyaka101.itch.io/rebbelib"
+    },
+    {
+     "label": "film",
+     "url": "https://youtu.be/95wgYo2XFV0"
+    },
+    {
+     "label": "short",
+     "url": "https://youtube.com/shorts/jAGu_YYU9S4"
     }
    ]
   }
