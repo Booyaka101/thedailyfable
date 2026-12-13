@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover">
+<title>Day 78: REBBELIB - Navigating Unseen Atolls by Ocean Swell</title>
+<meta name="description" content="Hyperbolic mild-slope ocean wave PDE and blind Rust/WASM Marshallese wave-piloting simulator solving 4 Pacific voyages (19/20 perturbed trials) from hull swell anisotropy alone.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Day 78: REBBELIB - Navigating Unseen Atolls by Ocean Swell">
+<meta property="og:description" content="1024x1024 mild-slope ocean PDE + zero-dependency Rust WASM Blind Wave Pilot finding 4 unseen atolls without GPS or compass.">
+<meta property="og:url" content="https://booyaka101.github.io/thedailyfable/day78/">
+<meta property="og:image" content="https://booyaka101.github.io/thedailyfable/day78/poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Day 78: REBBELIB - Navigating Unseen Atolls by Ocean Swell">
+<meta name="twitter:description" content="Ocean swell diffraction, coconut-midrib stick charts, and a blind Rust WASM wave pilot.">
+<meta name="twitter:image" content="https://booyaka101.github.io/thedailyfable/day78/poster.jpg">
+<style>
+:root{
+  --bg:#060e1a;--panel:#0b1727;--border:#1d344e;--gold:#eab762;--cyan:#5fd0dc;
+  --emerald:#4ae88a;--red:#ef5d58;--txt:#eef4fa;--muted:#90acc7;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:hidden;width:100%}
+header.topbar{
+  height:48px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:0 14px;background:#081220;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20;
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand h1{margin:0;font-size:16px;letter-spacing:1.4px;color:var(--gold);white-space:nowrap}
+.brand .sub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-btns{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.pill{
+  background:#112339;color:var(--txt);border:1px solid var(--border);border-radius:8px;
+  padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;min-height:32px;display:inline-flex;align-items:center;gap:5px;text-decoration:none;
+}
+.pill.active{background:#183b54;border-color:var(--gold);color:var(--gold)}
+main.cockpit{
+  height:calc(100dvh - 48px);min-height:460px;max-height:760px;display:grid;
+  grid-template-columns:minmax(0,1fr) 320px;gap:10px;padding:10px 14px;max-width:1460px;margin:0 auto;
+}
+.stage-wrap{
+  position:relative;min-width:0;min-height:0;background:#030811;border:1px solid var(--border);
+  border-radius:12px;overflow:hidden;display:flex;flex-direction:column;
+}
+canvas{width:100%;height:100%;display:block;touch-action:none}
+.hud-top{
+  position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;
+  pointer-events:none;gap:8px;
+}
+.badge{
+  background:rgba(6,14,26,0.82);border:1px solid rgba(95,208,220,0.35);border-radius:8px;
+  padding:6px 10px;font-size:11.5px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--txt);
+}
+.badge strong{color:var(--gold)}
+.landfall-banner{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  background:rgba(7,19,32,0.93);border:2px solid var(--emerald);border-radius:14px;
+  padding:16px 22px;text-align:center;display:none;pointer-events:auto;z-index:10;max-width:90%;
+}
+.landfall-banner h2{margin:0 0 6px;font-size:18px;color:var(--emerald)}
+.landfall-banner p{margin:0 0 10px;font-size:13px;color:var(--txt)}
+.side{display:flex;flex-direction:column;gap:8px;min-height:0;overflow-y:auto}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;flex-shrink:0}
+.card-title{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gold);margin:0}
+.voyage-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.v-btn{background:#0e1d31;color:var(--txt);border:1px solid var(--border);border-radius:8px;padding:7px 8px;text-align:left;cursor:pointer;font-size:12px;min-height:42px}
+.v-btn small{display:block;font-size:10px;color:var(--muted);margin-top:2px}
+.v-btn.active{background:#18324c;border-color:var(--gold)}
+.telemetry-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-family:ui-monospace,Consolas,monospace}
+.t-cell{background:#081322;border:1px solid #152a40;border-radius:7px;padding:6px 8px}
+.t-cell span{display:block;font-size:10px;color:var(--muted)}
+.t-cell b{font-size:13px;color:var(--txt)}
+.t-cell.accent b{color:var(--cyan)}
+.t-cell.gold b{color:var(--gold)}
+.helm-row{display:grid;grid-template-columns:1fr 0.85fr 1fr;gap:6px}
+.helm-btn{background:#132a43;color:var(--txt);border:1px solid #2b4e74;border-radius:9px;min-height:46px;font-weight:700;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.helm-btn.holding,.helm-btn:active{background:#234e78;border-color:var(--gold);color:var(--gold)}
+.mode-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.m-btn{background:#0f2035;color:var(--txt);border:1px solid var(--border);border-radius:8px;padding:7px 4px;font-size:11px;font-weight:600;cursor:pointer;min-height:38px}
+.m-btn.active{background:#153b37;border-color:var(--emerald);color:var(--emerald)}
+.m-btn.comp.active{background:#3a1920;border-color:var(--red);color:#ff948f}
+.attitude-wrap{display:flex;align-items:center;gap:10px}
+#attCanvas{width:74px;height:74px;border-radius:50%;background:#060e1a;border:1px solid var(--border);flex-shrink:0}
+.meter-bars{flex:1;display:flex;flex-direction:column;gap:6px;font-size:11px}
+.bar-row{display:flex;flex-direction:column;gap:2px}
+.bar-track{height:6px;background:#07101c;border-radius:4px;overflow:hidden;border:1px solid #162940}
+.bar-fill{height:100%;width:0%;background:var(--cyan);transition:width 0.08s linear}
+.bar-fill.gold{background:var(--gold)}
+
+/* Scientific exposition & stick-chart plates below the interactive simulator */
+.notes{max-width:1240px;margin:18px auto 40px;padding:0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
+.note-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px}
+.note-card h2{margin:0 0 8px;font-size:15px;color:var(--gold);letter-spacing:0.6px}
+.note-card p,.note-card li{font-size:13.5px;line-height:1.55;color:#cde0f2}
+.note-card ul{margin:6px 0 0;padding-left:18px}
+.chart-embed{grid-column:1 / -1;background:#07111e;border:1px solid var(--border);border-radius:12px;padding:14px}
+.chart-embed img{width:100%;height:auto;border-radius:8px;display:block}
+footer.foot{text-align:center;padding:18px 14px 28px;color:var(--muted);font-size:13px;border-top:1px solid var(--border)}
+footer.foot a{color:var(--gold);text-decoration:none}
+
+@media (max-height:460px) and (orientation:landscape){
+  main.cockpit{height:calc(100dvh - 40px);min-height:0;grid-template-columns:minmax(0,1fr) 268px;gap:6px;padding:6px}
+  header.topbar{height:40px}
+  .brand .sub{display:none}
+  .v-btn small{display:none}
+}
+@media (max-width:740px) and (orientation:portrait){
+  header.topbar{height:auto;min-height:42px;flex-wrap:wrap;padding:6px 10px;gap:6px}
+  .brand .sub{display:none}
+  .top-btns{gap:4px;flex-wrap:wrap}
+  .pill{padding:4px 8px;font-size:11px;min-height:28px}
+  main.cockpit{height:auto;min-height:0;max-height:none;grid-template-columns:1fr;padding:8px;gap:8px}
+  .stage-wrap{height:44vh;min-height:275px;max-height:410px;flex-shrink:0}
+  .side{overflow:visible}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <h1>REBBELIB</h1>
+    <span class="sub">Day 78 - Navigating Unseen Atolls by Ocean Swell</span>
+  </div>
+  <div class="top-btns">
+    <button id="btnObs" class="pill">Observatory</button>
+    <button id="btnChart" class="pill active">Stick Chart</button>
+    <button id="btnAudio" class="pill">Sound Off</button>
+    <button id="btnReset" class="pill">Reset</button>
+    <a href="../" class="pill">Index</a>
+  </div>
+</header>
+
+<main class="cockpit">
+  <section class="stage-wrap">
+    <canvas id="glCanvas" width="960" height="720"></canvas>
+    <div class="hud-top">
+      <div class="badge" id="voyageHud"><strong>I. Mattang</strong> - Leeward Booj</div>
+      <div class="badge" id="driftHud">Current: <strong>0.0, -1.65 m/s</strong></div>
+    </div>
+    <div id="landfallBanner" class="landfall-banner">
+      <h2 id="lfTitle">Landfall Reached!</h2>
+      <p id="lfMsg">Arrived cleanly off the coral reef pass by swell reading alone.</p>
+      <button id="btnNextVoyage" class="pill active">Next Voyage</button>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="card">
+      <div class="card-title">Helm & Wayfinding Mode</div>
+      <div class="mode-row">
+        <button id="modeManual" class="m-btn active">Manual Helm</button>
+        <button id="modeBlind" class="m-btn">Blind AI</button>
+        <button id="modeCompass" class="m-btn comp">Compass Only</button>
+      </div>
+      <div class="helm-row">
+        <button id="btnPort" class="helm-btn">&#9664; PORT</button>
+        <button id="btnHeave" class="helm-btn">HEAVE</button>
+        <button id="btnStbd" class="helm-btn">STBD &#9654;</button>
+      </div>
+    </div>
+
+    <div class="card" id="telemetryCard" data-voyage="1" data-status="loading">
+      <div class="card-title">Hull Sensations (Zero GPS)</div>
+      <div class="attitude-wrap">
+        <canvas id="attCanvas" width="148" height="148"></canvas>
+        <div class="meter-bars">
+          <div class="bar-row">
+            <span>Crossing Swell K: <b id="valK">0.00</b></span>
+            <div class="bar-track"><div id="barK" class="bar-fill gold"></div></div>
+          </div>
+          <div class="bar-row">
+            <span>Reef Backwash S: <b id="valS">0.00</b></span>
+            <div class="bar-track"><div id="barS" class="bar-fill"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="telemetry-grid">
+        <div class="t-cell"><span>Heading / Spd</span><b id="valHdg">24° / 6.3</b></div>
+        <div class="t-cell accent"><span>Sounding Depth</span><b id="valDepth">300 m</b></div>
+        <div class="t-cell"><span>Elapsed</span><b id="valTime">0 s</b></div>
+        <div class="t-cell gold"><span>Pilot State</span><b id="valMode">Scan</b></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Voyage Select</div>
+      <div class="voyage-grid">
+        <button class="v-btn active" data-v="0">I. Mattang<small>Leeward Booj</small></button>
+        <button class="v-btn" data-v="1">II. Kailib<small>Upwind Backwash</small></button>
+        <button class="v-btn" data-v="2">III. Medo<small>Twin-Atoll Dilep</small></button>
+        <button class="v-btn" data-v="3">IV. Rebbelib<small>4-Atoll Ratak (1:6)</small></button>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<section class="notes">
+  <article class="note-card">
+    <h2>1. Hyperbolic Mild-Slope Ocean PDE</h2>
+    <p>Each basin solves a 1024x1024 Copeland/Berkhoff hyperbolic mild-slope equation with exact water-wave dispersion, discrete Yee wavenumber matching, sub-cell cut-cell coral reef apertures, and partial reef reflection.</p>
+    <ul>
+      <li>Homma (1950) analytical shoal complex L2 error: 1.10% (amplitude L2 0.71%, lee focus 0.62%).</li>
+      <li>Snell refraction (300 m to 16 m shelf): 0.45 deg angle error, 0.90% shoaling error.</li>
+      <li>Empty-ocean PML reflection residual: 1.38e-6; Rust CPU vs GPU 64-bit parity: 4.22e-15.</li>
+    </ul>
+  </article>
+  <article class="note-card">
+    <h2>2. Strictly Blind Wave Piloting</h2>
+    <p>In Blind AI mode, the shared Rust WASM navigator never receives atoll coordinates or ocean current drift vectors. It reads only hull wave-crossing isotropy K, windward reef backwash S, lee wave attenuation, and sounding depth.</p>
+    <ul>
+      <li>Solves 4/4 unseen voyages and 19/20 (95%) heading-perturbed trials (+/- 8 deg jitter).</li>
+      <li>Leeward Booj crest contrast: 15.8x open sea; Windward Kailib backwash contrast: 11.8x.</li>
+      <li>Compass-only negative control drifts past target reef passes by 762 m, 796 m, 1049 m, and 942 m.</li>
+    </ul>
+  </article>
+  <article class="note-card">
+    <h2>3. How to Sail Manually</h2>
+    <p>Use A/D, Left/Right arrows, drag horizontally across the ocean view, or hold the PORT / STBD buttons. Watch the Crossing Swell K and Reef Backwash S gauges while skimming the mist horizon, or toggle Observatory to study the full 16.64 km interference wavefield.</p>
+    <p><a class="pill" href="rebbelib_chart.svg" target="_blank" rel="noopener">Open Full SVG Stick Chart</a></p>
+  </article>
+  <figure class="chart-embed">
+    <img src="rebbelib_chart.svg" alt="Compiled Marshallese coconut-midrib stick charts for Voyages I through IV">
+  </figure>
+</section>
+
+<footer class="foot">
+  Part of <a href="../">The Daily Fable</a> - Day 78 (REBBELIB)
+</footer>
+
+<script>
+(() => {
+  'use strict';
+
+  const safeStorage = {
+    get(k) { try { return window.localStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { window.localStorage.setItem(k, v); } catch {} }
+  };
+
+  let wasm = null;
+  let meta = null;
+  let chartsData = null;
+  let bundleBytes = null;
+  let gl = null;
+  let prog = null;
+  let ctx2d = null;
+  let texFields = [];
+  let texPsis = [];
+
+  const glCanvas = document.getElementById('glCanvas');
+  const attCanvas = document.getElementById('attCanvas');
+  const attCtx = attCanvas.getContext('2d');
+  const telemetryCard = document.getElementById('telemetryCard');
+
+  let curVoyage = 0;
+  let mode = 'manual';
+  let observatory = false;
+  let showChart = true;
+  let audioOn = false;
+  let soundInitialized = false;
+  let actx = null;
+  let surfGain = null;
+  let chimeNextT = 0;
+
+  let steerHold = 0;
+  let heaveHold = false;
+  let pathTrail = [];
+  let uLocs = {};
+  let cpuCanoeFields = [];
+
+  function initAudio() {
+    if (soundInitialized) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      actx = new AC();
+      const buf = actx.createBuffer(1, actx.sampleRate * 2, actx.sampleRate);
+      const d = buf.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < d.length; i++) {
+        const w = Math.random() * 2 - 1;
+        last = (last + 0.04 * w) / 1.04;
+        d[i] = w * 0.25 + last * 1.4;
+      }
+      const src = actx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      const hpf = actx.createBiquadFilter();
+      hpf.type = 'highpass';
+      hpf.frequency.value = 140;
+      const lpf = actx.createBiquadFilter();
+      lpf.type = 'lowpass';
+      lpf.frequency.value = 680;
+      surfGain = actx.createGain();
+      surfGain.gain.value = 0.0;
+      src.connect(hpf);
+      hpf.connect(lpf);
+      lpf.connect(surfGain);
+      surfGain.connect(actx.destination);
+      src.start();
+      soundInitialized = true;
+    } catch {}
+  }
+
+  function triggerChime(freq, vol) {
+    if (!actx || !audioOn || actx.state !== 'running') return;
+    const now = actx.currentTime;
+    const osc = actx.createOscillator();
+    const g = actx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(vol, now + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 1.4);
+    osc.connect(g);
+    g.connect(actx.destination);
+    osc.start(now);
+    osc.stop(now + 1.45);
+  }
+
+  const VS = `#version 300 es
+  in vec2 aPos;
+  out vec2 vUv;
+  void main(){ vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }`;
+
+  const FS = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  out vec4 fragColor;
+  uniform sampler2D uFieldA;
+  uniform sampler2D uPsi0;
+  uniform sampler2D uPsi1;
+  uniform sampler2D uPsi2;
+  uniform vec2 uRes;
+  uniform float uTime;
+  uniform float uHalfM;
+  uniform vec2 uBoat;
+  uniform float uObs;
+  uniform int uNumSwells;
+  uniform vec4 uSwell0;
+  uniform vec4 uSwell1;
+  uniform vec4 uSwell2;
+
+  float sampleEta(vec2 uv, vec2 wPos) {
+    float eta = 0.0;
+    vec2 p0 = (texture(uPsi0, uv).rg * 2.0 - 1.0) * 3.5;
+    float ph0 = dot(uSwell0.xy, wPos) - uSwell0.z * uTime;
+    eta += p0.x * cos(ph0) - p0.y * sin(ph0);
+    if (uNumSwells > 1) {
+      vec2 p1 = (texture(uPsi1, uv).rg * 2.0 - 1.0) * 3.5;
+      float ph1 = dot(uSwell1.xy, wPos) - uSwell1.z * uTime;
+      eta += p1.x * cos(ph1) - p1.y * sin(ph1);
+    }
+    if (uNumSwells > 2) {
+      vec2 p2 = (texture(uPsi2, uv).rg * 2.0 - 1.0) * 3.5;
+      float ph2 = dot(uSwell2.xy, wPos) - uSwell2.z * uTime;
+      eta += p2.x * cos(ph2) - p2.y * sin(ph2);
+    }
+    return eta;
+  }
+
+  void main(){
+    float aspect = uRes.x / max(uRes.y, 1.0);
+    vec2 p = vUv * 2.0 - 1.0;
+    if (aspect >= 1.0) p.x *= aspect; else p.y /= aspect;
+    vec2 world = mix(uBoat + p * 2600.0, p * (uHalfM * 0.99), uObs);
+    vec2 uvRaw = world / (2.0 * uHalfM) + 0.5;
+    float inBox = smoothstep(-0.02, 0.01, uvRaw.x) * smoothstep(1.02, 0.99, uvRaw.x)
+                * smoothstep(-0.02, 0.01, uvRaw.y) * smoothstep(1.02, 0.99, uvRaw.y);
+    vec2 uv = clamp(uvRaw, 0.0, 1.0);
+    vec4 fld = texture(uFieldA, uv);
+    float K = fld.r * inBox, S = fld.g * inBox, depthN = mix(1.0, fld.b, inBox), dry = step(0.45, fld.a) * inBox;
+    float eps = mix(22.0, 45.0, uObs);
+    vec2 du = vec2(eps / (2.0 * uHalfM), 0.0);
+    vec2 dv = vec2(0.0, eps / (2.0 * uHalfM));
+    float eC = sampleEta(uv, world) * (0.55 + 0.45 * inBox);
+    float eX = sampleEta(clamp(uv + du, 0.0, 1.0), world + vec2(eps, 0.0)) * (0.55 + 0.45 * inBox);
+    float eY = sampleEta(clamp(uv + dv, 0.0, 1.0), world + vec2(0.0, eps)) * (0.55 + 0.45 * inBox);
+    vec3 nrm = normalize(vec3((eC - eX) * 0.25, (eC - eY) * 0.25, 1.0));
+    float fres = 0.03 + 0.97 * pow(clamp(1.0 - nrm.z, 0.0, 1.0), 3.4);
+    float spec = pow(clamp(dot(nrm, normalize(vec3(0.45, 0.52, 0.72))), 0.0, 1.0), 28.0);
+    float ridgeBoost = mix(0.24, 1.0, uObs);
+    vec3 sea = vec3(0.016, 0.055, 0.115) + fres * vec3(0.14, 0.25, 0.36) + spec * vec3(0.55, 0.45, 0.30)
+             + eC * vec3(0.04, 0.07, 0.09) + ridgeBoost * (pow(K, 0.85) * vec3(0.52, 0.44, 0.18) + pow(S, 0.88) * vec3(0.14, 0.46, 0.56));
+    float lag = smoothstep(0.55, 0.04, depthN) * (1.0 - dry);
+    sea = mix(sea, vec3(0.07, 0.36, 0.45), lag * 0.85);
+    vec3 col = mix(sea, vec3(0.84, 0.74, 0.54), dry);
+    float dBoat = length(world - uBoat);
+    float mist = mix(smoothstep(850.0, 2200.0, dBoat), 0.0, uObs);
+    col = mix(col, vec3(0.024, 0.052, 0.094), mist * 0.92);
+    fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+  }`;
+
+  function compileShader(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  }
+
+  function initWebGL() {
+    gl = glCanvas.getContext('webgl2', { antialias: true, preserveDrawingBuffer: true });
+    if (!gl) { ctx2d = glCanvas.getContext('2d'); return; }
+    prog = gl.createProgram();
+    gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, VS));
+    gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, FS));
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+    const vbo = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'aPos');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    for (const u of ['uFieldA','uPsi0','uPsi1','uPsi2','uRes','uTime','uHalfM','uBoat','uObs','uNumSwells','uSwell0','uSwell1','uSwell2']) {
+      uLocs[u] = gl.getUniformLocation(prog, u);
+    }
+  }
+
+  function buildTexturesFromBundle() {
+    if (!meta || !bundleBytes) return;
+    const gn = meta.grid_n, n2 = gn * gn, dv = new DataView(bundleBytes), u8 = new Uint8Array(bundleBytes), scale = meta.phi_scale;
+    for (let vi = 0; vi < meta.voyages.length; vi++) {
+      const v = meta.voyages[vi];
+      let cur = v.bundle_offset;
+      const rgbaA = new Uint8Array(n2 * 4);
+      const offH = cur; cur += n2 * 2;
+      const offDry = cur; cur += n2;
+      const offK = cur; cur += n2;
+      const offS = cur; cur += n2;
+      cur += n2;
+      for (let i = 0; i < n2; i++) {
+        rgbaA[i * 4 + 0] = u8[offK + i];
+        rgbaA[i * 4 + 1] = u8[offS + i];
+        rgbaA[i * 4 + 2] = Math.min(255, Math.round((dv.getUint16(offH + i * 2, true) / 65535.0) * 255));
+        rgbaA[i * 4 + 3] = u8[offDry + i] ? 255 : 0;
+      }
+      const fbCanvas = document.createElement('canvas');
+      fbCanvas.width = gn; fbCanvas.height = gn;
+      const fctx = fbCanvas.getContext('2d');
+      const img = fctx.createImageData(gn, gn);
+      for (let gy = 0; gy < gn; gy++) {
+        for (let gx = 0; gx < gn; gx++) {
+          const si = (gn - 1 - gy) * gn + gx;
+          const di = (gy * gn + gx) * 4;
+          const kVal = rgbaA[si * 4 + 0] / 255, sVal = rgbaA[si * 4 + 1] / 255;
+          if (rgbaA[si * 4 + 3] > 0) { img.data[di]=212; img.data[di+1]=188; img.data[di+2]=138; }
+          else { img.data[di]=Math.min(255,Math.round(10+185*kVal+50*sVal)); img.data[di+1]=Math.min(255,Math.round(28+165*kVal+140*sVal)); img.data[di+2]=Math.min(255,Math.round(52+80*kVal+175*sVal)); }
+          img.data[di + 3] = 255;
+        }
+      }
+      fctx.putImageData(img, 0, 0);
+      cpuCanoeFields.push(fbCanvas);
+      if (!gl) { cur += v.swells.length * n2 * 4; continue; }
+
+      const tA = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tA);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gn, gn, 0, gl.RGBA, gl.UNSIGNED_BYTE, rgbaA);
+      texFields.push(tA);
+
+      const psis = [];
+      for (let m = 0; m < v.swells.length; m++) {
+        const reOff = cur; cur += n2 * 2;
+        const imOff = cur; cur += n2 * 2;
+        const pData = new Uint8Array(n2 * 4);
+        for (let i = 0; i < n2; i++) {
+          const r = dv.getInt16(reOff + i * 2, true) / scale, im = dv.getInt16(imOff + i * 2, true) / scale;
+          pData[i * 4 + 0] = Math.max(0, Math.min(255, Math.round((r / 3.5 * 0.5 + 0.5) * 255)));
+          pData[i * 4 + 1] = Math.max(0, Math.min(255, Math.round((im / 3.5 * 0.5 + 0.5) * 255)));
+          pData[i * 4 + 2] = 0; pData[i * 4 + 3] = 255;
+        }
+        const tP = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tP);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gn, gn, 0, gl.RGBA, gl.UNSIGNED_BYTE, pData);
+        psis.push(tP);
+      }
+      texPsis.push(psis);
+    }
+  }
+
+  const hudCanvas = document.createElement('canvas');
+  hudCanvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;';
+  glCanvas.parentElement.appendChild(hudCanvas);
+  const hudCtx = hudCanvas.getContext('2d');
+
+  function worldToScreen(xm, ym, bx, by, w, h) {
+    const aspect = w / Math.max(h, 1);
+    let nx = observatory ? xm / (meta.half_extent_m * 0.99) : (xm - bx) / 2600.0;
+    let ny = observatory ? ym / (meta.half_extent_m * 0.99) : (ym - by) / 2600.0;
+    if (aspect >= 1.0) nx /= aspect; else ny *= aspect;
+    return [w * (0.5 + 0.5 * nx), h * (0.5 - 0.5 * ny)];
+  }
+
+  function drawHudAndCanoe(bx, by, hdgDeg, kVal, sVal, swellDeg) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = glCanvas.getBoundingClientRect();
+    const w = Math.max(300, Math.round(rect.width * dpr));
+    const h = Math.max(200, Math.round(rect.height * dpr));
+    if (glCanvas.width !== w || glCanvas.height !== h) {
+      glCanvas.width = w; glCanvas.height = h;
+      hudCanvas.width = w; hudCanvas.height = h;
+    }
+    const c = hudCtx;
+    c.clearRect(0, 0, w, h);
+
+    if (showChart && chartsData && chartsData.charts[curVoyage]) {
+      const ch = chartsData.charts[curVoyage];
+      c.save();
+      c.globalAlpha = observatory ? 0.72 : 0.34;
+      for (const rib of ch.ribs) {
+        if (rib.points.length < 2) continue;
+        c.beginPath();
+        rib.points.forEach((pt, idx) => {
+          const [sx, sy] = observatory
+            ? worldToScreen(pt[0], pt[1], bx, by, w, h)
+            : [w - 135 * dpr + (pt[0] / meta.half_extent_m) * 105 * dpr, h - 120 * dpr - (pt[1] / meta.half_extent_m) * 105 * dpr];
+          if (idx === 0) c.moveTo(sx, sy); else c.lineTo(sx, sy);
+        });
+        c.strokeStyle = rib.kind === 'dilep' ? '#f3c373' : (rib.kind === 'kailib' ? '#62d8e0' : '#d2a872');
+        c.lineWidth = (rib.kind === 'dilep' ? 2.8 : 2.0) * dpr;
+        c.stroke();
+      }
+      if (!observatory) {
+        c.strokeStyle = 'rgba(234,183,98,0.45)'; c.lineWidth = 1.2 * dpr;
+        c.strokeRect(w - 245 * dpr, h - 230 * dpr, 220 * dpr, 220 * dpr);
+        for (const cw of ch.cowries) {
+          c.fillStyle = '#f6ecd8';
+          c.beginPath();
+          c.arc(w - 135 * dpr + (cw.x_m / meta.half_extent_m) * 105 * dpr, h - 120 * dpr - (cw.y_m / meta.half_extent_m) * 105 * dpr, 4 * dpr, 0, Math.PI * 2);
+          c.fill();
+        }
+      }
+      c.restore();
+    }
+
+    if (pathTrail.length > 1) {
+      c.beginPath();
+      pathTrail.forEach((pt, i) => {
+        const [sx, sy] = worldToScreen(pt[0], pt[1], bx, by, w, h);
+        if (i === 0) c.moveTo(sx, sy); else c.lineTo(sx, sy);
+      });
+      c.strokeStyle = mode === 'compass' ? '#ef5d58' : '#4ae88a';
+      c.lineWidth = 2.6 * dpr;
+      c.stroke();
+    }
+
+    const [cx, cy] = worldToScreen(bx, by, bx, by, w, h);
+    const rad = hdgDeg * Math.PI / 180;
+    const swRad = swellDeg * Math.PI / 180;
+    c.save();
+    c.translate(cx, cy);
+    c.save();
+    c.rotate(-swRad);
+    c.strokeStyle = `rgba(95, 208, 220, ${0.28 + 0.55 * Math.min(1, kVal + sVal)})`;
+    c.lineWidth = 1.6 * dpr;
+    c.beginPath();
+    c.ellipse(0, 0, 28 * dpr, (28 - 14 * (1 - Math.min(1, kVal))) * dpr, 0, 0, Math.PI * 2);
+    c.stroke();
+    c.restore();
+
+    c.rotate(-rad);
+    const sScale = dpr * (observatory ? 0.85 : 1.15);
+    c.strokeStyle = '#d9b078'; c.lineWidth = 2.2 * sScale;
+    c.beginPath();
+    c.moveTo(-6 * sScale, 0); c.lineTo(-6 * sScale, 13 * sScale);
+    c.moveTo(6 * sScale, 0); c.lineTo(6 * sScale, 13 * sScale);
+    c.stroke();
+    c.fillStyle = '#c89b62';
+    c.beginPath(); c.ellipse(0, 14 * sScale, 12 * sScale, 2.5 * sScale, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#8b4e29'; c.strokeStyle = '#f8e6c6'; c.lineWidth = 1.3 * sScale;
+    c.beginPath(); c.ellipse(0, 0, 17 * sScale, 3.8 * sScale, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.fillStyle = '#f4dec0';
+    c.beginPath(); c.moveTo(10 * sScale, 0); c.lineTo(-8 * sScale, -7 * sScale); c.lineTo(-8 * sScale, 2 * sScale); c.closePath(); c.fill();
+    c.restore();
+  }
+
+  function drawAttitude(pitchDeg, rollDeg) {
+    const c = attCtx, w = attCanvas.width, h = attCanvas.height, r = w * 0.44;
+    c.clearRect(0, 0, w, h);
+    c.save(); c.translate(w / 2, h / 2);
+    c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.clip();
+    c.fillStyle = '#091829'; c.fillRect(-r, -r, 2*r, 2*r);
+    c.save(); c.rotate(-rollDeg * Math.PI / 180);
+    const py = Math.max(-r * 0.65, Math.min(r * 0.65, pitchDeg * 3.0));
+    c.fillStyle = '#14385c'; c.fillRect(-r * 1.4, py, r * 2.8, r * 1.8);
+    c.strokeStyle = '#5fd0dc'; c.lineWidth = 2.5;
+    c.beginPath(); c.moveTo(-r * 1.3, py); c.lineTo(r * 1.3, py); c.stroke();
+    c.restore();
+    c.strokeStyle = '#eab762'; c.lineWidth = 2.5;
+    c.beginPath(); c.moveTo(-12, 0); c.lineTo(12, 0); c.moveTo(0, -12); c.lineTo(0, 4); c.stroke();
+    c.restore();
+    c.strokeStyle = '#2c4d70'; c.lineWidth = 2;
+    c.beginPath(); c.arc(w / 2, h / 2, r, 0, Math.PI * 2); c.stroke();
+  }
+
+  function selectVoyage(idx) {
+    curVoyage = idx;
+    if (wasm) wasm.rebbelib_select_voyage(idx);
+    const v = meta.voyages[idx];
+    pathTrail = [[v.start_xy[0], v.start_xy[1]]];
+    document.querySelectorAll('.v-btn').forEach((b, bi) => b.classList.toggle('active', bi === idx));
+    document.getElementById('voyageHud').innerHTML = `<strong>${v.title}</strong> - ${v.subtitle.split('.')[0]}`;
+    document.getElementById('driftHud').innerHTML = `Current: <strong>${v.current_xy[0].toFixed(2)}, ${v.current_xy[1].toFixed(2)} m/s</strong>`;
+    document.getElementById('landfallBanner').style.display = 'none';
+    telemetryCard.dataset.voyage = String(idx + 1);
+    telemetryCard.dataset.status = 'sailing';
+    safeStorage.set('rebbelib_voyage', String(idx));
+  }
+
+  function setMode(m) {
+    mode = m;
+    document.getElementById('modeManual').classList.toggle('active', m === 'manual');
+    document.getElementById('modeBlind').classList.toggle('active', m === 'blind');
+    document.getElementById('modeCompass').classList.toggle('active', m === 'compass');
+    if (wasm) wasm.rebbelib_set_autopilot(m === 'manual' ? 0 : 1, m === 'compass' ? 1 : 0);
+  }
+
+  function bindControls() {
+    document.querySelectorAll('.v-btn').forEach((b) => b.addEventListener('click', () => selectVoyage(parseInt(b.dataset.v, 10))));
+    document.getElementById('modeManual').addEventListener('click', () => setMode('manual'));
+    document.getElementById('modeBlind').addEventListener('click', () => setMode('blind'));
+    document.getElementById('modeCompass').addEventListener('click', () => setMode('compass'));
+    document.getElementById('btnObs').addEventListener('click', (e) => { observatory = !observatory; e.currentTarget.classList.toggle('active', observatory); });
+    document.getElementById('btnChart').addEventListener('click', (e) => { showChart = !showChart; e.currentTarget.classList.toggle('active', showChart); });
+    document.getElementById('btnReset').addEventListener('click', () => selectVoyage(curVoyage));
+    document.getElementById('btnNextVoyage').addEventListener('click', () => selectVoyage((curVoyage + 1) % 4));
+    document.getElementById('btnAudio').addEventListener('click', (e) => {
+      initAudio(); audioOn = !audioOn;
+      if (actx && audioOn && actx.state === 'suspended') actx.resume();
+      e.currentTarget.classList.toggle('active', audioOn);
+      e.currentTarget.textContent = audioOn ? 'Sound On' : 'Sound Off';
+      if (surfGain && !audioOn) surfGain.gain.value = 0.0;
+    });
+
+    const holdBtn = (id, dir) => {
+      const el = document.getElementById(id);
+      const start = (ev) => { ev.preventDefault(); setMode('manual'); steerHold = dir; el.classList.add('holding'); };
+      const stop = () => { if (steerHold === dir) steerHold = 0; el.classList.remove('holding'); };
+      el.addEventListener('pointerdown', start); el.addEventListener('pointerup', stop);
+      el.addEventListener('pointerleave', stop); el.addEventListener('pointercancel', stop);
+    };
+    holdBtn('btnPort', 1); holdBtn('btnStbd', -1);
+
+    const hv = document.getElementById('btnHeave');
+    hv.addEventListener('pointerdown', (e) => { e.preventDefault(); heaveHold = true; hv.classList.add('holding'); });
+    hv.addEventListener('pointerup', () => { heaveHold = false; hv.classList.remove('holding'); });
+    hv.addEventListener('pointerleave', () => { heaveHold = false; hv.classList.remove('holding'); });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { setMode('manual'); steerHold = 1; }
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { setMode('manual'); steerHold = -1; }
+      if (e.key === ' ') heaveHold = true;
+    });
+    window.addEventListener('keyup', (e) => {
+      if (['ArrowLeft','a','A','ArrowRight','d','D'].includes(e.key)) steerHold = 0;
+      if (e.key === ' ') heaveHold = false;
+    });
+
+    let dragX = null;
+    glCanvas.addEventListener('pointerdown', (e) => { dragX = e.clientX; glCanvas.setPointerCapture(e.pointerId); });
+    glCanvas.addEventListener('pointermove', (e) => {
+      if (dragX === null) return;
+      const dx = e.clientX - dragX;
+      if (Math.abs(dx) > 6) { setMode('manual'); steerHold = Math.max(-1, Math.min(1, -dx / 55)); }
+    });
+    glCanvas.addEventListener('pointerup', () => { dragX = null; steerHold = 0; });
+    glCanvas.addEventListener('pointercancel', () => { dragX = null; steerHold = 0; });
+  }
+
+  let lastTs = 0;
+  function frame(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    if (wasm && meta) {
+      const hit = wasm.rebbelib_step(dt, steerHold, heaveHold ? 1 : 0);
+      const bx = wasm.rebbelib_get_x(), by = wasm.rebbelib_get_y();
+      const hdg = wasm.rebbelib_get_heading_deg(), spd = wasm.rebbelib_get_speed();
+      const pitch = wasm.rebbelib_get_pitch_deg(), roll = wasm.rebbelib_get_roll_deg();
+      const k = wasm.rebbelib_get_crossing_k(), s = wasm.rebbelib_get_backwash_s();
+      const depth = wasm.rebbelib_get_depth(), elapsed = wasm.rebbelib_get_elapsed();
+      const swellDeg = wasm.rebbelib_get_swell_axis_deg(), pMode = wasm.rebbelib_get_pilot_mode();
+      const dist = wasm.rebbelib_get_target_dist_m();
+
+      const lastP = pathTrail[pathTrail.length - 1];
+      if (!lastP || Math.hypot(bx - lastP[0], by - lastP[1]) > 55) {
+        pathTrail.push([bx, by]); if (pathTrail.length > 900) pathTrail.shift();
+      }
+
+      if (gl && prog && texFields[curVoyage]) {
+        gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+        gl.useProgram(prog);
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texFields[curVoyage]);
+        gl.uniform1i(uLocs.uFieldA, 0);
+        const ps = texPsis[curVoyage];
+        for (let m = 0; m < 3; m++) {
+          gl.activeTexture(gl.TEXTURE1 + m); gl.bindTexture(gl.TEXTURE_2D, ps[Math.min(m, ps.length - 1)]);
+          gl.uniform1i(uLocs['uPsi' + m], 1 + m);
+        }
+        const v = meta.voyages[curVoyage];
+        gl.uniform2f(uLocs.uRes, glCanvas.width, glCanvas.height);
+        gl.uniform1f(uLocs.uTime, elapsed * 0.22);
+        gl.uniform1f(uLocs.uHalfM, meta.half_extent_m);
+        gl.uniform2f(uLocs.uBoat, bx, by);
+        gl.uniform1f(uLocs.uObs, observatory ? 1.0 : 0.0);
+        gl.uniform1i(uLocs.uNumSwells, v.swells.length);
+        for (let m = 0; m < 3; m++) {
+          const sw = v.swells[Math.min(m, v.swells.length - 1)];
+          const w = 2 * Math.PI / sw.period_s, k0 = w * w / 9.80665, th = sw.dir_deg * Math.PI / 180;
+          gl.uniform4f(uLocs['uSwell' + m], k0 * Math.cos(th), k0 * Math.sin(th), w, 1.0);
+        }
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      } else if (ctx2d && cpuCanoeFields[curVoyage]) {
+        const w = glCanvas.width, h = glCanvas.height;
+        ctx2d.fillStyle = '#061222'; ctx2d.fillRect(0, 0, w, h);
+        const src = cpuCanoeFields[curVoyage], side = Math.min(w, h);
+        ctx2d.save(); ctx2d.globalAlpha = observatory ? 1.0 : 0.28;
+        ctx2d.drawImage(src, (w - side) * 0.5, (h - side) * 0.5, side, side); ctx2d.restore();
+      }
+
+      drawHudAndCanoe(bx, by, hdg, k, s, swellDeg);
+      drawAttitude(pitch, roll);
+
+      document.getElementById('valK').textContent = k.toFixed(2);
+      document.getElementById('valS').textContent = s.toFixed(2);
+      document.getElementById('barK').style.width = `${Math.min(100, k * 140)}%`;
+      document.getElementById('barS').style.width = `${Math.min(100, s * 140)}%`;
+      document.getElementById('valHdg').textContent = `${Math.round(((hdg % 360) + 360) % 360)}° / ${spd.toFixed(1)}`;
+      document.getElementById('valDepth').textContent = `${Math.round(depth)} m`;
+      document.getElementById('valTime').textContent = `${Math.round(elapsed)} s`;
+      const modeNames = ['DR Scan', 'Ride K', 'Kailib S', 'Shoal'];
+      document.getElementById('valMode').textContent = mode === 'compass' ? 'Compass' : (mode === 'manual' ? 'Manual' : modeNames[pMode] || 'Scan');
+
+      telemetryCard.dataset.x = bx.toFixed(1);
+      telemetryCard.dataset.y = by.toFixed(1);
+      telemetryCard.dataset.k = k.toFixed(3);
+      telemetryCard.dataset.s = s.toFixed(3);
+      telemetryCard.dataset.depth = depth.toFixed(1);
+      telemetryCard.dataset.dist = dist.toFixed(1);
+      telemetryCard.dataset.mode = mode;
+
+      if (hit === 1 && telemetryCard.dataset.status !== 'landfall') {
+        telemetryCard.dataset.status = 'landfall';
+        const v = meta.voyages[curVoyage];
+        document.getElementById('lfTitle').textContent = `${v.atolls[v.target_idx].name} Sighted!`;
+        document.getElementById('lfMsg').textContent = `Made reef pass landfall in ${Math.round(elapsed)} s using wave physics alone.`;
+        document.getElementById('landfallBanner').style.display = 'block';
+        triggerChime(587.33, 0.14);
+      }
+
+      if (surfGain && audioOn) {
+        surfGain.gain.value = Math.min(0.24, 0.045 + 0.14 * s + 0.08 * k);
+        if (elapsed > chimeNextT && (k > 0.15 || s > 0.20)) {
+          chimeNextT = elapsed + 2.8;
+          const degs = [293.66, 330.37, 440.50, 587.33];
+          triggerChime(degs[Math.floor((k + s) * 10) % degs.length], 0.07);
+        }
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  async function boot() {
+    initWebGL(); bindControls();
+    const [mRes, cRes, bRes, wRes] = await Promise.all([
+      fetch('ocean_meta.json'), fetch('stick_charts.json'), fetch('ocean_bundle.bin'), fetch('rebbelib_core.wasm'),
+    ]);
+    meta = await mRes.json(); chartsData = await cRes.json();
+    bundleBytes = await bRes.arrayBuffer();
+    const inst = await WebAssembly.instantiate(await wRes.arrayBuffer(), {});
+    wasm = inst.instance.exports;
+
+    const u8 = new Uint8Array(bundleBytes);
+    const ptr = wasm.rebbelib_alloc(u8.length);
+    new Uint8Array(wasm.memory.buffer, ptr, u8.length).set(u8);
+    const rc = wasm.rebbelib_load_bundle(ptr, u8.length);
+    wasm.rebbelib_free(ptr, u8.length);
+    if (rc < 1) throw new Error('WASM bundle load failed: ' + rc);
+
+    wasm.rebbelib_set_time_scale(14.0);
+    buildTexturesFromBundle();
+    const savedV = parseInt(safeStorage.get('rebbelib_voyage') || '0', 10);
+    selectVoyage(isFinite(savedV) && savedV >= 0 && savedV < 4 ? savedV : 0);
+    requestAnimationFrame(frame);
+  }
+
+  boot().catch((err) => { telemetryCard.dataset.status = 'error:' + err.message; console.error(err); });
+})();
+</script>
+</body>
+</html>

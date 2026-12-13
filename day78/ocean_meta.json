@@ -1,0 +1,200 @@
+{
+  "grid_n": 208,
+  "half_extent_m": 8310.0,
+  "full_dx_m": 20.0,
+  "full_interior_n": 832,
+  "phi_scale": 8000.0,
+  "carrier_demodulated": true,
+  "voyages": [
+    {
+      "id": 1,
+      "slug": "mattang",
+      "title": "I. Mattang",
+      "subtitle": "One unseen atoll under ENE Rilib swell. Follow the leeward booj silver plume.",
+      "scale_note": "1:1 atoll scale (2.3 km diameter coral rim, 300 m deep ocean floor)",
+      "bundle_offset": 564,
+      "bundle_bytes": 432640,
+      "start_xy": [
+        -5400.0,
+        -2050.0
+      ],
+      "start_heading_deg": 24.5,
+      "target_idx": 0,
+      "current_xy": [
+        0.0,
+        -1.65
+      ],
+      "swells": [
+        {
+          "name": "Rilib",
+          "period_s": 13.0,
+          "dir_deg": 204.0,
+          "amp_m": 1.0
+        }
+      ],
+      "atolls": [
+        {
+          "name": "Bikarej",
+          "cx_m": 2200.0,
+          "cy_m": 1400.0,
+          "radius_m": 1150.0,
+          "rim_half_width_m": 165.0
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "slug": "kailib",
+      "title": "II. Kailib",
+      "subtitle": "Approach from upwind. Feel the windward reef backwash pulse rise ahead of sight.",
+      "scale_note": "1:1 atoll scale, partial coral-reef reflection R ~ 0.42",
+      "bundle_offset": 433204,
+      "bundle_bytes": 432640,
+      "start_xy": [
+        5500.0,
+        2600.0
+      ],
+      "start_heading_deg": 207.5,
+      "target_idx": 0,
+      "current_xy": [
+        -0.6,
+        1.55
+      ],
+      "swells": [
+        {
+          "name": "Rilib",
+          "period_s": 13.0,
+          "dir_deg": 204.0,
+          "amp_m": 1.0
+        }
+      ],
+      "atolls": [
+        {
+          "name": "Likiep",
+          "cx_m": -2200.0,
+          "cy_m": -1400.0,
+          "radius_m": 1220.0,
+          "rim_half_width_m": 175.0
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "slug": "medo",
+      "title": "III. Medo",
+      "subtitle": "Two atolls bridged by an inter-island dilep ridge under a strong equatorial cross-current.",
+      "scale_note": "Majuro-Arno twin-atoll configuration with 2.01 m/s cross-current drift",
+      "bundle_offset": 865844,
+      "bundle_bytes": 605696,
+      "start_xy": [
+        -2800.0,
+        -2700.0
+      ],
+      "start_heading_deg": 44.0,
+      "target_idx": 1,
+      "current_xy": [
+        -1.12,
+        1.12
+      ],
+      "swells": [
+        {
+          "name": "Rilib",
+          "period_s": 13.0,
+          "dir_deg": 204.0,
+          "amp_m": 1.0
+        },
+        {
+          "name": "Bungdokrik",
+          "period_s": 11.5,
+          "dir_deg": 296.0,
+          "amp_m": 0.68
+        }
+      ],
+      "atolls": [
+        {
+          "name": "Majuro",
+          "cx_m": -4200.0,
+          "cy_m": -3700.0,
+          "radius_m": 1080.0,
+          "rim_half_width_m": 160.0
+        },
+        {
+          "name": "Arno",
+          "cx_m": 3800.0,
+          "cy_m": 3300.0,
+          "radius_m": 1180.0,
+          "rim_half_width_m": 170.0
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "slug": "rebbelib",
+      "title": "IV. Rebbelib",
+      "subtitle": "Four-atoll Ratak model (1:6 regional scale) under three crossing Pacific swells.",
+      "scale_note": "Ratak Chain 4-atoll geometry at 1:6 regional scale (16.64 km basin) under Rilib + Bungdokrik + Kaelib",
+      "bundle_offset": 1471540,
+      "bundle_bytes": 778752,
+      "start_xy": [
+        -1800.0,
+        -2400.0
+      ],
+      "start_heading_deg": 47.0,
+      "target_idx": 3,
+      "current_xy": [
+        -1.12,
+        1.12
+      ],
+      "swells": [
+        {
+          "name": "Rilib",
+          "period_s": 13.0,
+          "dir_deg": 204.0,
+          "amp_m": 1.0
+        },
+        {
+          "name": "Bungdokrik",
+          "period_s": 11.5,
+          "dir_deg": 296.0,
+          "amp_m": 0.68
+        },
+        {
+          "name": "Kaelib",
+          "period_s": 10.5,
+          "dir_deg": 118.0,
+          "amp_m": 0.52
+        }
+      ],
+      "atolls": [
+        {
+          "name": "Majuro",
+          "cx_m": -4400.0,
+          "cy_m": -2400.0,
+          "radius_m": 880.0,
+          "rim_half_width_m": 145.0
+        },
+        {
+          "name": "Arno",
+          "cx_m": -1100.0,
+          "cy_m": -4500.0,
+          "radius_m": 940.0,
+          "rim_half_width_m": 150.0
+        },
+        {
+          "name": "Aur",
+          "cx_m": -1800.0,
+          "cy_m": 2900.0,
+          "radius_m": 820.0,
+          "rim_half_width_m": 140.0
+        },
+        {
+          "name": "Maloelap",
+          "cx_m": 4200.0,
+          "cy_m": 4100.0,
+          "radius_m": 960.0,
+          "rim_half_width_m": 155.0
+        }
+      ]
+    }
+  ]
+}
