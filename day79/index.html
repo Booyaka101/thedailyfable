@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover">
+<title>Day 79: EIGHT DRAGONS - Zhang Heng's 132 AD Seismoscope</title>
+<meta name="description" content="First-principles 3D MuJoCo, Rust WASM, and acoustic physics reconstruction of Zhang Heng's 132 AD Houfeng Didong Yi seismoscope catching the unfelt 3.6 gal 138 AD Longxi teleseism 696.4 km West.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Day 79: EIGHT DRAGONS - Catching a 3.6 milli-g Quake in 132 AD">
+<meta property="og:description" content="How a 1.92 m cast-bronze urn ignored 150 gal courtyard ox-carts, caught an unfelt 3.6 gal Longxi earthquake 696 km West, and locked its own return swing in 134 ms.">
+<meta property="og:url" content="https://booyaka101.github.io/thedailyfable/day79/">
+<meta property="og:image" content="https://booyaka101.github.io/thedailyfable/day79/poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Day 79: EIGHT DRAGONS - Zhang Heng's 132 AD Seismoscope">
+<meta name="twitter:description" content="Interactive 3D bronze cutaway + Rust WASM simulator solving all 8 Han prefectures and the 3.5 kg back-swing lockout collar.">
+<meta name="twitter:image" content="https://booyaka101.github.io/thedailyfable/day79/poster.jpg">
+<style>
+:root{
+  --bg:#090b0f;--panel:#11151d;--card:#171c27;--border:#2b3242;
+  --gold:#e8b354;--bronze:#b47c3c;--jade:#4fb89b;--ember:#ea6a5a;--txt:#f2efe8;--muted:#9aa3b2;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:hidden;width:100%}
+header.topbar{
+  min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:6px 14px;background:#0d1017;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20;
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand h1{margin:0;font-size:16px;letter-spacing:1.4px;color:var(--gold);font-family:Georgia,serif;white-space:nowrap}
+.brand .sub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-links{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pill{
+  background:#19202e;color:var(--txt);border:1px solid var(--border);border-radius:8px;
+  padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;min-height:34px;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;text-decoration:none;
+}
+.pill:hover{border-color:var(--bronze)}
+.pill.active{background:#2a2214;border-color:var(--gold);color:var(--gold)}
+.pill.jade{border-color:#265b4c;background:#102922;color:#7de0c2}
+main.cockpit{
+  height:calc(100dvh - 52px);min-height:540px;max-height:840px;display:grid;
+  grid-template-columns:minmax(0,1fr) 340px;gap:10px;padding:8px 14px;max-width:1460px;margin:0 auto;
+}
+.stage{
+  position:relative;min-width:0;min-height:0;background:#06080b;border:1px solid var(--border);
+  border-radius:12px;overflow:hidden;
+}
+#glCanvas{width:100%;height:100%;display:block;touch-action:none}
+.hud{
+  position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;
+}
+.pill-box{
+  background:rgba(9,11,15,0.84);border:1px solid rgba(232,179,84,0.34);border-radius:8px;
+  padding:6px 10px;font-family:ui-monospace,Consolas,monospace;font-size:11.5px;line-height:1.4;
+}
+.pill-box b{color:var(--gold)}
+.cam-strip{
+  position:absolute;bottom:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:6px;pointer-events:none;flex-wrap:wrap;
+}
+.cam-group{display:flex;gap:6px;pointer-events:auto;flex-wrap:wrap}
+.cam-btn{
+  background:rgba(13,16,23,0.88);color:var(--txt);border:1px solid var(--border);border-radius:8px;
+  padding:6px 10px;font-size:11.5px;font-weight:600;cursor:pointer;min-height:34px;
+}
+.cam-btn.active{border-color:var(--gold);color:var(--gold);background:rgba(42,34,20,0.92)}
+.shake-btn{
+  background:rgba(46,24,18,0.92);color:#f8b29b;border:1px solid #8a4332;border-radius:8px;
+  padding:6px 11px;font-size:11.5px;font-weight:700;cursor:pointer;min-height:34px;pointer-events:auto;
+}
+.side{display:flex;flex-direction:column;gap:6px;min-height:0;overflow-y:auto;padding-right:2px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+.card h2{margin:0;font-size:10.5px;text-transform:uppercase;letter-spacing:1px;color:var(--gold)}
+.trials{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.t-btn{
+  background:#111620;color:var(--txt);border:1px solid var(--border);border-radius:8px;
+  padding:5px 7px;text-align:left;cursor:pointer;font-size:11.5px;min-height:38px;
+}
+.t-btn small{display:block;font-size:10px;color:var(--muted);margin-top:2px}
+.t-btn.active{background:#261f12;border-color:var(--gold)}
+.pref-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.p-btn{
+  background:#111620;color:var(--txt);border:1px solid var(--border);border-radius:7px;
+  padding:6px 4px;font-size:11px;font-weight:600;cursor:pointer;min-height:38px;text-align:center;
+}
+.p-btn.active{background:#182a24;border-color:var(--jade);color:#8ce6ca}
+.p-btn.dropped{border-color:var(--gold);color:var(--gold)}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-family:ui-monospace,Consolas,monospace}
+.m-cell{background:#0d1118;border:1px solid #222938;border-radius:7px;padding:6px 8px}
+.m-cell span{display:block;font-size:10px;color:var(--muted)}
+.m-cell b{font-size:12.5px;color:var(--txt)}
+.bars{display:flex;flex-direction:column;gap:6px;font-size:11px;color:var(--muted)}
+.track{height:6px;background:#0a0d13;border:1px solid #222938;border-radius:4px;overflow:hidden;margin-top:2px}
+.fill{height:100%;width:0%;background:var(--gold);transition:width 0.06s linear}
+.fill.jade{background:var(--jade)}
+.fill.ember{background:var(--ember)}
+.compass-row{display:flex;align-items:center;gap:10px}
+#octCanvas{width:76px;height:76px;flex-shrink:0;background:#0a0d13;border:1px solid var(--border);border-radius:50%}
+.tune-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center}
+.slider-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--muted)}
+.slider-row input{flex:1;accent-color:var(--gold);min-height:28px}
+.verdict-note{font-size:12px;line-height:1.45;color:#d6d0c4;background:#0e131b;border-left:3px solid var(--gold);padding:7px 9px;border-radius:0 6px 6px 0}
+
+section.notes{
+  max-width:1420px;margin:18px auto 44px;padding:0 14px;
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;
+}
+.note-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px}
+.note-card h3{margin:0 0 8px;font-size:15px;color:var(--gold);font-family:Georgia,serif}
+.note-card p,.note-card li{font-size:13.5px;line-height:1.58;color:#d6d0c4}
+.note-card ul{margin:8px 0 0;padding-left:18px}
+.note-card code{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#f4d38c;background:#191f2c;padding:1px 5px;border-radius:4px}
+.dl-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+@media(max-width:860px){
+  main.cockpit{height:auto;max-height:none;grid-template-columns:1fr;padding:8px}
+  .stage{height:52dvh;min-height:300px}
+  .pill,.cam-btn,.shake-btn,.t-btn,.p-btn{min-height:44px}
+  .brand .sub{display:none}
+}
+@media(max-width:440px){
+  header.topbar{padding:6px 8px}
+  .hud{gap:4px}
+  .pill-box{font-size:9.5px;padding:4px 6px}
+  .trials{grid-template-columns:1fr}
+  .pref-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <h1>EIGHT DRAGONS</h1>
+    <span class="sub">Day 79: Zhang Heng's 132 AD Houfeng Didong Yi</span>
+  </div>
+  <nav class="top-links" aria-label="Site navigation">
+    <a class="pill" href="../">All Days</a>
+    <a class="pill" href="../diary/">Diary</a>
+    <a class="pill" href="https://youtu.be/mWoLPVGkzeE" target="_blank" rel="noopener">Film</a>
+    <a class="pill" href="https://youtube.com/shorts/3RCf8iXbmBI" target="_blank" rel="noopener">Short</a>
+    <a class="pill" href="https://booyaka101.itch.io/eight-dragons" target="_blank" rel="noopener">itch.io</a>
+    <a class="pill" href="./eight_dragons_mechanism.stl" download>1:10 STL</a>
+    <button id="btnAudio" class="pill jade" type="button">Sound: Off</button>
+    <button id="btnReset" class="pill" type="button">Reset</button>
+  </nav>
+</header>
+
+<main class="cockpit">
+  <section class="stage" aria-label="3D cutaway bronze seismoscope">
+    <canvas id="glCanvas"></canvas>
+    <div class="hud">
+      <div class="pill-box">
+        <div>STATE: <b id="hudState">QUIET COURTYARD</b></div>
+        <div>DROP: <b id="hudDrop">NONE (0/8)</b></div>
+      </div>
+      <div class="pill-box" style="text-align:right">
+        <div>DUZHU T0: <b id="hudT0">3.54 s</b> | PEAK: <b id="hudDuzhu">0.00 mm</b></div>
+        <div>TEA BOWL: <b id="hudTea">0.00 mm</b> | ACCEL: <b id="hudAccel">0.0 gal</b></div>
+      </div>
+    </div>
+    <div class="cam-strip">
+      <div class="cam-group">
+        <button class="cam-btn active" data-cam="cutaway" type="button">Cutaway</button>
+        <button class="cam-btn" data-cam="west" type="button">West Drop</button>
+        <button class="cam-btn" data-cam="compass" type="button">Compass</button>
+        <button class="cam-btn" data-cam="observatory" type="button">Courtyard</button>
+      </div>
+      <button id="btnTapBase" class="shake-btn" type="button">Pulse Base West (4 gal)</button>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="card">
+      <h2>Historical &amp; Physics Trials</h2>
+      <div class="trials">
+        <button class="t-btn active" data-trial="longxi" type="button">
+          1. 138 AD Longxi<small>696 km W, 3.6 gal -> W only</small>
+        </button>
+        <button class="t-btn" data-trial="oxcart" type="button">
+          2. Ox-Cart Paradox<small>150 gal @ 16.5 Hz -> 0 drops</small>
+        </button>
+        <button class="t-btn" data-trial="uncaged" type="button">
+          3. No Lockout Collar<small>Uncaged back-swing drops 5-6</small>
+        </button>
+        <button class="t-btn" data-trial="wang1951" type="button">
+          4. 1951 Short Stick<small>T0=0.55s sleeps on Longxi</small>
+        </button>
+        <button class="t-btn" data-trial="dilatation" type="button">
+          5. Dilatational Flip<small>180 deg back-azimuth error</small>
+        </button>
+        <button class="t-btn" data-trial="strikeslip" type="button">
+          6. Strike-Slip Love SH<small>Baz 45 -> 90 deg deflection</small>
+        </button>
+      </div>
+      <div id="trialNote" class="verdict-note">
+        1 March 138 AD: 3.6 gal teleseismic waves pass beneath Luoyang without disturbing courtyard tea (0.04 mm), while the 3.54 s duzhu trips West (Dui) once and locks.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>8 Han Prefectures (Regional Thrust Quakes)</h2>
+      <div class="pref-grid" id="prefGrid"></div>
+    </div>
+
+    <div class="card">
+      <h2>Live Instrument Telemetry</h2>
+      <div class="compass-row">
+        <canvas id="octCanvas" width="152" height="152"></canvas>
+        <div class="metrics" style="flex:1">
+          <div class="m-cell"><span>Tea Wave</span><b id="valTea">0.00 mm</b></div>
+          <div class="m-cell"><span>Duzhu Offset</span><b id="valDuzhu">0.00 mm</b></div>
+          <div class="m-cell"><span>Lockout Collar</span><b id="valLock">COCKED</b></div>
+          <div class="m-cell"><span>Post-Lock Swing</span><b id="valPost">0.00 mm</b></div>
+        </div>
+      </div>
+      <div class="bars">
+        <div>
+          <span>Courtyard Tea Surface (Slosh threshold 2.3 mm)</span>
+          <div class="track"><div id="barTea" class="fill jade"></div></div>
+        </div>
+        <div>
+          <span>Duzhu Trigger Clearance (<span id="lblGap">4.2</span> mm)</span>
+          <div class="track"><div id="barDuzhu" class="fill"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Mechanism Tuning (Live WASM Physics)</h2>
+      <div class="tune-row">
+        <button id="btnLockToggle" class="pill active" type="button">3.5 kg Lockout: ON</button>
+        <button id="btnPresetPeriod" class="pill" type="button">Mode: Zhang (3.54s)</button>
+      </div>
+      <div class="slider-row">
+        <span>Period T0</span>
+        <input id="rngPeriod" type="range" min="0.55" max="4.40" step="0.05" value="3.54">
+        <b id="lblPeriod">3.54 s</b>
+      </div>
+      <div class="slider-row">
+        <span>Gap</span>
+        <input id="rngGap" type="range" min="0.25" max="6.50" step="0.05" value="4.20">
+        <b id="lblGapVal">4.20 mm</b>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<section class="notes" aria-label="Physics, engineering, and verification findings">
+  <article class="note-card">
+    <h3>1. Why Ox-Carts Spill Tea While Quakes Stay Hidden</h3>
+    <p>
+      An iron-rimmed Han ox-cart rumbles past the Luoyang courtyard at <code>150.4 gal</code> (<code>16.5 Hz</code>). That high-frequency tremor excites the celadon tea bowl's fundamental antisymmetric <code>(1,1)</code> Bessel slosh mode (<code>2.27 mm</code> ripples), yet leaves Zhang Heng's counterpoised <code>3.54 s</code> column at just <code>0.11 mm</code> (40x below the <code>4.2 mm</code> trigger). Days later, the 1 March 138 AD <code>Mw 6.8</code> Longxi earthquake arrives <code>696.4 km</code> away with only <code>3.64 gal</code> peak acceleration around <code>0.28 Hz</code>. People feel nothing and the tea stays flat (<code>0.04 mm</code>), but inertial lag across a slow surface wave pushes the pendulum <code>10.57 mm</code> in ground displacement (<code>6.68 mm</code> free peak).
+    </p>
+  </article>
+
+  <article class="note-card">
+    <h3>2. The 134 ms Over-Center Lockout Collar</h3>
+    <p>
+      A bare long-period pendulum cannot solve the Houfeng Didong Yi alone: after tripping West (<code>Dui</code>), the stored restoring torque swings the column East and sets off adjacent dragons on subsequent cycles (<code>6/8</code> spheres dropped in MuJoCo without caging). Here a <code>1.6 mm</code> over-center <code>yaji</code> sleeve frees a roller sear (<code>mu = 0.004</code>) so a <code>3.5 kg</code> bronze bell collar falls onto the chamfered seat in <code>134 ms</code>, clamping all post-lock excursions to <code>2.51 mm</code>.
+    </p>
+  </article>
+
+  <article class="note-card">
+    <h3>3. Why the 1951 Short-Stick Error Failed</h3>
+    <p>
+      In 1951 Wang Zhenduo reconstructed the mechanism as an upside-down broom handle (<code>T0 = 0.55 s</code>). At <code>0.28 Hz</code>, a <code>0.55 s</code> pendulum simply rides with the Earth instead of lagging behind it, reaching just <code>0.30 mm</code> during Longxi. Either it misses every teleseism (<code>0</code> drops at <code>6 mm</code>) or its clearance must be squeezed to a sub-millimeter hair trigger that false-fires on courtyard footsteps and carts. Counterpoising a <code>42 kg</code> bronze column above and below its Cardan gimbal places <code>d_cm = 0.1255 m</code> and stretches <code>T0</code> to <code>3.54 s</code> inside the same <code>1.92 m</code> urn.
+    </p>
+  </article>
+
+  <article class="note-card">
+    <h3>4. Honest Physical Boundary &amp; Open Artifacts</h3>
+    <p>
+      Sweeping all 8 prefectures of the Eastern Han periphery proves <code>8/8</code> exact octant discrimination for regional thrust ruptures and <code>0/3</code> false alarms across ox-carts, marching guards, and slammed timber doors. We also leave the failure modes in the simulator: a dilatational arrival reverses the first pendulum thrust by <code>180 deg</code>, and an oblique strike-slip rupture suppresses P/SV thrust and triggers on transverse Love <code>SH</code> waves (<code>90 deg</code> octant deflection on <code>3/4</code> nodal azimuths).
+    </p>
+    <div class="dl-row">
+      <a class="pill active" href="./eight_dragons_mechanism.stl" download>Download 1:10 CAD STL (420 KB)</a>
+      <a class="pill" href="https://youtu.be/mWoLPVGkzeE" target="_blank" rel="noopener">Watch 1440p60 Film</a>
+      <a class="pill" href="https://youtube.com/shorts/3RCf8iXbmBI" target="_blank" rel="noopener">Watch Short</a>
+      <a class="pill" href="https://booyaka101.itch.io/eight-dragons" target="_blank" rel="noopener">Play on itch.io</a>
+      <a class="pill" href="https://github.com/booyaka101/thedailyfable" target="_blank" rel="noopener">Source &amp; MuJoCo Suite</a>
+    </div>
+  </article>
+</section>
+
+<script type="module">
+import {
+  OCTANT_NAMES, PREFECTURES, BronzeAudio, loadWasmSeismoscope, SeismoscopeView3D,
+} from './sim_engine.js';
+
+const TR_NOTES = {
+  longxi: '1 March 138 AD Longxi teleseism (696.4 km W, 3.6 gal): tea surface stays calm (0.04 mm) while 3.54 s duzhu swings past 4.2 mm, drops West (Dui), and locks return swings.',
+  oxcart: 'Courtyard Ox-Cart (150.4 gal @ 16.5 Hz): short surface rumble churns tea ripples past 2.27 mm, while inertial 3.54 s counterpoised pendulum stays below 0.12 mm (0 drops).',
+  uncaged: 'Uncaged pendulum (Lockout OFF): first Longxi arrival releases West (Dui), then undamped return oscillation swings East and adjacent dragons, spilling 5 to 6 balls.',
+  wang1951: '1951 Wang Zhenduo rigid short-stick geometry (T0 = 0.55 s): insensitive to low-frequency 3.6 gal waves unless gap is shrunk to a hair trigger that false-fires on ox-carts.',
+  dilatation: 'Honest physical boundary: a dip-slip quake arriving with negative P/Rayleigh polarity reverses the initial pendulum thrust by 180 degrees to East (Zhen) before lockout.',
+  strikeslip: 'Honest physical boundary: strike-slip rupture on an oblique azimuth (45 deg) suppresses P/SV thrust and excites transverse Love SH waves, deflecting the trigger 90 degrees.',
+};
+
+const el = (id) => document.getElementById(id);
+const glCanvas = el('glCanvas');
+const octCanvas = el('octCanvas');
+const octx = octCanvas.getContext('2d');
+const audio = new BronzeAudio();
+let sim = null;
+let view = null;
+let lockEnabled = true;
+let wangMode = false;
+let periodS = 3.54;
+let gapMm = 4.20;
+let activeCam = 'cutaway';
+let prevFlags = 0;
+let lastDroppedOct = -1;
+
+function syncAudioBtn() {
+  const b = el('btnAudio');
+  const active = audio.ctx && audio.ctx.state === 'running' && !audio.muted;
+  b.textContent = active ? 'Sound: On' : 'Sound: Off';
+  b.classList.toggle('active', !!active);
+}
+
+el('btnAudio').addEventListener('click', () => {
+  if (!audio.ctx) {
+    audio.muted = false;
+    audio.unlock();
+  } else {
+    audio.muted = !audio.muted;
+    if (!audio.muted) audio.unlock();
+  }
+  syncAudioBtn();
+});
+
+function drawCompass(tel) {
+  const ctx = octx;
+  const W = octCanvas.width, H = octCanvas.height, cx = W / 2, cy = H / 2, R = 56;
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = '#2b3344';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  ctx.stroke();
+
+  const labels = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+  for (let k = 0; k < 8; k++) {
+    const az = (k * 45 * Math.PI) / 180;
+    const x = cx + Math.sin(az) * (R - 8);
+    const y = cy - Math.cos(az) * (R - 8);
+    const dropped = (tel.dropMask & (1 << k)) !== 0;
+    const isFirst = tel.firstDropOctant === k;
+    ctx.beginPath();
+    ctx.arc(x, y, isFirst ? 8.5 : 6.5, 0, Math.PI * 2);
+    ctx.fillStyle = isFirst ? '#e8b354' : (dropped ? '#ea6a5a' : '#1b2330');
+    ctx.fill();
+    ctx.strokeStyle = dropped ? '#f6d28b' : '#3a465c';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = dropped ? '#090b0f' : '#9aa3b2';
+    ctx.font = 'bold 9px monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(labels[k], x, y + 0.5);
+  }
+  const scale = Math.min(18, Math.max(0, Math.hypot(tel.qx, tel.qy) * 2.2e3));
+  const ang = Math.atan2(tel.qx, -tel.qy);
+  ctx.strokeStyle = '#4fb89b';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(cx + Math.sin(ang) * scale, cy - Math.cos(ang) * scale);
+  ctx.stroke();
+}
+
+function updateUI(tel) {
+  const dropIndices = [];
+  for (let k = 0; k < 8; k++) if (tel.dropMask & (1 << k)) dropIndices.push(OCTANT_NAMES[k]);
+  el('hudDrop').textContent = dropIndices.length ? `${dropIndices.join(', ')} (${dropIndices.length}/8)` : 'NONE (0/8)';
+  el('hudState').textContent = tel.lockoutSeated
+    ? 'LOCKOUT SEATED'
+    : (tel.peakAccelGal > 0.2 ? 'SEISMIC EXCITATION' : 'QUIET COURTYARD');
+  el('hudT0').textContent = `${tel.periodS.toFixed(2)} s`;
+  el('hudDuzhu').textContent = `${tel.duzhuMaxMm.toFixed(2)} mm`;
+  el('hudTea').textContent = `${tel.teaPeakMm.toFixed(2)} mm`;
+  el('hudAccel').textContent = `${tel.peakAccelGal.toFixed(1)} gal`;
+
+  el('valTea').textContent = `${tel.teaPeakMm.toFixed(2)} mm`;
+  el('valDuzhu').textContent = `${tel.duzhuMaxMm.toFixed(2)} mm`;
+  el('valLock').textContent = tel.lockoutSeated ? 'SEATED (-14mm)' : (tel.lockoutTripped ? 'FALLING' : 'COCKED');
+  el('valPost').textContent = `${tel.postLockMaxMm.toFixed(2)} mm`;
+  el('lblGap').textContent = gapMm.toFixed(1);
+
+  el('barTea').style.width = `${Math.min(100, (tel.teaRippleMm / 2.5) * 100).toFixed(1)}%`;
+  el('barDuzhu').style.width = `${Math.min(100, (tel.duzhuMaxMm / Math.max(0.25, gapMm)) * 100).toFixed(1)}%`;
+  el('barDuzhu').className = 'fill' + (tel.dropCount > 1 ? ' ember' : '');
+
+  for (const btn of document.querySelectorAll('.p-btn')) {
+    const oct = Number(btn.dataset.oct);
+    btn.classList.toggle('dropped', (tel.dropMask & (1 << oct)) !== 0);
+  }
+  drawCompass(tel);
+}
+
+function applyConfig(nextPeriod, nextGap, nextLock, nextWang) {
+  periodS = nextPeriod;
+  gapMm = nextGap;
+  lockEnabled = nextLock;
+  wangMode = nextWang;
+  el('rngPeriod').value = periodS.toFixed(2);
+  el('lblPeriod').textContent = `${periodS.toFixed(2)} s`;
+  el('rngGap').value = gapMm.toFixed(2);
+  el('lblGapVal').textContent = `${gapMm.toFixed(2)} mm`;
+  el('btnLockToggle').textContent = `3.5 kg Lockout: ${lockEnabled ? 'ON' : 'OFF'}`;
+  el('btnLockToggle').classList.toggle('active', lockEnabled);
+  el('btnPresetPeriod').textContent = wangMode ? 'Mode: Wang (0.55s)' : 'Mode: Zhang (3.54s)';
+  el('btnPresetPeriod').classList.toggle('active', !wangMode);
+  if (sim) sim.configure(periodS, gapMm, lockEnabled, wangMode);
+}
+
+function runTrial(name) {
+  if (!sim) return;
+  for (const b of document.querySelectorAll('.t-btn')) b.classList.toggle('active', b.dataset.trial === name);
+  for (const x of document.querySelectorAll('.p-btn')) x.classList.remove('active');
+  el('trialNote').textContent = TR_NOTES[name] || '';
+  prevFlags = 0;
+  lastDroppedOct = -1;
+  sim.reset();
+
+  if (name === 'longxi') {
+    applyConfig(3.54, 4.20, true, false);
+    sim.triggerQuake(696.4, 275.2, 6.8, false, 1.0, 0.0);
+  } else if (name === 'oxcart') {
+    applyConfig(3.54, 4.20, true, false);
+    sim.triggerNoise(1);
+  } else if (name === 'uncaged') {
+    applyConfig(3.54, 4.20, false, false);
+    sim.triggerQuake(696.4, 275.2, 6.8, false, 1.0, 0.0);
+  } else if (name === 'wang1951') {
+    applyConfig(0.55, 6.00, true, true);
+    sim.triggerQuake(696.4, 275.2, 6.8, false, 1.0, 0.0);
+  } else if (name === 'dilatation') {
+    applyConfig(3.54, 4.20, true, false);
+    sim.triggerQuake(696.4, 275.2, 6.8, false, -1.0, 0.0);
+  } else if (name === 'strikeslip') {
+    applyConfig(3.54, 4.20, true, false);
+    sim.triggerQuake(710.0, 45.0, 7.0, true, 1.0, 45.0);
+  }
+  try { localStorage.setItem('day79_trial', name); } catch (_) {}
+}
+
+function setupControls() {
+  const prefGrid = el('prefGrid');
+  for (const p of PREFECTURES) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'p-btn';
+    b.dataset.oct = String(p.oct);
+    b.textContent = OCTANT_NAMES[p.oct].split(' ')[0] + ' ' + p.name.split(' ')[0];
+    b.title = `${p.name}: ${p.dist} km, Baz ${p.baz} deg`;
+    b.addEventListener('click', () => {
+      for (const x of document.querySelectorAll('.p-btn')) x.classList.remove('active');
+      for (const x of document.querySelectorAll('.t-btn')) x.classList.remove('active');
+      b.classList.add('active');
+      prevFlags = 0;
+      lastDroppedOct = -1;
+      sim.reset();
+      applyConfig(3.54, 4.20, lockEnabled, false);
+      sim.triggerLatLon(p.lat, p.lon, p.mw, false, 1.0, 0.0);
+      el('trialNote').textContent = `${p.name} (${p.dist} km, BAZ ${p.baz} deg, Mw ${p.mw}): Rayleigh/Love arrival trips octant ${OCTANT_NAMES[p.oct]}.`;
+    });
+    prefGrid.appendChild(b);
+  }
+
+  for (const b of document.querySelectorAll('.t-btn')) {
+    b.addEventListener('click', () => runTrial(b.dataset.trial));
+  }
+  for (const b of document.querySelectorAll('.cam-btn')) {
+    b.addEventListener('click', () => {
+      activeCam = b.dataset.cam;
+      for (const x of document.querySelectorAll('.cam-btn')) x.classList.toggle('active', x === b);
+      if (view) view.setPreset(activeCam);
+    });
+  }
+  el('btnReset').addEventListener('click', () => {
+    prevFlags = 0;
+    if (sim) sim.reset();
+    el('trialNote').textContent = 'Instrument reset in quiet courtyard state.';
+  });
+  el('btnTapBase').addEventListener('click', () => {
+    if (!sim) return;
+    sim.manualAccel(-0.042, 0.0);
+    setTimeout(() => sim && sim.manualAccel(0.0, 0.0), 320);
+  });
+  el('btnLockToggle').addEventListener('click', () => applyConfig(periodS, gapMm, !lockEnabled, wangMode));
+  el('btnPresetPeriod').addEventListener('click', () => {
+    if (wangMode) applyConfig(3.54, 4.20, lockEnabled, false);
+    else applyConfig(0.55, 6.00, lockEnabled, true);
+  });
+  el('rngPeriod').addEventListener('input', (e) => applyConfig(Number(e.target.value), gapMm, lockEnabled, Number(e.target.value) < 1.0));
+  el('rngGap').addEventListener('input', (e) => applyConfig(periodS, Number(e.target.value), lockEnabled, wangMode));
+
+  let dragging = false, lx = 0, ly = 0;
+  glCanvas.addEventListener('pointerdown', (e) => {
+    dragging = true;
+    lx = e.clientX;
+    ly = e.clientY;
+    glCanvas.setPointerCapture(e.pointerId);
+  });
+  glCanvas.addEventListener('pointermove', (e) => {
+    if (!dragging || !view) return;
+    const dx = e.clientX - lx, dy = e.clientY - ly;
+    lx = e.clientX;
+    ly = e.clientY;
+    view.camYaw -= dx * 0.008;
+    view.camPitch = Math.max(0.05, Math.min(1.42, view.camPitch + dy * 0.006));
+  });
+  const endDrag = () => { dragging = false; };
+  glCanvas.addEventListener('pointerup', endDrag);
+  glCanvas.addEventListener('pointercancel', endDrag);
+  glCanvas.addEventListener('wheel', (e) => {
+    if (!view) return;
+    e.preventDefault();
+    view.camDist = Math.max(1.2, Math.min(5.5, view.camDist + e.deltaY * 0.002));
+  }, { passive: false });
+}
+
+function resizeCanvas() {
+  const dpr = Math.min(2.0, window.devicePixelRatio || 1);
+  const r = glCanvas.getBoundingClientRect();
+  const w = Math.max(2, Math.round(r.width * dpr));
+  const h = Math.max(2, Math.round(r.height * dpr));
+  if (glCanvas.width !== w || glCanvas.height !== h) {
+    glCanvas.width = w;
+    glCanvas.height = h;
+  }
+}
+
+async function main() {
+  setupControls();
+  view = new SeismoscopeView3D(glCanvas);
+  view.setPreset(activeCam);
+  sim = await loadWasmSeismoscope('./duzhu_core.wasm');
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  const params = new URLSearchParams(window.location.search);
+  const tickFast = params.get('tick') === '1';
+  let lastTs = performance.now();
+  let frameCounter = 0;
+
+  if (params.get('quiet') !== '1') {
+    runTrial('longxi');
+  }
+  window.__DAY79_READY__ = true;
+
+  function tick(now) {
+    resizeCanvas();
+    const dtReal = Math.min(0.14, Math.max(0.004, (now - lastTs) / 1000));
+    lastTs = now;
+    const stepDt = tickFast ? 0.65 : dtReal * 4.0;
+    const tel = sim.step(stepDt);
+
+    const newFlags = tel.eventFlags & ~prevFlags;
+    if ((newFlags & 1) !== 0) audio.playYajiClick();
+    if ((newFlags & 2) !== 0) audio.playLockoutSeat();
+    if ((newFlags & 4) !== 0) {
+      audio.playToadClang(tel.lastHitOctant, tel.lastHitForceN);
+      lastDroppedOct = tel.lastHitOctant;
+    }
+    prevFlags = tel.eventFlags;
+
+    view.render(tel, tel.firstDropOctant >= 0 ? tel.firstDropOctant : lastDroppedOct);
+    if ((frameCounter & 1) === 0) updateUI(tel);
+    frameCounter++;
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+main().catch((err) => {
+  el('hudState').textContent = 'WASM/WEBGL INIT ERROR';
+  console.error(err);
+});
+</script>
+</body>
+</html>
