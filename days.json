@@ -1,5 +1,5 @@
 {
- "count": 78,
+ "count": 79,
  "base": "https://booyaka101.github.io/thedailyfable",
  "days": [
   {
@@ -1967,6 +1967,38 @@
     {
      "label": "short",
      "url": "https://youtube.com/shorts/3RCf8iXbmBI"
+    }
+   ]
+  },
+  {
+   "day": 80,
+   "title": "FATA MORGANA",
+   "date": "2026-12-15",
+   "blurb": "Curved-Earth spherical atmospheric refraction · verified 8.74 km horizon, +58.97 m buried clearance at 40 km, 5-image 22,182x Fata Morgana, 534.73 nm Green Flash (1.50 s, 45.01% ozone Chappuis cut), and 7/7 Rust WASM parity (0.00417 m max ray err) · WebGL2 + Typst + Cycles OptiX",
+   "page": "https://booyaka101.github.io/thedailyfable/day80/",
+   "poster": "https://booyaka101.github.io/thedailyfable/day80/poster.jpg",
+   "video": "https://youtu.be/sa6T0nLUWbs",
+   "short": "https://youtube.com/shorts/IGdZ8XX0jXo",
+   "links": [
+    {
+     "label": "sail the Arctic refraction deck",
+     "url": "https://booyaka101.github.io/thedailyfable/day80/"
+    },
+    {
+     "label": "almanac PDF",
+     "url": "https://booyaka101.github.io/thedailyfable/day80/fata_morgana_almanac.pdf"
+    },
+    {
+     "label": "itch.io",
+     "url": "https://booyaka101.itch.io/fata-morgana"
+    },
+    {
+     "label": "film",
+     "url": "https://youtu.be/sa6T0nLUWbs"
+    },
+    {
+     "label": "short",
+     "url": "https://youtube.com/shorts/IGdZ8XX0jXo"
     }
    ]
   }

@@ -11,6 +11,13 @@
 
   <!-- newest items directly below this line -->
   <item>
+    <title>Day 80 - FATA MORGANA: Curved-Earth Atmospheric Refraction &amp; Emerald Green Flash</title>
+    <link>https://booyaka101.github.io/thedailyfable/day80/</link>
+    <guid>https://booyaka101.github.io/thedailyfable/day80/</guid>
+    <pubDate>Tue, 15 Dec 2026 05:15:00 GMT</pubDate>
+    <description>Spherical Bouguer-invariant Arctic atmospheric refraction solver reconstructing John Ross's 1818 Croker Mountains mirage (+58.97 m buried cliff at 40 km lifting to 3-image superior mirage and 5-image 22,182.47x Fata Morgana) and a 33-wavelength 534.73 nm Emerald Green Flash (1.50 s, 45.01% Chappuis ozone cut) in Rust WASM, WebGL2, Typst, and Cycles OptiX.</description>
+  </item>
+  <item>
     <title>Day 79 - EIGHT DRAGONS: Zhang Heng's 132 AD Seismoscope</title>
     <link>https://booyaka101.github.io/thedailyfable/day79/</link>
     <guid>https://booyaka101.github.io/thedailyfable/day79/</guid>

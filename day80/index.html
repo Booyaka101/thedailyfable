@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover">
+<title>Day 80: FATA MORGANA - Curved-Earth Superior Mirages & the Emerald Flash</title>
+<meta name="description" content="Interactive Rust WASM and WebGL2 atmospheric optics bench reconstructing 1818 Baffin Bay Fata Morgana battlements and the 33-wavelength Emerald Green Flash.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Day 80: FATA MORGANA - Marine Spyglass & Sounding Bench">
+<meta property="og:description" content="Bend light over Earth's 59 m horizon bulge with Ciddor refraction, Rust WASM geodesics, and Chappuis ozone ablation.">
+<meta property="og:url" content="https://booyaka101.github.io/thedailyfable/day80/">
+<meta property="og:image" content="https://booyaka101.github.io/thedailyfable/day80/poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Day 80: FATA MORGANA - Curved-Earth Mirages & Emerald Flash">
+<meta name="twitter:description" content="Interactive 1818 Baffin Bay spyglass & atmospheric sounding bench built in Rust WASM + WebGL2.">
+<meta name="twitter:image" content="https://booyaka101.github.io/thedailyfable/day80/poster.jpg">
+<style>
+:root{
+  --bg:#070a0f;--panel:#0e141d;--card:#141c28;--border:#273345;
+  --gold:#e8b354;--brass:#b6813a;--emerald:#3ce076;--cyan:#49c6e5;--txt:#f2efe8;--muted:#99a6b8;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:hidden;width:100%}
+header.topbar{
+  min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:6px 14px;background:#0b1018;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20;
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand h1{margin:0;font-size:16px;letter-spacing:1.4px;color:var(--gold);font-family:Georgia,serif;white-space:nowrap}
+.brand .sub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-links{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pill{
+  background:#172130;color:var(--txt);border:1px solid var(--border);border-radius:8px;
+  padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;min-height:34px;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;text-decoration:none;
+}
+.pill:hover{border-color:var(--brass)}
+.pill.active{background:#292112;border-color:var(--gold);color:var(--gold)}
+.pill.em{border-color:#1f6440;background:#102b1d;color:#78f0a4}
+main.cockpit{
+  height:calc(100dvh - 52px);min-height:540px;max-height:840px;display:grid;
+  grid-template-columns:minmax(0,1fr) 356px;gap:10px;padding:8px 14px;max-width:1460px;margin:0 auto;
+}
+.stage{
+  position:relative;min-width:0;min-height:0;background:#05080c;border:1px solid var(--border);
+  border-radius:12px;overflow:hidden;
+}
+#glCanvas{width:100%;height:100%;display:block;touch-action:none}
+.hud{
+  position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;
+}
+.pill-box{
+  background:rgba(7,10,15,0.84);border:1px solid rgba(232,179,84,0.34);border-radius:8px;
+  padding:6px 10px;font-family:ui-monospace,Consolas,monospace;font-size:11.5px;line-height:1.4;
+}
+.pill-box b{color:var(--gold)}
+.cam-strip{
+  position:absolute;bottom:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:6px;pointer-events:none;flex-wrap:wrap;
+}
+.cam-group{display:flex;gap:6px;pointer-events:auto;flex-wrap:wrap}
+.cam-btn{
+  background:rgba(11,16,24,0.88);color:var(--txt);border:1px solid var(--border);border-radius:8px;
+  padding:6px 10px;font-size:11.5px;font-weight:600;cursor:pointer;min-height:36px;
+}
+.cam-btn.active{border-color:var(--gold);color:var(--gold);background:rgba(41,33,18,0.92)}
+.side{display:flex;flex-direction:column;gap:7px;min-height:0;overflow-y:auto;padding-right:2px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 9px;display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+.card h2{margin:0;font-size:10.5px;text-transform:uppercase;letter-spacing:1px;color:var(--gold)}
+.trials{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.t-btn{
+  background:#0f1620;color:var(--txt);border:1px solid var(--border);border-radius:8px;
+  padding:6px 7px;text-align:left;cursor:pointer;font-size:11.5px;min-height:40px;
+}
+.t-btn small{display:block;font-size:10px;color:var(--muted);margin-top:2px}
+.t-btn.active{background:#251e11;border-color:var(--gold)}
+.t-btn.wide{grid-column:1 / -1}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-family:ui-monospace,Consolas,monospace}
+.m-cell{background:#0b1018;border:1px solid #222b3a;border-radius:7px;padding:5px 8px}
+.m-cell span{display:block;font-size:10px;color:var(--muted)}
+.m-cell b{font-size:12px;color:var(--txt)}
+#diagCanvas{width:100%;height:124px;border:1px solid var(--border);border-radius:8px;background:#0a0f16;display:block}
+.slider-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--muted)}
+.slider-row input{flex:1;accent-color:var(--gold);min-height:28px}
+.ablation-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.note{font-size:11.5px;line-height:1.42;color:#ced6e2}
+.badges{display:flex;gap:5px;flex-wrap:wrap;font-size:10.5px;font-family:ui-monospace,Consolas,monospace}
+.badge{padding:3px 7px;border-radius:6px;border:1px solid var(--border);background:#0c121b;color:var(--muted)}
+.badge.unlocked{border-color:#266844;background:#102b1d;color:#78f0a4}
+
+@media (max-width: 860px) and (min-height: 501px){
+  main.cockpit{height:auto;max-height:none;grid-template-columns:1fr;padding:8px 10px 18px}
+  .stage{height:52vh;min-height:310px;max-height:440px}
+  .pill,.t-btn{min-height:44px;font-size:12px}
+  .cam-btn{min-height:44px;font-size:11px;padding:4px 8px}
+  .cam-strip{bottom:6px;left:6px;right:6px;gap:4px}
+  .pill-box{font-size:10px;padding:4px 7px}
+  .brand .sub{display:none}
+}
+@media (max-height: 500px){
+  header.topbar{min-height:40px;padding:4px 10px}
+  .brand .sub{display:none}
+  main.cockpit{grid-template-columns:minmax(0,1fr) 336px;height:calc(100dvh - 42px);min-height:0;padding:6px 10px;gap:8px}
+  .stage{min-height:240px;height:100%}
+  .card{padding:6px 8px;gap:4px}
+  .t-btn{padding:4px 6px;font-size:11px;min-height:36px}
+  .pill,.cam-btn{min-height:34px;font-size:11px}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <h1>FATA MORGANA</h1>
+    <span class="sub">Day 80 - Curved-Earth Mirages &amp; 33-Lambda Emerald Flash</span>
+  </div>
+  <div class="top-links">
+    <a class="pill" href="../" data-nav="external">Practice Home</a>
+    <a class="pill em" href="./fata_morgana_almanac.pdf" target="_blank" data-nav="external">Almanac PDF</a>
+    <button class="pill" id="btnSound" type="button">Sound: ON</button>
+    <button class="pill" id="btnReset" type="button">Reset</button>
+  </div>
+</header>
+
+<main class="cockpit">
+  <section class="stage" aria-label="Optical Spyglass Viewport">
+    <canvas id="glCanvas"></canvas>
+    <div class="hud">
+      <div class="pill-box">
+        <div>REGIME: <b id="hudState">5-IMAGE ROSS MORGANA</b></div>
+        <div>PARITIES: <b id="hudParity">[1,-1,1,-1,1] (sum +1)</b></div>
+      </div>
+      <div class="pill-box" style="text-align:right">
+        <div>IMAGES: <b id="hudImages">5x</b></div>
+        <div>PEAK |Mv| / LAMBDA: <b id="hudMetric">22,182x</b></div>
+      </div>
+    </div>
+    <div class="cam-strip">
+      <div class="cam-group">
+        <button class="cam-btn active" id="btnScope" type="button">Dolland Spyglass</button>
+        <button class="cam-btn" id="btnWide" type="button">Wide Horizon</button>
+      </div>
+      <div class="cam-group">
+        <button class="cam-btn" id="btnFind5" type="button">Lock 5-Fold Cliffs</button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="card">
+      <h2>Watch-Officer Trials</h2>
+      <div class="trials">
+        <button class="t-btn" data-trial="inferior" type="button">1. Inferior Shimmer<small>D=3.5 km | [-1,+1] sum 0</small></button>
+        <button class="t-btn" data-trial="standard" type="button">2. Buried Horizon<small>D=40 km | Hidden -59 m</small></button>
+        <button class="t-btn" data-trial="superior" type="button">3. Superior 3-Image<small>6.5 K @ 15 m | [+1,-1,+1]</small></button>
+        <button class="t-btn active" data-trial="ross" type="button">4. 1818 Croker Walls<small>5-Fold [+1,-1,+1,-1,+1]</small></button>
+        <button class="t-btn wide" data-trial="flash" type="button">5. 33-Lambda Emerald Green Flash (Rayleigh &amp; 320 DU Ozone Ablation)<small>Sunset el = -0.75848 deg | 1.50 s Emerald Crest</small></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Live Sounding &amp; Optical Fold</h2>
+      <canvas id="diagCanvas"></canvas>
+      <div class="metrics">
+        <div class="m-cell"><span>HORIZON DIP</span><b id="hudHor">-1.24 mrad</b></div>
+        <div class="m-cell"><span>SHIP RANGE MIN..MAX</span><b id="hudBand">0.4..25.7 m</b></div>
+      </div>
+    </div>
+
+    <div class="card" id="ductControls">
+      <h2>Thermocline &amp; Duct Sounding</h2>
+      <div class="slider-row"><span>Lower Jump dT1</span><input id="rngDt1" type="range" min="0" max="8" step="0.1" value="3.0"><b id="lblDt1">3.0 K</b></div>
+      <div class="slider-row"><span>Lower Alt h1</span><input id="rngH1" type="range" min="10" max="32" step="0.5" value="17.0"><b id="lblH1">17.0 m</b></div>
+      <div class="slider-row"><span>Upper Jump dT2</span><input id="rngDt2" type="range" min="0" max="5" step="0.1" value="2.8"><b id="lblDt2">2.8 K</b></div>
+      <div class="slider-row"><span>Upper Alt h2</span><input id="rngH2" type="range" min="20" max="40" step="0.5" value="30.5"><b id="lblH2">30.5 m</b></div>
+    </div>
+
+    <div class="card" id="flashControls" style="display:none">
+      <h2>Sunset Elevation &amp; Physical Ablation</h2>
+      <div class="slider-row"><span>Sun Elevation</span><input id="rngSunEl" type="range" min="-0.761" max="-0.720" step="0.0005" value="-0.75848"><b id="lblSunEl">-0.7585 deg</b></div>
+      <div class="ablation-row">
+        <button class="cam-btn active" id="btnRayleigh" type="button">Rayleigh: ON</button>
+        <button class="cam-btn active" id="btnOzone" type="button">Ozone: 320 DU</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Field Notes &amp; Watch Log</h2>
+      <div class="note" id="trialNote">1818 Baffin Bay reconstruction loaded.</div>
+      <div class="badges" id="badgeRow">
+        <span class="badge" data-badge="standard">Buried 59 m</span>
+        <span class="badge" data-badge="superior">3-Image</span>
+        <span class="badge" data-badge="ross">5-Fold Ross</span>
+        <span class="badge" data-badge="flash">Emerald Flash</span>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<script type="module">
+import { AdmiraltyAudio, MorganaWasm, MorganaWebGL2, TRIAL_PRESETS, drawOpticsGraphs } from './sim_engine.js';
+
+const el = (id) => document.getElementById(id);
+const audio = new AdmiraltyAudio();
+let wasm = null;
+let view = null;
+let scopeMask = true;
+let cfg = { ...TRIAL_PRESETS.ross };
+let curData = null;
+let unlocked = {};
+
+try {
+  const saved = localStorage.getItem('day80_watch_log');
+  if (saved) unlocked = JSON.parse(saved);
+} catch (_) {}
+
+function saveUnlock(key) {
+  if (unlocked[key]) return;
+  unlocked[key] = true;
+  try { localStorage.setItem('day80_watch_log', JSON.stringify(unlocked)); } catch (_) {}
+  renderBadges();
+}
+
+function renderBadges() {
+  for (const node of document.querySelectorAll('.badge[data-badge]')) {
+    node.classList.toggle('unlocked', !!unlocked[node.dataset.badge]);
+  }
+}
+
+function solveAndUpdate(quiet = false) {
+  if (!wasm || !view) return;
+  if (cfg.mode === 'flash') {
+    curData = wasm.solveSunset(cfg, 351);
+    view.uploadSunsetLut(curData);
+    el('hudState').textContent = !cfg.rayleighOn ? 'ABLATION: NO RAYLEIGH (BLUE)' : cfg.ozoneDu < 1 ? 'ABLATION: 0 DU OZONE (YELLOW)' : 'REAL 320 DU EMERALD FLASH';
+    el('hudParity').textContent = `OZONE: ${cfg.ozoneDu.toFixed(0)} DU | RAYLEIGH: ${cfg.rayleighOn ? 'ON' : 'OFF'}`;
+    el('hudImages').textContent = curData.visible ? `${curData.spanArcsec.toFixed(1)}"` : 'SET';
+    el('hudMetric').textContent = curData.domLamNm > 10 ? `${curData.domLamNm.toFixed(1)} nm` : 'DARK';
+    el('hudHor').textContent = `${cfg.sunElDeg.toFixed(5)} deg`;
+    el('hudBand').textContent = `${curData.spanArcsec.toFixed(1)} arcsec`;
+    if (cfg.rayleighOn && cfg.ozoneDu > 100 && curData.domLamNm >= 505 && curData.domLamNm <= 548) saveUnlock('flash');
+  } else {
+    curData = wasm.solveShip(cfg, 901);
+    view.uploadShipLut(curData);
+    const hidden = curData.nImages === 0 || curData.minShipH < 0;
+    el('hudState').textContent = cfg.dt1 === 0 && cfg.dtSurfExp === 0
+      ? 'BURIED BELOW CURVED HORIZON'
+      : curData.nImages >= 5 ? '5-IMAGE ROSS FATA MORGANA'
+      : curData.nImages === 3 ? '3-IMAGE SUPERIOR MIRAGE'
+      : cfg.dtSurfExp < -0.5 ? '2-IMAGE INFERIOR MIRAGE'
+      : `${curData.nImages}-IMAGE DUCTED MIRAGE`;
+    el('hudParity').textContent = curData.nImages > 0
+      ? `[${curData.parities.join(',')}] (sum ${curData.paritySum >= 0 ? '+' : ''}${curData.paritySum})`
+      : '[] (0 images visible)';
+    el('hudImages').textContent = `${curData.nImages}x`;
+    el('hudMetric').textContent = curData.nImages > 0 ? `${Math.round(curData.peakMagV).toLocaleString()}x` : '59 m BURIED';
+    el('hudHor').textContent = `${curData.horAlphaMrad.toFixed(2)} mrad`;
+    el('hudBand').textContent = hidden ? 'BURIED (-59 m)' : `${curData.minShipH.toFixed(1)}..${curData.maxShipH.toFixed(1)} m`;
+    if (hidden && cfg.dTarget > 30000) saveUnlock('standard');
+    if (curData.nImages === 3) saveUnlock('superior');
+    if (curData.nImages >= 5) saveUnlock('ross');
+  }
+  drawOpticsGraphs(el('diagCanvas'), cfg, curData);
+  if (!quiet) {
+    audio.unlock();
+    if (cfg.mode === 'flash') audio.playBell(987.77, 0.12);
+    else audio.playCausticPing(curData.nImages);
+  }
+}
+
+function selectPreset(id, quiet = false) {
+  cfg = { ...TRIAL_PRESETS[id] };
+  for (const b of document.querySelectorAll('.t-btn[data-trial]')) {
+    b.classList.toggle('active', b.dataset.trial === id);
+  }
+  const isFlash = cfg.mode === 'flash';
+  el('ductControls').style.display = isFlash ? 'none' : 'flex';
+  el('flashControls').style.display = isFlash ? 'flex' : 'none';
+  el('rngDt1').value = String(cfg.dt1); el('lblDt1').textContent = `${cfg.dt1.toFixed(1)} K`;
+  el('rngH1').value = String(cfg.h1); el('lblH1').textContent = `${cfg.h1.toFixed(1)} m`;
+  el('rngDt2').value = String(cfg.dt2); el('lblDt2').textContent = `${cfg.dt2.toFixed(1)} K`;
+  el('rngH2').value = String(cfg.h2); el('lblH2').textContent = `${cfg.h2.toFixed(1)} m`;
+  el('rngSunEl').value = String(cfg.sunElDeg || -0.75848);
+  el('lblSunEl').textContent = `${(cfg.sunElDeg || -0.75848).toFixed(5)} deg`;
+  el('btnRayleigh').classList.toggle('active', cfg.rayleighOn !== false);
+  el('btnRayleigh').textContent = cfg.rayleighOn !== false ? 'Rayleigh: ON' : 'Rayleigh: OFF';
+  el('btnOzone').classList.toggle('active', (cfg.ozoneDu ?? 320) > 1);
+  el('btnOzone').textContent = (cfg.ozoneDu ?? 320) > 1 ? 'Ozone: 320 DU' : 'Ozone: 0 DU';
+  el('trialNote').textContent = cfg.note;
+  solveAndUpdate(quiet);
+}
+
+function bindUI() {
+  for (const b of document.querySelectorAll('.t-btn[data-trial]')) {
+    b.addEventListener('click', () => selectPreset(b.dataset.trial, false));
+  }
+  el('btnScope').addEventListener('click', () => { scopeMask = true; el('btnScope').classList.add('active'); el('btnWide').classList.remove('active'); });
+  el('btnWide').addEventListener('click', () => { scopeMask = false; el('btnWide').classList.add('active'); el('btnScope').classList.remove('active'); });
+  el('btnFind5').addEventListener('click', () => selectPreset('ross', false));
+  el('btnReset').addEventListener('click', () => selectPreset('ross', false));
+  el('btnSound').addEventListener('click', () => {
+    audio.muted = !audio.muted;
+    el('btnSound').textContent = audio.muted ? 'Sound: OFF' : 'Sound: ON';
+    if (!audio.muted) audio.unlock();
+  });
+
+  const bindDuct = (id, key, lbl, unit) => {
+    el(id).addEventListener('input', (e) => {
+      cfg[key] = Number(e.target.value);
+      el(lbl).textContent = `${cfg[key].toFixed(1)} ${unit}`;
+      solveAndUpdate(true);
+    });
+  };
+  bindDuct('rngDt1', 'dt1', 'lblDt1', 'K');
+  bindDuct('rngH1', 'h1', 'lblH1', 'm');
+  bindDuct('rngDt2', 'dt2', 'lblDt2', 'K');
+  bindDuct('rngH2', 'h2', 'lblH2', 'm');
+
+  el('rngSunEl').addEventListener('input', (e) => {
+    cfg.sunElDeg = Number(e.target.value);
+    el('lblSunEl').textContent = `${cfg.sunElDeg.toFixed(5)} deg`;
+    solveAndUpdate(true);
+  });
+  el('btnRayleigh').addEventListener('click', () => {
+    cfg.rayleighOn = !cfg.rayleighOn;
+    el('btnRayleigh').classList.toggle('active', cfg.rayleighOn);
+    el('btnRayleigh').textContent = cfg.rayleighOn ? 'Rayleigh: ON' : 'Rayleigh: OFF';
+    solveAndUpdate(false);
+  });
+  el('btnOzone').addEventListener('click', () => {
+    cfg.ozoneDu = cfg.ozoneDu > 1 ? 0.0 : 320.0;
+    el('btnOzone').classList.toggle('active', cfg.ozoneDu > 1);
+    el('btnOzone').textContent = cfg.ozoneDu > 1 ? 'Ozone: 320 DU' : 'Ozone: 0 DU';
+    solveAndUpdate(false);
+  });
+
+  const glc = el('glCanvas');
+  let drag = false, lx = 0, ly = 0;
+  glc.addEventListener('pointerdown', (e) => { drag = true; lx = e.clientX; ly = e.clientY; glc.setPointerCapture(e.pointerId); audio.unlock(); });
+  glc.addEventListener('pointermove', (e) => {
+    if (!drag || cfg.mode !== 'ship') return;
+    const dx = e.clientX - lx, dy = e.clientY - ly;
+    lx = e.clientX; ly = e.clientY;
+    cfg.panMrad = Math.max(-1.8, Math.min(1.8, cfg.panMrad - dx * 0.004));
+    const span = cfg.alphaMax - cfg.alphaMin;
+    const shift = dy * 0.006;
+    cfg.alphaMin = Math.max(-4.5, Math.min(2.0, cfg.alphaMin + shift));
+    cfg.alphaMax = cfg.alphaMin + span;
+    solveAndUpdate(true);
+  });
+  glc.addEventListener('pointerup', () => { drag = false; });
+  glc.addEventListener('pointercancel', () => { drag = false; });
+}
+
+function resizeGL() {
+  const c = el('glCanvas');
+  const dpr = Math.min(2.0, window.devicePixelRatio || 1);
+  const r = c.getBoundingClientRect();
+  const w = Math.max(2, Math.round(r.width * dpr));
+  const h = Math.max(2, Math.round(r.height * dpr));
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+}
+
+async function main() {
+  renderBadges();
+  bindUI();
+  view = new MorganaWebGL2(el('glCanvas'));
+  resizeGL();
+  window.addEventListener('resize', () => { resizeGL(); if (curData) drawOpticsGraphs(el('diagCanvas'), cfg, curData); });
+
+  wasm = await MorganaWasm.load('./morgana_core.wasm');
+  await view.loadBarqueTexture('./barque_plate_web.png');
+  selectPreset('ross', true);
+
+  window.__DAY80_READY__ = true;
+  const params = new URLSearchParams(window.location.search);
+  const fastTick = params.get('tick') === '1';
+  const t0 = performance.now();
+
+  function frame(now) {
+    resizeGL();
+    const dtSec = fastTick ? (now - t0) * 0.003 : (now - t0) * 0.001;
+    if (curData) view.render(cfg, curData, dtSec, scopeMask);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+main().catch((err) => {
+  el('hudState').textContent = 'WASM/WEBGL2 ERROR';
+  console.error(err);
+});
+</script>
+</body>
+</html>
