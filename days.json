@@ -1,5 +1,5 @@
 {
- "count": 79,
+ "count": 80,
  "base": "https://booyaka101.github.io/thedailyfable",
  "days": [
   {
@@ -1999,6 +1999,34 @@
     {
      "label": "short",
      "url": "https://youtube.com/shorts/IGdZ8XX0jXo"
+    }
+   ]
+  },
+  {
+   "day": 81,
+   "title": "BLIND WATER",
+   "date": "2026-12-18",
+   "blurb": "3D hydrodynamic dipole wakes & GPU co-evolution at 2,400 m · verified exact 1/r^3 decay (slope -3.00), emergent 30.17% silent burst-and-coast gliding (+40.0% captures vs Gen 0; collapses to 0.19% when self-noise is zeroed; -68.8% captures when lateral line is severed) across 1,024 parallel 3D canyons · Three.js 22-GLB canyon + Cycles OptiX",
+   "page": "https://booyaka101.github.io/thedailyfable/day81/",
+   "poster": "https://booyaka101.github.io/thedailyfable/day81/poster.jpg",
+   "video": "https://youtu.be/9xMiV8eJ9go",
+   "short": "https://youtube.com/shorts/wPpW_6umdMo",
+   "links": [
+    {
+     "label": "pilot the abyssal ROV",
+     "url": "https://booyaka101.github.io/thedailyfable/day81/"
+    },
+    {
+     "label": "itch.io",
+     "url": "https://booyaka101.itch.io/blind-water"
+    },
+    {
+     "label": "film",
+     "url": "https://youtu.be/9xMiV8eJ9go"
+    },
+    {
+     "label": "short",
+     "url": "https://youtube.com/shorts/wPpW_6umdMo"
     }
    ]
   }
