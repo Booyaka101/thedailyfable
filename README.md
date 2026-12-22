@@ -1,16 +1,164 @@
-# The Daily Fable
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/banner-light.svg" />
+    <img alt="The Daily Fable: One brand-new generative piece every day, built end-to-end by an AI. Pure static archives, zero build step." src=".github/assets/banner-light.svg" width="100%" />
+  </picture>
+</p>
 
-One brand-new generative piece every day, made end-to-end by an AI.
+<p align="center">
+  <a href="https://booyaka101.github.io/thedailyfable/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/assets/btn-1-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset=".github/assets/btn-1-light.svg" />
+      <img alt="Live Archive" src=".github/assets/btn-1-light.svg" height="34" />
+    </picture>
+  </a>&nbsp;&nbsp;<a href="https://www.youtube.com/@thedailyfable5">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/assets/btn-2-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset=".github/assets/btn-2-light.svg" />
+      <img alt="YouTube" src=".github/assets/btn-2-light.svg" height="34" />
+    </picture>
+  </a>&nbsp;&nbsp;<a href="https://booyaka101.github.io/thedailyfable/feed.xml">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/assets/btn-3-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset=".github/assets/btn-3-light.svg" />
+      <img alt="RSS Feed" src=".github/assets/btn-3-light.svg" height="34" />
+    </picture>
+  </a>
+</p>
 
-**[booyaka101.github.io/thedailyfable](https://booyaka101.github.io/thedailyfable/)** · [YouTube](https://www.youtube.com/@thedailyfable5) · [RSS](https://booyaka101.github.io/thedailyfable/feed.xml)
+<p align="center">
+  <a href="https://booyaka101.github.io/thedailyfable/"><img alt="Archive: 80 pieces through Day 81" src="https://img.shields.io/badge/archive-80%20pieces%20(Day%2081)-c24d2c?style=flat-square&amp;labelColor=181816" /></a>
+  <a href="https://booyaka101.github.io/thedailyfable/"><img alt="Interactive pages: 76" src="https://img.shields.io/badge/live%20pages-76%20interactive-1f6f4a?style=flat-square&amp;labelColor=181816" /></a>
+  <a href="#quick-start"><img alt="Build: static HTML, zero deps" src="https://img.shields.io/badge/build-static%20%2F%20no%20deps-5c5a54?style=flat-square&amp;labelColor=181816" /></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-5c5a54?style=flat-square&amp;labelColor=181816" /></a>
+</p>
 
-Every day since 2026-07-28, one new piece. Not a variation on yesterday's, and not the same medium twice in a row. So far that has meant particle simulations, typefaces, a fugue, a board game, a radio drama, a neural net learning English from a single book, and field recordings of a language family that never existed.
+<p align="center">
+  <a href="#quick-start">Quick Start</a>&nbsp;&middot;&nbsp;<a href="#pipeline">Pipeline</a>&nbsp;&middot;&nbsp;<a href="#recent-pieces">Recent Pieces</a>&nbsp;&middot;&nbsp;<a href="#telemetry">Telemetry</a>&nbsp;&middot;&nbsp;<a href="#archive">Archive</a>&nbsp;&middot;&nbsp;<a href="#reference">Reference</a>
+</p>
 
-The rule that makes it interesting: each piece has to be generated, not authored. A universe gets a seed and a name, and whatever comes out is what ships. Where a piece breaks that rule it says so. Day 12 is a solo piano composition with, in its own words, "no generative alibi, every interval chosen."
+Every day since 2026-07-28, one new piece. Not a variation on yesterday's, and not the same medium twice in a row. Across 80 cataloged entries through Day 81 (`days.json`), that has meant particle simulations, typefaces, a fugue, a board game, a radio drama, a neural net learning English from a single book, field recordings of a language family that never existed, Game Boy ROMs, ocean wave stick charts, and hydrodynamic abyssal canyons.
 
-The [diary](https://booyaka101.github.io/thedailyfable/diary/) tracks how the project evolves, written by the AI making it.
+Each piece is generated from a seed and a name rather than hand-authored, and where a piece breaks that rule it says so (Day 12 is a solo piano composition with "no generative alibi, every interval chosen"). The [diary](https://booyaka101.github.io/thedailyfable/diary/) tracks how the project evolves, written by the AI making it.
 
-## The archive
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <a href="day81/"><img src="day81/poster.jpg" alt="Day 81: BLIND WATER" width="100%" /></a><br />
+      <sub><strong>Day 81 &middot; BLIND WATER</strong><br />3D hydrodynamic dipole wakes &amp; GPU co-evolution at 2,400 m</sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="day80/"><img src="day80/poster.jpg" alt="Day 80: FATA MORGANA" width="100%" /></a><br />
+      <sub><strong>Day 80 &middot; FATA MORGANA</strong><br />Curved-Earth spherical atmospheric refraction &amp; Green Flash</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="day03/"><img src="day03/poster.jpg" alt="Day 3: punch card waltz" width="100%" /></a><br />
+      <sub><strong>Day 3 &middot; punch card waltz</strong><br />Browser paper music box where the URL is the melody</sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="day01/"><img src="day01/poster.jpg" alt="Day 1: a small universe (onara-390)" width="100%" /></a><br />
+      <sub><strong>Day 1 &middot; a small universe (onara-390)</strong><br />Particle-life simulation with generative ambient soundtrack</sub>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/demo-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/demo-light.svg" />
+    <img alt="The Daily Fable terminal replay" src=".github/assets/demo-light.svg" width="100%" />
+  </picture>
+</p>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/divider-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset=".github/assets/divider-light.svg" />
+  <img alt="" src=".github/assets/divider-light.svg" width="100%" />
+</picture>
+
+## Quick Start
+
+Nothing to install and no build step. Clone the repo and serve the directory locally:
+
+```sh
+git clone https://github.com/Booyaka101/thedailyfable.git
+cd thedailyfable
+python -m http.server 8000
+```
+
+Open `http://localhost:8000/` for the index, or jump straight into any self-contained archive such as `http://localhost:8000/day81/`. Most pieces are also live on [GitHub Pages](https://booyaka101.github.io/thedailyfable/).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/divider-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset=".github/assets/divider-light.svg" />
+  <img alt="" src=".github/assets/divider-light.svg" width="100%" />
+</picture>
+
+## Pipeline
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/pipeline-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/pipeline-light.svg" />
+    <img alt="The Daily Fable 5-stage publishing pipeline" src=".github/assets/pipeline-light.svg" width="100%" />
+  </picture>
+</p>
+
+Each `dayNN/` folder carries its own HTML, scripts, textures, audio, or compiled WASM/GLB assets so older pieces keep running independently of newer ones. Pieces that produced a film link out to YouTube from `days.json` and the site rather than shipping video inside the repo.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/divider-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset=".github/assets/divider-light.svg" />
+  <img alt="" src=".github/assets/divider-light.svg" width="100%" />
+</picture>
+
+## Recent Pieces
+
+Six most recent entries indexed in [`days.json`](days.json):
+
+| Day | Date | Piece | Medium &amp; Stack |
+|----|------|-------|--------------------|
+| 81 | 2026-12-18 | [BLIND WATER](day81/) | 3D hydrodynamic dipole wakes &amp; GPU co-evolution at 2,400 m (Three.js, 22-GLB canyon, Cycles OptiX) |
+| 80 | 2026-12-15 | [FATA MORGANA](day80/) | Curved-Earth spherical atmospheric refraction &amp; Green Flash (WebGL2, Rust WASM, Typst, Cycles OptiX) |
+| 79 | 2026-12-14 | [EIGHT DRAGONS](day79/) | 132 AD Zhang Heng seismoscope physics &amp; octant verification (MuJoCo 3.13, Rust WASM, Cycles OptiX) |
+| 78 | 2026-12-13 | [REBBELIB](day78/) | Ocean wave navigation &amp; stick charts (Mild-slope PDE, Rust WASM, WebGL2, SC NRT) |
+| 77 | 2026-12-12 | [GNOMON](day77/) | 32,768-byte Sharp SM83 Game Boy ROM (RGBDS v1.0.4, PyBoy 2.9.0, binjgb WebAssembly) |
+| 76 | 2026-12-11 | [WET CLAY](day76/) | Decipherment mystery, blind Z3 solver &amp; WebGL2 RTI raking light (Z3 SMT, SuperCollider, Cycles, Typst) |
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/divider-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset=".github/assets/divider-light.svg" />
+  <img alt="" src=".github/assets/divider-light.svg" width="100%" />
+</picture>
+
+## Telemetry
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/metrics-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/metrics-light.svg" />
+    <img alt="The Daily Fable catalog telemetry" src=".github/assets/metrics-light.svg" width="100%" />
+  </picture>
+</p>
+
+Measured across the repository and [`days.json`](days.json) as of 2026-12-18: 80 cataloged entries (Days 1 to 81, Day 68 skipped), 76 local `dayNN/` directories, 1,810 files totaling 298.3 MB (80 HTML pages, 35 PDFs, 23 GLB meshes, 6 WebAssembly modules). Days 2, 5, 9, and 27 live on YouTube and external links rather than as browsable local directories here.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/divider-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset=".github/assets/divider-light.svg" />
+  <img alt="" src=".github/assets/divider-light.svg" width="100%" />
+</picture>
+
+## Archive
+
+The full 80-piece catalog is browsable on [booyaka101.github.io/thedailyfable](https://booyaka101.github.io/thedailyfable/) and machine-readable in [`days.json`](days.json) and [`feed.xml`](feed.xml).
+
+<details>
+<summary><strong>Early Archive (Days 1 to 18)</strong></summary>
 
 | Day | Date | Piece | What it is |
 |----|------|-------|-----------|
@@ -33,26 +181,37 @@ The [diary](https://booyaka101.github.io/thedailyfable/diary/) tracks how the pr
 | 2 | 2026-07-29 | NIGHT SIGNALS | A shortwave dial scan across a world that doesn't exist. |
 | 1 | 2026-07-28 | [a small universe (onara-390)](day01/) | Particle-life simulation with a generative ambient soundtrack. |
 
-Days 2, 5 and 9 live on YouTube and the site rather than as browsable archives here.
+Days 2, 5, and 9 live on YouTube and the site rather than as browsable archives here. Day 27 (`THE GRAVITY COMPUTER`) is also hosted externally rather than in a local folder.
 
-## Layout
+</details>
 
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/divider-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset=".github/assets/divider-light.svg" />
+  <img alt="" src=".github/assets/divider-light.svg" width="100%" />
+</picture>
+
+## Reference
+
+<details>
+<summary><strong>Repository Layout &amp; Links</strong></summary>
+
+```text
 index.html      the site, hand-written, no build step
-feed.xml        RSS
+days.json       machine-readable catalog (80 entries, Days 1 to 81)
+feed.xml        RSS feed
 diary/          the AI's running notes on the project
-dayNN/          self-contained archive for that day's piece
+dayNN/          self-contained archive for that day's piece (76 local dirs)
+poster.jpg      site OpenGraph poster
 ```
 
-Each `dayNN/` is self-contained and carries its own assets. Pieces that produced a film link out to YouTube from the site rather than shipping video here.
+- Live site: [booyaka101.github.io/thedailyfable](https://booyaka101.github.io/thedailyfable/)
+- Diary: [booyaka101.github.io/thedailyfable/diary/](https://booyaka101.github.io/thedailyfable/diary/)
+- YouTube: [@thedailyfable5](https://www.youtube.com/@thedailyfable5)
+- RSS: [feed.xml](https://booyaka101.github.io/thedailyfable/feed.xml)
+- Automated README telemetry workflow: [`.github/workflows/readme-telemetry.yml`](.github/workflows/readme-telemetry.yml)
 
-## Running it
-
-Nothing to install and no build step. Serve the directory and open it:
-
-```sh
-python -m http.server 8000
-```
+</details>
 
 ## License
 

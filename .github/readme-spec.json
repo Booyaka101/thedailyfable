@@ -1,0 +1,50 @@
+{
+  "title": "The Daily Fable",
+  "repo_slug": "thedailyfable",
+  "category": "GENERATIVE ART",
+  "meta_right": "DAY 81 · STATIC HTML · MIT",
+  "tagline": "One brand-new generative piece every day, built end-to-end by an AI. Pure static archives, zero build step.",
+  "schematic": "media",
+  "status": "ok",
+  "metrics": [
+    ["CATALOG", "80 pieces (Day 81)"],
+    ["LIVE PAGES", "76 interactive"],
+    ["MEDIA", "72 films / 69 shorts"],
+    ["BUILD", "Static / MIT"]
+  ],
+  "buttons": [
+    {"label": "LIVE ARCHIVE", "primary": true},
+    {"label": "YOUTUBE", "primary": false},
+    {"label": "RSS FEED", "primary": false}
+  ],
+  "pipeline": [
+    {"title": "Seed & Medium", "lines": ["Pick a fresh medium", "Assign seed + name"]},
+    {"title": "Generate", "lines": ["Sim, audio, type, 3D", "Verify rules & math"], "accent": true},
+    {"title": "Package", "lines": ["Self-contained dayNN/", "HTML, PDF, GLB, WASM"]},
+    {"title": "Index", "lines": ["Update days.json", "Rebuild feed.xml"]},
+    {"title": "Publish", "lines": ["GitHub Pages site", "YouTube + itch.io"]}
+  ],
+  "telemetry_chart": {
+    "subtitle": "DAYS.JSON / 2026-12-18",
+    "rows": [
+      {"label": "Browser pages", "pct": 0.95, "value": "76 / 80 (95.0%)", "tone": "forest"},
+      {"label": "YouTube films", "pct": 0.90, "value": "72 / 80 (90.0%)", "tone": "accent"},
+      {"label": "YouTube Shorts", "pct": 0.8625, "value": "69 / 80 (86.3%)", "tone": "neutral"},
+      {"label": "itch.io builds", "pct": 0.275, "value": "22 / 80 (27.5%)", "tone": "neutral"}
+    ]
+  },
+  "demo": {
+    "title": "thedailyfable · bash",
+    "lines": [
+      {"kind": "cmd", "text": "git clone https://github.com/Booyaka101/thedailyfable.git && cd thedailyfable"},
+      {"kind": "dim", "text": "Cloned 80 cataloged entries across 76 local dayNN/ archives (298.3 MB)."},
+      {"kind": "cmd", "text": "python -m http.server 8000"},
+      {"kind": "out", "text": "Serving HTTP on :: port 8000 (http://[::]:8000/) ..."},
+      {"kind": "ok", "text": "Ready: open http://localhost:8000/ (no build step, no deps)"},
+      {"kind": "accent", "text": "Latest: day81/ BLIND WATER (Three.js + 22 GLB canyon, 2026-12-18)"}
+    ]
+  },
+  "telemetry": {
+    "github_release": true
+  }
+}
